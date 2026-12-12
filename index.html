@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موقع الجيم</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 12px;
+    }
+    canvas {
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      max-width: 95vw;
+    }
+    .controls {
+      display: flex;
+      gap: 16px;
+    }
+    button {
+      padding: 12px 22px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>النقاط: <span id="score">0</span></h2>
+  <canvas id="game" width="360" height="460"></canvas>
+  <div class="controls">
+    <button id="leftBtn">←</button>
+    <button id="rightBtn">→</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+
+    let player = { x: 160, y: 410, w: 40, h: 24, speed: 6 };
+    let obstacle = { x: Math.random() * 320, y: -20, w: 36, h: 24, speed: 4 };
+    let keys = {};
+    let score = 0;
+    let gameOver = false;
+
+    document.addEventListener("keydown", e => keys[e.key] = true);
+    document.addEventListener("keyup", e => keys[e.key] = false);
+
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+    leftBtn.onpointerdown = () => keys["ArrowLeft"] = true;
+    leftBtn.onpointerup = () => keys["ArrowLeft"] = false;
+    rightBtn.onpointerdown = () => keys["ArrowRight"] = true;
+    rightBtn.onpointerup = () => keys["ArrowRight"] = false;
+
+    function resetGame() {
+      player.x = 160;
+      obstacle = { x: Math.random() * 320, y: -20, w: 36, h: 24, speed: 4 };
+      score = 0;
+      scoreEl.textContent = score;
+      gameOver = false;
+      loop();
+    }
+
+    function update() {
+      if (keys["ArrowLeft"] || keys["a"]) player.x -= player.speed;
+      if (keys["ArrowRight"] || keys["d"]) player.x += player.speed;
+      player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+
+      obstacle.y += obstacle.speed;
+      if (obstacle.y > canvas.height) {
+        obstacle.y = -20;
+        obstacle.x = Math.random() * (canvas.width - obstacle.w);
+        obstacle.speed = Math.min(9, obstacle.speed + 0.25);
+        score++;
+        scoreEl.textContent = score;
+      }
+
+      const hit =
+        player.x < obstacle.x + obstacle.w &&
+        player.x + player.w > obstacle.x &&
+        player.y < obstacle.y + obstacle.h &&
+        player.y + player.h > obstacle.y;
+
+      if (hit) gameOver = true;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(player.x, player.y, player.w, player.h);
+
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
+
+      if (gameOver) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("انتهت اللعبة - اضغط للبدء", canvas.width / 2, canvas.height / 2);
+      }
+    }
+
+    canvas.addEventListener("click", () => {
+      if (gameOver) resetGame();
+    });
+
+    function loop() {
+      update();
+      draw();
+      if (!gameOver) requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
