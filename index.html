@@ -3,132 +3,267 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>موقع الجيم</title>
+  <title>جيم رياضة | Gym & Fitness</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: sans-serif;
-      background: #0f172a;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b1120;
       color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      gap: 12px;
+      padding: 20px;
     }
-    canvas {
-      background: #1e293b;
-      border: 2px solid #38bdf8;
-      border-radius: 12px;
-      max-width: 95vw;
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
     }
-    .controls {
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    p { margin: 0; color: #cbd5e1; line-height: 1.6; }
+    .card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .tabs, .controls {
       display: flex;
-      gap: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     button {
-      padding: 12px 22px;
-      font-size: 18px;
       border: none;
       border-radius: 10px;
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: bold;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    button.active {
+      background: #22c55e;
+      color: #052e16;
+    }
+    .btn-accent {
+      background: #38bdf8;
+      color: #082f49;
+    }
+    .exercise-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .exercise-item.done {
+      opacity: 0.65;
+      border-color: #22c55e;
+    }
+    .meta { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #0f172a;
+      padding: 14px;
+      border-radius: 12px;
+    }
+    .timer-num { font-size: 28px; font-weight: 800; color: #38bdf8; }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 14px;
+    }
+    .result {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 12px;
+      color: #86efac;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
-  <h2>النقاط: <span id="score">0</span></h2>
-  <canvas id="game" width="360" height="460"></canvas>
-  <div class="controls">
-    <button id="leftBtn">←</button>
-    <button id="rightBtn">→</button>
+  <div class="container">
+    <header>
+      <h1>نادي القوة واللياقة</h1>
+      <p>تابع جدول تمرينك اليومي، اضبط وقت الراحة بين الجولات، واحسب احتياجك اليومي بسهولة من الموبايل أو الكمبيوتر.</p>
+    </header>
+
+    <section class="card">
+      <h2>جدول التمارين</h2>
+      <div class="tabs" id="dayTabs"></div>
+      <div id="workoutList"></div>
+    </section>
+
+    <section class="card">
+      <h2>مؤقت الراحة بين الجولات</h2>
+      <div class="timer-box">
+        <div class="timer-num" id="timerDisplay">01:00</div>
+        <div class="controls" style="margin:0;">
+          <button class="btn-accent" onclick="startTimer(60)">60 ثانية</button>
+          <button class="btn-accent" onclick="startTimer(90)">90 ثانية</button>
+          <button onclick="stopTimer()">إيقاف</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>حاسبة تقديرية للسعرات والبروتين</h2>
+      <div class="calc-grid">
+        <input id="weight" type="number" placeholder="الوزن (كجم)" />
+        <input id="height" type="number" placeholder="الطول (سم)" />
+        <input id="age" type="number" placeholder="العمر (سنة)" />
+        <select id="goal">
+          <option value="maintain">ثبات الوزن</option>
+          <option value="cut">تنشيف / خسارة دهون</option>
+          <option value="bulk">تضخيم / زيادة عضل</option>
+        </select>
+      </div>
+      <button class="btn-accent" onclick="calcNutrition()">احسب الآن</button>
+      <div class="result" id="nutritionResult" style="margin-top:12px;">أدخل بياناتك واضغط "احسب الآن".</div>
+    </section>
   </div>
 
   <script>
-    const canvas = document.getElementById("game");
-    const ctx = canvas.getContext("2d");
-    const scoreEl = document.getElementById("score");
+    const plans = {
+      "يوم 1: دفع (صدر - كتف - تراي)": [
+        { id: "d1", name: "بنش برس مستوي", sets: "4 مجموعات × 8-12 عدة" },
+        { id: "d2", name: "رفرفة جانبية للكتف بالدمبل", sets: "4 مجموعات × 12-15 عدة" },
+        { id: "d3", name: "ترايسبس كيبل أو ضغط ضيق", sets: "3 مجموعات × 10-15 عدة" }
+      ],
+      "يوم 2: سحب (ظهر - باي)": [
+        { id: "p1", name: "سحب علوي (Lat Pulldown)", sets: "4 مجموعات × 8-12 عدة" },
+        { id: "p2", name: "تجديف بالبار أو الدمبل", sets: "4 مجموعات × 8-12 عدة" },
+        { id: "p3", name: "بايسبس بالدمبل تبادلي", sets: "3 مجموعات × 10-12 عدة" }
+      ],
+      "يوم 3: أرجل وبطن": [
+        { id: "l1", name: "سكوات أو ليج برس", sets: "4 مجموعات × 8-12 عدة" },
+        { id: "l2", name: "ط recur / طعنات أمامية", sets: "3 مجموعات × 10 لكل رجل" },
+        { id: "l3", name: "بلانك أو كرانش بطن", sets: "3 مجموعات حتى الوصول للقرب من الفشل العضلي" }
+      ]
+    };
 
-    let player = { x: 160, y: 410, w: 40, h: 24, speed: 6 };
-    let obstacle = { x: Math.random() * 320, y: -20, w: 36, h: 24, speed: 4 };
-    let keys = {};
-    let score = 0;
-    let gameOver = false;
+    const doneSet = new Set(JSON.parse(localStorage.getItem("doneExercises") || "[]"));
+    let activeDay = Object.keys(plans)[0];
+    let timerInterval = null;
+    let remainingSec = 60;
 
-    document.addEventListener("keydown", e => keys[e.key] = true);
-    document.addEventListener("keyup", e => keys[e.key] = false);
-
-    const leftBtn = document.getElementById("leftBtn");
-    const rightBtn = document.getElementById("rightBtn");
-    leftBtn.onpointerdown = () => keys["ArrowLeft"] = true;
-    leftBtn.onpointerup = () => keys["ArrowLeft"] = false;
-    rightBtn.onpointerdown = () => keys["ArrowRight"] = true;
-    rightBtn.onpointerup = () => keys["ArrowRight"] = false;
-
-    function resetGame() {
-      player.x = 160;
-      obstacle = { x: Math.random() * 320, y: -20, w: 36, h: 24, speed: 4 };
-      score = 0;
-      scoreEl.textContent = score;
-      gameOver = false;
-      loop();
+    function renderTabs() {
+      const tabsEl = document.getElementById("dayTabs");
+      tabsEl.innerHTML = "";
+      Object.keys(plans).forEach(day => {
+        const btn = document.createElement("button");
+        btn.textContent = day;
+        btn.className = day === activeDay ? "active" : "";
+        btn.onclick = () => {
+          activeDay = day;
+          renderTabs();
+          renderExercises();
+        };
+        tabsEl.appendChild(btn);
+      });
     }
 
-    function update() {
-      if (keys["ArrowLeft"] || keys["a"]) player.x -= player.speed;
-      if (keys["ArrowRight"] || keys["d"]) player.x += player.speed;
-      player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
+    function renderExercises() {
+      const listEl = document.getElementById("workoutList");
+      listEl.innerHTML = "";
+      plans[activeDay].forEach(ex => {
+        const isDone = doneSet.has(ex.id);
+        const row = document.createElement("div");
+        row.className = "exercise-item" + (isDone ? " done" : "");
+        row.innerHTML = `
+          <div>
+            <div><strong>${ex.name}</strong></div>
+            <div class="meta">${ex.sets}</div>
+          </div>
+          <button onclick="toggleDone('${ex.id}')">${isDone ? "مكتمل ✓" : "إتمام"}</button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
 
-      obstacle.y += obstacle.speed;
-      if (obstacle.y > canvas.height) {
-        obstacle.y = -20;
-        obstacle.x = Math.random() * (canvas.width - obstacle.w);
-        obstacle.speed = Math.min(9, obstacle.speed + 0.25);
-        score++;
-        scoreEl.textContent = score;
+    function toggleDone(id) {
+      if (doneSet.has(id)) doneSet.delete(id);
+      else doneSet.add(id);
+      localStorage.setItem("doneExercises", JSON.stringify([...doneSet]));
+      renderExercises();
+    }
+
+    function updateTimerText() {
+      const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+      const s = String(remainingSec % 60).padStart(2, "0");
+      document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+    }
+
+    function startTimer(sec) {
+      stopTimer();
+      remainingSec = sec;
+      updateTimerText();
+      timerInterval = setInterval(() => {
+        if (remainingSec > 0) {
+          remainingSec--;
+          updateTimerText();
+        } else {
+          stopTimer();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function calcNutrition() {
+      const w = parseFloat(document.getElementById("weight").value);
+      const h = parseFloat(document.getElementById("height").value);
+      const a = parseFloat(document.getElementById("age").value);
+      const goal = document.getElementById("goal").value;
+      const out = document.getElementById("nutritionResult");
+
+      if (!w || !h || !a) {
+        out.textContent = "من فضلك اكتب الوزن والطول والعمر بشكل صحيح.";
+        return;
       }
 
-      const hit =
-        player.x < obstacle.x + obstacle.w &&
-        player.x + player.w > obstacle.x &&
-        player.y < obstacle.y + obstacle.h &&
-        player.y + player.h > obstacle.y;
+      // معادلة ميفلين سانت جيور التقريبية مع معامل نشاط متوسط
+      let tdee = (10 * w + 6.25 * h - 5 * a + 5) * 1.55;
+      if (goal === "cut") tdee -= 400;
+      if (goal === "bulk") tdee += 300;
 
-      if (hit) gameOver = true;
+      const protein = Math.round(w * 1.8);
+      out.textContent = `السعرات التقريبية: ${Math.round(tdee)} سعر حراري/يوم | البروتين التقريبي: ${protein} جم/يوم (تقدير مبدئي وليس استشارة طبية).`;
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#22c55e";
-      ctx.fillRect(player.x, player.y, player.w, player.h);
-
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h);
-
-      if (gameOver) {
-        ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "22px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("انتهت اللعبة - اضغط للبدء", canvas.width / 2, canvas.height / 2);
-      }
-    }
-
-    canvas.addEventListener("click", () => {
-      if (gameOver) resetGame();
-    });
-
-    function loop() {
-      update();
-      draw();
-      if (!gameOver) requestAnimationFrame(loop);
-    }
-
-    loop();
+    renderTabs();
+    renderExercises();
+    updateTimerText();
   </script>
 </body>
 </html>
