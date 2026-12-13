@@ -6,7 +6,6 @@
 const CACHE_NAME = "jimawi-aboali-offline-v6";
 const ASSETS = [
   "./",
-  "/",
   "./index.html",
   "./sw.js",
   "./manifest.webmanifest",
