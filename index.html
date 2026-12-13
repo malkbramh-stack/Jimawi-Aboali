@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1120" />
-  <title>Jimawi-AboAli | تمارين وتغذية</title>
+  <title>Jimawi-AboAli | تمارين وتغذية أوفلاين</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -60,6 +60,16 @@
       font-size: 13px;
       font-weight: 700;
     }
+    .net-pill {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+    }
     .card {
       background: #111827;
       border: 1px solid #1f2937;
@@ -97,8 +107,8 @@
       color: #082f49;
     }
     .btn-video {
-      background: #ef4444;
-      color: #ffffff;
+      background: #22c55e;
+      color: #052e16;
       font-size: 13px;
       padding: 8px 12px;
     }
@@ -237,12 +247,36 @@
       display: grid;
       gap: 12px;
     }
-    .video-frame {
+    .demo-stage {
+      background: #070d19;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .demo-canvas {
       width: 100%;
-      aspect-ratio: 16 / 9;
-      border: none;
+      height: 220px;
+      display: block;
+      border-radius: 10px;
+      background: #0b1324;
+    }
+    .local-video {
+      width: 100%;
+      max-height: 260px;
       border-radius: 12px;
       background: #000;
+      display: none;
+    }
+    .tip-box {
+      background: #0f172a;
+      border-right: 4px solid #22c55e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.6;
     }
     .status-msg {
       margin-top: 8px;
@@ -278,8 +312,9 @@
 
         <div>
           <h1>Jimawi-AboAli</h1>
-          <p>جداول تمارينك (1 إلى 9 شهور) مع فيديو شرح لكل تمرين، نظام غذائي، حساب سعرات الأكل بالاسم أو الصورة، وإمكانية التثبيت كتطبيق.</p>
+          <p>تطبيق تمارين وتغذية يعمل بدون إنترنت مع شرح حركي مدمج لكل تمرين، نظام غذائي، وحساب سعرات الأكل بالاسم أو الصورة.</p>
           <span class="badge" id="monthBadge">المرحلة الحالية: الشهر الأول (الجدول الأول)</span>
+          <span class="net-pill" id="netStatusBadge">جاهز للعمل بدون نت</span>
         </div>
       </div>
 
@@ -401,28 +436,45 @@
     </section>
   </div>
 
+  <!-- مشغل فيديو وشرح حركي مدمج بدون إنترنت أو يوتيوب -->
   <div class="modal-backdrop" id="videoModal" onclick="closeVideoModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <h3 id="videoModalTitle" style="margin:0;">شرح التمرين</h3>
+        <h3 id="videoModalTitle" style="margin:0;">شرح التمرين (أوفلاين)</h3>
         <button class="btn-muted" onclick="closeVideoModal()">إغلاق ✕</button>
       </div>
-      <iframe id="videoFrame" class="video-frame" allowfullscreen></iframe>
-      <div>
-        <label style="display:block; margin-bottom:6px; font-size:13px; color:#94a3b8;">رابط فيديو مخصص لهذا التمرين (اختياري - رابط YouTube أو mp4)</label>
-        <div class="log-inputs">
-          <input id="customVideoUrl" type="text" style="flex:1; width:auto;" placeholder="الصق رابط فيديو هنا..." />
-          <button class="btn-accent" onclick="saveCustomVideo()">حفظ وتشغيل</button>
-          <a id="youtubeSearchLink" target="_blank" rel="noopener" style="text-decoration:none;">
-            <button type="button" class="btn-video">فتح في يوتيوب</button>
-          </a>
-        </div>
+
+      <div class="demo-stage">
+        <canvas id="motionCanvas" class="demo-canvas" width="600" height="220"></canvas>
+        <video id="localVideoPlayer" class="local-video" controls playsinline></video>
+        <div class="tip-box" id="exerciseGuidance"></div>
+      </div>
+
+      <div class="controls" style="margin:0;">
+        <label class="btn-accent" style="cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
+          <span>تشغيل فيديو من جهازك (بدون نت)</span>
+          <input id="localVideoInput" type="file" accept="video/*" style="display:none;" onchange="playLocalExerciseVideo(event)" />
+        </label>
+        <button class="btn-muted" onclick="switchToMotionDemo()">عرض الشرح الحركي المدمج</button>
       </div>
     </div>
   </div>
 
   <script>
-    (function setupPWA() {
+    // حالة الاتصال بالإنترنت
+    function refreshNetworkStatus() {
+      const badge = document.getElementById("netStatusBadge");
+      if (navigator.onLine) {
+        badge.textContent = "متصل بالنت • يعمل أوفلاين أيضًا";
+      } else {
+        badge.textContent = "وضع أوفلاين (بدون إنترنت)";
+      }
+    }
+    window.addEventListener("online", refreshNetworkStatus);
+    window.addEventListener("offline", refreshNetworkStatus);
+
+    // إعداد PWA + Cache Storage للعمل بدون إنترنت
+    (function setupOfflinePWA() {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0b1120"/><rect x="10" y="34" width="108" height="6" rx="3" fill="#e2e8f0"/><rect x="12" y="21" width="9" height="32" rx="3" fill="#ef4444"/><rect x="23" y="25" width="7" height="24" rx="2" fill="#f59e0b"/><rect x="98" y="25" width="7" height="24" rx="2" fill="#f59e0b"/><rect x="107" y="21" width="9" height="32" rx="3" fill="#ef4444"/><circle cx="64" cy="48" r="9" fill="#f8fafc"/><path d="M51 58 L77 58 L72 90 L56 90 Z" fill="#22c55e"/><path d="M52 59 Q36 52 34 37 L42 37 Q44 48 55 54 Z" fill="#38bdf8"/><path d="M76 59 Q92 52 94 37 L86 37 Q84 48 73 54 Z" fill="#22c55e"/><rect x="55" y="90" width="7" height="24" rx="3" fill="#e2e8f0"/><rect x="66" y="90" width="7" height="24" rx="3" fill="#e2e8f0"/></svg>`;
       const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
       const manifest = {
@@ -441,13 +493,35 @@
       document.head.appendChild(mLink);
 
       if ("serviceWorker" in navigator) {
+        const cacheName = "jimawi-aboali-offline-v1";
         const swCode = `
-          self.addEventListener("install", e => self.skipWaiting());
-          self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
-          self.addEventListener("fetch", e => {
-            if (e.request.method === "GET") {
-              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-            }
+          const CACHE_NAME = "${cacheName}";
+          self.addEventListener("install", event => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then(cache => cache.addAll(["./", "./index.html"]).catch(() => {}))
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", event => {
+            event.waitUntil(
+              caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+            );
+            self.clients.claim();
+          });
+          self.addEventListener("fetch", event => {
+            if (event.request.method !== "GET") return;
+            event.respondWith(
+              caches.match(event.request).then(cached => {
+                const networkFetch = fetch(event.request).then(res => {
+                  if (res && res.ok) {
+                    const copy = res.clone();
+                    caches.open(CACHE_NAME).then(c => c.put(event.request, copy)).catch(() => {});
+                  }
+                  return res;
+                }).catch(() => cached);
+                return cached || networkFetch;
+              })
+            );
           });
         `;
         const swBlob = new Blob([swCode], { type: "application/javascript" });
@@ -708,34 +782,31 @@
     ];
 
     const STORAGE_KEYS = {
-      done: "gymDone9M_final_v1",
-      logs: "gymLogs9M_final_v1",
-      notes: "gymNotes9M_final_v1",
-      videos: "gymVideos9M_final_v1",
-      mealsDone: "gymMealsDone_final_v1",
-      foodLog: "gymFoodLog_final_v1"
+      done: "gymDone9M_offline_v1",
+      logs: "gymLogs9M_offline_v1",
+      notes: "gymNotes9M_offline_v1",
+      mealsDone: "gymMealsDone_offline_v1",
+      foodLog: "gymFoodLog_offline_v1"
     };
 
     let activeMonthObj = monthConfig[0];
     let activeDay = Object.keys(activeMonthObj.data)[0];
     let activeDietGoal = "bulk";
-    let currentVideoExercise = "";
 
     let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.done) || "[]"));
     let logsMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || "{}");
     let notesMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.notes) || "{}");
-    let customVideosMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.videos) || "{}");
     let mealsDoneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.mealsDone) || "[]"));
     let foodLogList = JSON.parse(localStorage.getItem(STORAGE_KEYS.foodLog) || "[]");
 
     let timerInterval = null;
     let remainingSec = 60;
+    let motionAnimId = null;
 
     function persistAll() {
       localStorage.setItem(STORAGE_KEYS.done, JSON.stringify([...doneSet]));
       localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logsMap));
       localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(notesMap));
-      localStorage.setItem(STORAGE_KEYS.videos, JSON.stringify(customVideosMap));
       localStorage.setItem(STORAGE_KEYS.mealsDone, JSON.stringify([...mealsDoneSet]));
       localStorage.setItem(STORAGE_KEYS.foodLog, JSON.stringify(foodLogList));
     }
@@ -849,38 +920,160 @@
       renderExercises();
     }
 
-    function getEmbedUrl(url) {
-      if (!url) return "";
-      const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
-      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
-      return url;
+    // شرح حركي مدمج أوفلاين بدون يوتيوب + تشغيل فيديو محلي من الجهاز
+    function getExerciseTip(name) {
+      if (name.includes("سحب") || name.includes("بار سحب") || name.includes("منشار") || name.includes("بول أوفر") || name.includes("قطنية")) {
+        return "العضلة الأساسية: الظهر (المجنص/القطنية). حافظ على استقامة الظهر، اسحب بالكوع للخلف، وتحكم في النزول ببطء بدون مرجحة.";
+      }
+      if (name.includes("بنج") || name.includes("تجميع") || name.includes("تفتيح") || name.includes("فراشة")) {
+        return "العضلة الأساسية: الصدر. ثبّت لوحي الكتف على المقعد، انزل بالوزن حتى مستوى مريح، وادفع بقوة مع عصر الصدر في النهاية.";
+      }
+      if (name.includes("اسكوات") || name.includes("رجل") || name.includes("ضمة") || name.includes("دفع") || name.includes("سمانة")) {
+        return "العضلة الأساسية: الأرجل والسمانة. اجعل الركب في اتجاه مشط القدم، وحافظ على ثبات الجذع واستقامة العمود الفقري طوال الحركة.";
+      }
+      if (name.includes("أكتاف") || name.includes("رفرفة")) {
+        return "العضلة الأساسية: الأكتاف. تجنب رفع الكتفين للأذن، وارفع الذراعين بتحكم وثبات في أعلى نقطة.";
+      }
+      if (name.includes("تراي") || name.includes("باي") || name.includes("شلوش") || name.includes("ريست") || name.includes("ارتكاز")) {
+        return "العضلة الأساسية: الذراع والساعد. ثبّت الكوع في مكانه قدر الإمكان وحرّك الساعد فقط بمدى حركي كامل ومنضبط.";
+      }
+      return "حافظ على ثبات الجسم، تنفّس بانتظام (زفير مع المجهود وشهيق مع الرجوع)، وركّز على الأداء الصحيح قبل زيادة الوزن.";
+    }
+
+    function startMotionDemo(exerciseName) {
+      stopMotionDemo();
+      const canvas = document.getElementById("motionCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.style.display = "block";
+      document.getElementById("localVideoPlayer").style.display = "none";
+
+      let t = 0;
+      function drawFrame() {
+        t += 0.05;
+        const wave = (Math.sin(t) + 1) * 0.5; // حركة بين 0 و 1
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // خلفية وخلايا توجيه
+        ctx.fillStyle = "#0b1324";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 1;
+        for (let x = 40; x < canvas.width; x += 60) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+
+        // اسم التمرين داخل المشهد
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 15px system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`محاكاة حركة: ${exerciseName}`, canvas.width - 18, 28);
+
+        ctx.fillStyle = "#86efac";
+        ctx.font = "12px system-ui, sans-serif";
+        ctx.fillText("يعمل أوفلاين بدون إنترنت أو يوتيوب", canvas.width - 18, 48);
+
+        // رسم متدرب متحرك مع بار/أوزان
+        const cx = 230;
+        const baseY = 185 - (exerciseName.includes("اسكوات") ? wave * 26 : 0);
+
+        // الرأس
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(cx, baseY - 102, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        // الجذع
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx, baseY - 90);
+        ctx.lineTo(cx, baseY - 42);
+        ctx.stroke();
+
+        // الرجلان
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(cx, baseY - 42);
+        ctx.lineTo(cx - 18, baseY);
+        ctx.moveTo(cx, baseY - 42);
+        ctx.lineTo(cx + 18, baseY);
+        ctx.stroke();
+
+        // الذراعان والبار المتحرك
+        const lift = wave * 34;
+        const barY = baseY - 68 - lift;
+
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(cx, baseY - 86);
+        ctx.lineTo(cx - 34, barY);
+        ctx.moveTo(cx, baseY - 86);
+        ctx.lineTo(cx + 34, barY);
+        ctx.stroke();
+
+        // البار والأوزان
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 56, barY);
+        ctx.lineTo(cx + 56, barY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(cx - 60, barY - 12, 7, 24);
+        ctx.fillRect(cx + 53, barY - 12, 7, 24);
+
+        motionAnimId = requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
+    }
+
+    function stopMotionDemo() {
+      if (motionAnimId) {
+        cancelAnimationFrame(motionAnimId);
+        motionAnimId = null;
+      }
     }
 
     function openVideoModal(exerciseName) {
-      currentVideoExercise = exerciseName;
       document.getElementById("videoModalTitle").textContent = `شرح تمرين: ${exerciseName}`;
-      const savedUrl = customVideosMap[exerciseName] || "";
-      document.getElementById("customVideoUrl").value = savedUrl;
-
-      const query = encodeURIComponent(`شرح تمرين ${exerciseName} جيم`);
-      document.getElementById("youtubeSearchLink").href = `https://www.youtube.com/results?search_query=${query}`;
-
-      const frame = document.getElementById("videoFrame");
-      frame.src = savedUrl ? getEmbedUrl(savedUrl) : `https://www.youtube.com/embed?listType=search&list=${query}`;
-
+      document.getElementById("exerciseGuidance").textContent = getExerciseTip(exerciseName);
+      const videoEl = document.getElementById("localVideoPlayer");
+      videoEl.pause();
       document.getElementById("videoModal").classList.add("open");
+      startMotionDemo(exerciseName);
     }
 
-    function saveCustomVideo() {
-      const url = document.getElementById("customVideoUrl").value.trim();
-      customVideosMap[currentVideoExercise] = url;
-      localStorage.setItem(STORAGE_KEYS.videos, JSON.stringify(customVideosMap));
-      openVideoModal(currentVideoExercise);
+    function playLocalExerciseVideo(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      stopMotionDemo();
+      document.getElementById("motionCanvas").style.display = "none";
+      const videoEl = document.getElementById("localVideoPlayer");
+      videoEl.src = URL.createObjectURL(file);
+      videoEl.style.display = "block";
+      videoEl.play().catch(() => {});
+    }
+
+    function switchToMotionDemo() {
+      const titleText = document.getElementById("videoModalTitle").textContent.replace(/^شرح تمرين:\s*/, "");
+      const videoEl = document.getElementById("localVideoPlayer");
+      videoEl.pause();
+      startMotionDemo(titleText);
     }
 
     function closeVideoModal(e) {
       if (e && e.target !== e.currentTarget) return;
-      document.getElementById("videoFrame").src = "";
+      stopMotionDemo();
+      const videoEl = document.getElementById("localVideoPlayer");
+      videoEl.pause();
       document.getElementById("videoModal").classList.remove("open");
     }
 
@@ -1032,7 +1225,6 @@
         done: [...doneSet],
         logs: logsMap,
         notes: notesMap,
-        videos: customVideosMap,
         mealsDone: [...mealsDoneSet],
         foodLog: foodLogList
       });
@@ -1059,7 +1251,6 @@
         doneSet = new Set(Array.isArray(parsed.done) ? parsed.done : []);
         logsMap = parsed.logs && typeof parsed.logs === "object" ? parsed.logs : {};
         notesMap = parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {};
-        customVideosMap = parsed.videos && typeof parsed.videos === "object" ? parsed.videos : {};
         mealsDoneSet = new Set(Array.isArray(parsed.mealsDone) ? parsed.mealsDone : []);
         foodLogList = Array.isArray(parsed.foodLog) ? parsed.foodLog : [];
         persistAll();
@@ -1118,6 +1309,7 @@
       out.textContent = `السعرات التقريبية: ${Math.round(tdee)} سعر حراري/يوم | البروتين التقريبي: ${protein} جم/يوم (تقدير مبدئي وليس استشارة طبية).`;
     }
 
+    refreshNetworkStatus();
     updateBadge();
     renderMonthTabs();
     renderDayTabs();
