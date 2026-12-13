@@ -405,7 +405,7 @@ const EXERCISE_MEDIA = {
   "id": "Standing_Calf_Raises",
   "video": "videos/exercises/45.mp4"
  },
- "شلوش": {
+ "شاكوش": {
   "en": "Barbell Shrug",
   "imgs": [
    "ex-img/46_0.jpg",
