@@ -1,19 +1,52 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1120" />
-  <title>Jimawi-AboAli | تمارين وتغذية أوفلاين</title>
+  <title>Jimawi-AboAli | تمارين وتغذية</title>
   <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #0f172a;
+      --surface-3: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --accent: #22c55e;
+      --accent-ink: #052e16;
+      --sky: #38bdf8;
+      --sky-ink: #082f49;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-muted: #334155;
+      --text-soft: #475569;
+      --accent: #16a34a;
+      --accent-ink: #ffffff;
+      --sky: #0284c7;
+      --sky-ink: #ffffff;
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #0b1120;
-      color: #f8fafc;
+      background: var(--bg);
+      color: var(--text);
       padding: 18px;
       padding-bottom: 50px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .container {
       max-width: 980px;
@@ -22,8 +55,8 @@
       gap: 18px;
     }
     header {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid #334155;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       border-radius: 18px;
       padding: 20px;
       display: flex;
@@ -39,24 +72,23 @@
       flex-wrap: wrap;
     }
     .site-logo {
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 16px;
-      background: #0f172a;
-      border: 1px solid #22c55e;
-      padding: 6px;
+      background: var(--surface-2);
+      border: 2px solid var(--accent);
+      padding: 5px;
       flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.16);
     }
     h1, h2, h3 { margin: 0 0 10px; }
-    p { margin: 0; color: #cbd5e1; line-height: 1.6; }
+    p { margin: 0; color: var(--text-muted); line-height: 1.6; }
     .badge {
       display: inline-block;
       margin-top: 8px;
       padding: 6px 12px;
       border-radius: 999px;
       background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
+      color: var(--accent);
       font-size: 13px;
       font-weight: 700;
     }
@@ -66,13 +98,13 @@
       padding: 6px 12px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
+      color: var(--sky);
       font-size: 12px;
       font-weight: 700;
     }
     .card {
-      background: #111827;
-      border: 1px solid #1f2937;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
     }
@@ -93,38 +125,38 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      background: #1e293b;
-      color: #e2e8f0;
+      background: var(--surface-3);
+      color: var(--text);
       transition: transform 0.1s ease, opacity 0.15s ease;
     }
     button:active { transform: scale(0.98); }
     button.active {
-      background: #22c55e;
-      color: #052e16;
+      background: var(--accent);
+      color: var(--accent-ink);
     }
     .btn-accent {
-      background: #38bdf8;
-      color: #082f49;
+      background: var(--sky);
+      color: var(--sky-ink);
     }
     .btn-video {
-      background: #22c55e;
-      color: #052e16;
+      background: var(--accent);
+      color: var(--accent-ink);
       font-size: 13px;
       padding: 8px 12px;
     }
     .btn-muted {
-      background: #334155;
-      color: #f1f5f9;
+      background: var(--surface-3);
+      color: var(--text);
       font-size: 13px;
       padding: 8px 12px;
     }
     .progress-text {
       font-size: 14px;
-      color: #93c5fd;
+      color: var(--sky);
       font-weight: 700;
     }
     .group-title {
-      color: #38bdf8;
+      color: var(--sky);
       font-size: 15px;
       font-weight: 800;
       margin: 14px 0 8px;
@@ -135,15 +167,15 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      background: #0f172a;
-      border: 1px solid #1e293b;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 10px;
     }
     .exercise-item.done, .meal-item.done {
-      opacity: 0.72;
-      border-color: #22c55e;
+      opacity: 0.78;
+      border-color: var(--accent);
     }
     .log-inputs {
       display: flex;
@@ -155,9 +187,9 @@
       width: 86px;
       padding: 8px;
       border-radius: 8px;
-      border: 1px solid #334155;
-      background: #111827;
-      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
       font-size: 13px;
     }
     .timer-box {
@@ -166,11 +198,11 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      background: #0f172a;
+      background: var(--surface-2);
       padding: 14px;
       border-radius: 12px;
     }
-    .timer-num { font-size: 28px; font-weight: 800; color: #38bdf8; }
+    .timer-num { font-size: 28px; font-weight: 800; color: var(--sky); }
     .grid-2, .calc-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -181,17 +213,17 @@
       width: 100%;
       padding: 10px;
       border-radius: 10px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
       font-size: 14px;
       font-family: inherit;
     }
     .result {
-      background: #0f172a;
+      background: var(--surface-2);
       padding: 12px;
       border-radius: 12px;
-      color: #86efac;
+      color: var(--accent);
       font-weight: 600;
       line-height: 1.6;
     }
@@ -202,8 +234,8 @@
       margin: 12px 0;
     }
     .stat-box {
-      background: #0f172a;
-      border: 1px solid #1e293b;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       text-align: center;
@@ -211,11 +243,11 @@
     .stat-val {
       font-size: 20px;
       font-weight: 800;
-      color: #38bdf8;
+      color: var(--sky);
     }
     .stat-lbl {
       font-size: 12px;
-      color: #94a3b8;
+      color: var(--text-soft);
       margin-top: 4px;
     }
     .food-preview {
@@ -223,7 +255,7 @@
       max-height: 120px;
       border-radius: 10px;
       object-fit: cover;
-      border: 1px solid #334155;
+      border: 1px solid var(--border-strong);
       display: none;
     }
     .modal-backdrop {
@@ -239,17 +271,17 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%;
-      max-width: 680px;
-      background: #111827;
-      border: 1px solid #334155;
+      max-width: 700px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       border-radius: 18px;
       padding: 18px;
       display: grid;
       gap: 12px;
     }
     .demo-stage {
-      background: #070d19;
-      border: 1px solid #1e293b;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
       display: grid;
@@ -257,31 +289,31 @@
     }
     .demo-canvas {
       width: 100%;
-      height: 220px;
+      height: 230px;
       display: block;
       border-radius: 10px;
-      background: #0b1324;
+      background: #070d19;
     }
     .local-video {
       width: 100%;
-      max-height: 260px;
+      max-height: 270px;
       border-radius: 12px;
       background: #000;
       display: none;
     }
     .tip-box {
-      background: #0f172a;
-      border-right: 4px solid #22c55e;
+      background: var(--surface);
+      border-right: 4px solid var(--accent);
       padding: 10px 12px;
       border-radius: 10px;
       font-size: 13px;
-      color: #e2e8f0;
+      color: var(--text);
       line-height: 1.6;
     }
     .status-msg {
       margin-top: 8px;
       font-size: 13px;
-      color: #38bdf8;
+      color: var(--sky);
       min-height: 18px;
     }
   </style>
@@ -290,35 +322,43 @@
   <div class="container">
     <header>
       <div class="brand-box">
-        <svg class="site-logo" viewBox="0 0 128 128" role="img" aria-label="شعار Jimawi-AboAli">
+        <!-- شعار راجل عضلات يلعب بالدمبل باي تبادل -->
+        <svg class="site-logo" viewBox="0 0 128 128" role="img" aria-label="شعار Jimawi-AboAli راجل عضلات باي تبادل دمبل">
           <defs>
-            <linearGradient id="muscleGrad" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#38bdf8" />
               <stop offset="100%" stop-color="#22c55e" />
             </linearGradient>
           </defs>
-          <rect x="10" y="34" width="108" height="6" rx="3" fill="#e2e8f0" />
-          <rect x="12" y="21" width="9" height="32" rx="3" fill="#ef4444" />
-          <rect x="23" y="25" width="7" height="24" rx="2" fill="#f59e0b" />
-          <rect x="98" y="25" width="7" height="24" rx="2" fill="#f59e0b" />
-          <rect x="107" y="21" width="9" height="32" rx="3" fill="#ef4444" />
-          <circle cx="64" cy="48" r="9" fill="#f8fafc" />
-          <path d="M51 58 L77 58 L72 90 L56 90 Z" fill="url(#muscleGrad)" />
-          <path d="M52 59 Q36 52 34 37 L42 37 Q44 48 55 54 Z" fill="#38bdf8" />
-          <path d="M76 59 Q92 52 94 37 L86 37 Q84 48 73 54 Z" fill="#22c55e" />
-          <rect x="55" y="90" width="7" height="24" rx="3" fill="#e2e8f0" />
-          <rect x="66" y="90" width="7" height="24" rx="3" fill="#e2e8f0" />
+          <!-- الرأس -->
+          <circle cx="64" cy="25" r="10" fill="#f8fafc" />
+          <!-- الصدر والعضلات والخصر -->
+          <path d="M44 40 Q64 35 84 40 L76 82 L52 82 Z" fill="url(#bodyGrad)" />
+          <!-- بايسبس أيسر مرفوع بالدمبل -->
+          <path d="M45 43 Q24 46 28 24 L37 25 Q35 40 48 49 Z" fill="#38bdf8" />
+          <rect x="18" y="18" width="18" height="6" rx="2" fill="#e2e8f0" />
+          <rect x="16" y="14" width="5" height="14" rx="2" fill="#ef4444" />
+          <rect x="33" y="14" width="5" height="14" rx="2" fill="#ef4444" />
+          <!-- بايسبس أيمن للأسفل بالدمبل -->
+          <path d="M83 43 Q98 56 95 76 L86 75 Q88 59 79 49 Z" fill="#22c55e" />
+          <rect x="83" y="75" width="18" height="6" rx="2" fill="#e2e8f0" />
+          <rect x="81" y="71" width="5" height="14" rx="2" fill="#f59e0b" />
+          <rect x="98" y="71" width="5" height="14" rx="2" fill="#f59e0b" />
+          <!-- الرجلان -->
+          <rect x="52" y="82" width="9" height="32" rx="4" fill="#94a3b8" />
+          <rect x="67" y="82" width="9" height="32" rx="4" fill="#94a3b8" />
         </svg>
 
         <div>
           <h1>Jimawi-AboAli</h1>
-          <p>تطبيق تمارين وتغذية يعمل بدون إنترنت مع شرح حركي مدمج لكل تمرين، نظام غذائي، وحساب سعرات الأكل بالاسم أو الصورة.</p>
+          <p>تطبيق تمارين وتغذية يعمل بدون إنترنت بوضعين داكن وفاتح، مع شرح حركة التبادل بالدمبل وتشغيل فيديوهات من جهازك.</p>
           <span class="badge" id="monthBadge">المرحلة الحالية: الشهر الأول (الجدول الأول)</span>
           <span class="net-pill" id="netStatusBadge">جاهز للعمل بدون نت</span>
         </div>
       </div>
 
       <div class="controls" style="margin:0;">
+        <button id="themeBtn" onclick="toggleTheme()">الوضع الفاتح ☀️</button>
         <button class="btn-accent" id="installBtn" onclick="installApp()">تثبيت التطبيق</button>
       </div>
     </header>
@@ -355,11 +395,11 @@
 
       <div class="grid-2">
         <div>
-          <label style="display:block; margin-bottom:6px; font-size:13px; color:#94a3b8;">اسم الأكل (مثال: فراخ، رز، بيض، شوفان، موز، فول، تونة، بطاطس)</label>
+          <label style="display:block; margin-bottom:6px; font-size:13px; color:var(--text-soft);">اسم الأكل (مثال: فراخ، رز، بيض، شوفان، موز، فول، تونة، بطاطس)</label>
           <input id="foodNameInput" type="text" placeholder="اكتب اسم الأكل..." />
         </div>
         <div>
-          <label style="display:block; margin-bottom:6px; font-size:13px; color:#94a3b8;">الكمية (جرام أو عدد مثل: 200 أو 2 بيضة)</label>
+          <label style="display:block; margin-bottom:6px; font-size:13px; color:var(--text-soft);">الكمية (جرام أو عدد مثل: 200 أو 2 بيضة)</label>
           <input id="foodAmountInput" type="text" placeholder="مثال: 200 جم أو 2" value="150" />
         </div>
       </div>
@@ -445,37 +485,50 @@
       </div>
 
       <div class="demo-stage">
-        <canvas id="motionCanvas" class="demo-canvas" width="600" height="220"></canvas>
+        <canvas id="motionCanvas" class="demo-canvas" width="640" height="230"></canvas>
         <video id="localVideoPlayer" class="local-video" controls playsinline></video>
         <div class="tip-box" id="exerciseGuidance"></div>
       </div>
 
       <div class="controls" style="margin:0;">
         <label class="btn-accent" style="cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
-          <span>تشغيل فيديو من جهازك (بدون نت)</span>
+          <span>تشغيل فيديو حقيقي من جهازك (بدون نت)</span>
           <input id="localVideoInput" type="file" accept="video/*" style="display:none;" onchange="playLocalExerciseVideo(event)" />
         </label>
-        <button class="btn-muted" onclick="switchToMotionDemo()">عرض الشرح الحركي المدمج</button>
+        <button class="btn-muted" onclick="switchToMotionDemo()">عرض حركة باي تبادل دمبل</button>
       </div>
     </div>
   </div>
 
   <script>
-    // حالة الاتصال بالإنترنت
+    const THEME_KEY = "jimawiTheme_v1";
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      const btn = document.getElementById("themeBtn");
+      if (btn) {
+        btn.textContent = theme === "dark" ? "الوضع الفاتح ☀️" : "الوضع الداكن 🌙";
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0b1120" : "#f1f5f9");
+    }
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+
     function refreshNetworkStatus() {
       const badge = document.getElementById("netStatusBadge");
-      if (navigator.onLine) {
-        badge.textContent = "متصل بالنت • يعمل أوفلاين أيضًا";
-      } else {
-        badge.textContent = "وضع أوفلاين (بدون إنترنت)";
-      }
+      badge.textContent = navigator.onLine
+        ? "متصل بالنت • يعمل أوفلاين أيضًا"
+        : "وضع أوفلاين (بدون إنترنت)";
     }
     window.addEventListener("online", refreshNetworkStatus);
     window.addEventListener("offline", refreshNetworkStatus);
 
-    // إعداد PWA + Cache Storage للعمل بدون إنترنت
     (function setupOfflinePWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0b1120"/><rect x="10" y="34" width="108" height="6" rx="3" fill="#e2e8f0"/><rect x="12" y="21" width="9" height="32" rx="3" fill="#ef4444"/><rect x="23" y="25" width="7" height="24" rx="2" fill="#f59e0b"/><rect x="98" y="25" width="7" height="24" rx="2" fill="#f59e0b"/><rect x="107" y="21" width="9" height="32" rx="3" fill="#ef4444"/><circle cx="64" cy="48" r="9" fill="#f8fafc"/><path d="M51 58 L77 58 L72 90 L56 90 Z" fill="#22c55e"/><path d="M52 59 Q36 52 34 37 L42 37 Q44 48 55 54 Z" fill="#38bdf8"/><path d="M76 59 Q92 52 94 37 L86 37 Q84 48 73 54 Z" fill="#22c55e"/><rect x="55" y="90" width="7" height="24" rx="3" fill="#e2e8f0"/><rect x="66" y="90" width="7" height="24" rx="3" fill="#e2e8f0"/></svg>`;
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0b1120"/><circle cx="64" cy="25" r="10" fill="#f8fafc"/><path d="M44 40 Q64 35 84 40 L76 82 L52 82 Z" fill="#22c55e"/><path d="M45 43 Q24 46 28 24 L37 25 Q35 40 48 49 Z" fill="#38bdf8"/><rect x="18" y="18" width="18" height="6" rx="2" fill="#e2e8f0"/><path d="M83 43 Q98 56 95 76 L86 75 Q88 59 79 49 Z" fill="#22c55e"/><rect x="83" y="75" width="18" height="6" rx="2" fill="#e2e8f0"/><rect x="52" y="82" width="9" height="32" rx="4" fill="#94a3b8"/><rect x="67" y="82" width="9" height="32" rx="4" fill="#94a3b8"/></svg>`;
       const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
       const manifest = {
         name: "Jimawi-AboAli",
@@ -493,7 +546,7 @@
       document.head.appendChild(mLink);
 
       if ("serviceWorker" in navigator) {
-        const cacheName = "jimawi-aboali-offline-v1";
+        const cacheName = "jimawi-aboali-offline-v2";
         const swCode = `
           const CACHE_NAME = "${cacheName}";
           self.addEventListener("install", event => {
@@ -782,11 +835,11 @@
     ];
 
     const STORAGE_KEYS = {
-      done: "gymDone9M_offline_v1",
-      logs: "gymLogs9M_offline_v1",
-      notes: "gymNotes9M_offline_v1",
-      mealsDone: "gymMealsDone_offline_v1",
-      foodLog: "gymFoodLog_offline_v1"
+      done: "gymDone9M_offline_v2",
+      logs: "gymLogs9M_offline_v2",
+      notes: "gymNotes9M_offline_v2",
+      mealsDone: "gymMealsDone_offline_v2",
+      foodLog: "gymFoodLog_offline_v2"
     };
 
     let activeMonthObj = monthConfig[0];
@@ -920,8 +973,10 @@
       renderExercises();
     }
 
-    // شرح حركي مدمج أوفلاين بدون يوتيوب + تشغيل فيديو محلي من الجهاز
     function getExerciseTip(name) {
+      if (name.includes("باي") || name.includes("دمبل")) {
+        return "أداء الباي تبادل دمبل: قف باستقامة، ثبّت كوع كل ذراع بجانب الجذع، وارفع دمبل يد واحدة نحو الكتف مع انقباض البايسبس ثم أنزله بتحكم بالتبادل مع اليد الأخرى.";
+      }
       if (name.includes("سحب") || name.includes("بار سحب") || name.includes("منشار") || name.includes("بول أوفر") || name.includes("قطنية")) {
         return "العضلة الأساسية: الظهر (المجنص/القطنية). حافظ على استقامة الظهر، اسحب بالكوع للخلف، وتحكم في النزول ببطء بدون مرجحة.";
       }
@@ -934,12 +989,10 @@
       if (name.includes("أكتاف") || name.includes("رفرفة")) {
         return "العضلة الأساسية: الأكتاف. تجنب رفع الكتفين للأذن، وارفع الذراعين بتحكم وثبات في أعلى نقطة.";
       }
-      if (name.includes("تراي") || name.includes("باي") || name.includes("شلوش") || name.includes("ريست") || name.includes("ارتكاز")) {
-        return "العضلة الأساسية: الذراع والساعد. ثبّت الكوع في مكانه قدر الإمكان وحرّك الساعد فقط بمدى حركي كامل ومنضبط.";
-      }
       return "حافظ على ثبات الجسم، تنفّس بانتظام (زفير مع المجهود وشهيق مع الرجوع)، وركّز على الأداء الصحيح قبل زيادة الوزن.";
     }
 
+    // محاكاة حركية لراجل عضلات يلعب بالدمبل باي تبادل (أوفلاين بدون يوتيوب)
     function startMotionDemo(exerciseName) {
       stopMotionDemo();
       const canvas = document.getElementById("motionCanvas");
@@ -950,85 +1003,92 @@
       let t = 0;
       function drawFrame() {
         t += 0.05;
-        const wave = (Math.sin(t) + 1) * 0.5; // حركة بين 0 و 1
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const leftCurl = (Math.sin(t) + 1) * 0.5;
+        const rightCurl = (Math.sin(t + Math.PI) + 1) * 0.5;
 
-        // خلفية وخلايا توجيه
-        ctx.fillStyle = "#0b1324";
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#070d19";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 1;
-        for (let x = 40; x < canvas.width; x += 60) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, canvas.height);
-          ctx.stroke();
-        }
-
-        // اسم التمرين داخل المشهد
         ctx.fillStyle = "#38bdf8";
         ctx.font = "bold 15px system-ui, sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(`محاكاة حركة: ${exerciseName}`, canvas.width - 18, 28);
+        ctx.fillText(`تمرين: ${exerciseName} (باي تبادل دمبل)`, canvas.width - 18, 28);
 
         ctx.fillStyle = "#86efac";
         ctx.font = "12px system-ui, sans-serif";
-        ctx.fillText("يعمل أوفلاين بدون إنترنت أو يوتيوب", canvas.width - 18, 48);
+        ctx.fillText("أوفلاين بدون نت أو يوتيوب • يمكنك أيضًا تشغيل فيديو من جهازك", canvas.width - 18, 48);
 
-        // رسم متدرب متحرك مع بار/أوزان
-        const cx = 230;
-        const baseY = 185 - (exerciseName.includes("اسكوات") ? wave * 26 : 0);
+        const cx = 320;
+        const shoulderY = 82;
+        const hipY = 148;
+
+        // الرجلان
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, hipY);
+        ctx.lineTo(cx - 20, 212);
+        ctx.moveTo(cx + 14, hipY);
+        ctx.lineTo(cx + 20, 212);
+        ctx.stroke();
+
+        // الجذع العضلي
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.moveTo(cx - 28, shoulderY);
+        ctx.lineTo(cx + 28, shoulderY);
+        ctx.lineTo(cx + 18, hipY);
+        ctx.lineTo(cx - 18, hipY);
+        ctx.closePath();
+        ctx.fill();
 
         // الرأس
         ctx.fillStyle = "#f8fafc";
         ctx.beginPath();
-        ctx.arc(cx, baseY - 102, 11, 0, Math.PI * 2);
+        ctx.arc(cx, shoulderY - 22, 13, 0, Math.PI * 2);
         ctx.fill();
 
-        // الجذع
-        ctx.strokeStyle = "#22c55e";
-        ctx.lineWidth = 10;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(cx, baseY - 90);
-        ctx.lineTo(cx, baseY - 42);
-        ctx.stroke();
-
-        // الرجلان
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(cx, baseY - 42);
-        ctx.lineTo(cx - 18, baseY);
-        ctx.moveTo(cx, baseY - 42);
-        ctx.lineTo(cx + 18, baseY);
-        ctx.stroke();
-
-        // الذراعان والبار المتحرك
-        const lift = wave * 34;
-        const barY = baseY - 68 - lift;
+        // الذراع الأيسر والدمبل (يتبادل للأعلى)
+        const lElbowX = cx - 34;
+        const lElbowY = shoulderY + 34;
+        const lHandX = lElbowX + 6;
+        const lHandY = lElbowY - 8 - leftCurl * 42;
 
         ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 8;
         ctx.beginPath();
-        ctx.moveTo(cx, baseY - 86);
-        ctx.lineTo(cx - 34, barY);
-        ctx.moveTo(cx, baseY - 86);
-        ctx.lineTo(cx + 34, barY);
+        ctx.moveTo(cx - 26, shoulderY + 4);
+        ctx.lineTo(lElbowX, lElbowY);
+        ctx.lineTo(lHandX, lHandY);
         ctx.stroke();
 
-        // البار والأوزان
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(cx - 56, barY);
-        ctx.lineTo(cx + 56, barY);
-        ctx.stroke();
-
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(lHandX - 14, lHandY - 3, 28, 6);
         ctx.fillStyle = "#ef4444";
-        ctx.fillRect(cx - 60, barY - 12, 7, 24);
-        ctx.fillRect(cx + 53, barY - 12, 7, 24);
+        ctx.fillRect(lHandX - 16, lHandY - 9, 6, 18);
+        ctx.fillRect(lHandX + 10, lHandY - 9, 6, 18);
+
+        // الذراع الأيمن والدمبل (يتبادل عكسيًا)
+        const rElbowX = cx + 34;
+        const rElbowY = shoulderY + 34;
+        const rHandX = rElbowX - 6;
+        const rHandY = rElbowY - 8 - rightCurl * 42;
+
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(cx + 26, shoulderY + 4);
+        ctx.lineTo(rElbowX, rElbowY);
+        ctx.lineTo(rHandX, rHandY);
+        ctx.stroke();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(rHandX - 14, rHandY - 3, 28, 6);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(rHandX - 16, rHandY - 9, 6, 18);
+        ctx.fillRect(rHandX + 10, rHandY - 9, 6, 18);
 
         motionAnimId = requestAnimationFrame(drawFrame);
       }
@@ -1095,7 +1155,7 @@
         row.innerHTML = `
           <div>
             <div><strong>${m.meal}</strong></div>
-            <div style="font-size:13px; color:#cbd5e1; margin-top:4px;">${m.desc}</div>
+            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">${m.desc}</div>
           </div>
           <button onclick="toggleMealDone('${key}')">${isDone ? "تمت ✓" : "تم الأكل"}</button>
         `;
@@ -1205,7 +1265,7 @@
         row.innerHTML = `
           <div>
             <div><strong>${item.name}</strong> (${item.amount}) ${item.hasPhoto ? "• صورة" : ""}</div>
-            <div style="font-size:13px; color:#94a3b8; margin-top:4px;">
+            <div style="font-size:13px; color:var(--text-soft); margin-top:4px;">
               ${item.kcal} سعر | بروتين: ${item.p} جم | كارب: ${item.c} جم | دهون: ${item.f} جم
             </div>
           </div>
