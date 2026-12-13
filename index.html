@@ -656,14 +656,14 @@
 
     <!-- شريط تنقّل سريع بين أقسام الموقع -->
     <nav class="section-nav" id="sectionNav" aria-label="أقسام الموقع">
-      <button data-target="sec-workout" class="active">🏋️ التمارين</button>
-      <button data-target="sec-diet">🥗 التغذية</button>
-      <button data-target="sec-tools">🧮 الأدوات</button>
-      <button data-target="sec-account">👤 الحساب</button>
+      <button data-target="sec-workout" class="active">التمارين</button>
+      <button data-target="sec-diet">التغذية</button>
+      <button data-target="sec-tools">الأدوات</button>
+      <button data-target="sec-account">الحساب</button>
     </nav>
 
     <!-- ===== قسم التمارين ===== -->
-    <h2 class="section-title" id="sec-workout"><span class="sec-ico">🏋️</span> قسم التمارين والأوزان</h2>
+    <h2 class="section-title" id="sec-workout">قسم التمارين والأوزان</h2>
     <section class="card">
       <h2>اختر الشهر</h2>
       <div class="tabs" id="monthTabs"></div>
@@ -681,7 +681,7 @@
     </section>
 
     <!-- ===== قسم التغذية ===== -->
-    <h2 class="section-title" id="sec-diet"><span class="sec-ico">🥗</span> قسم التغذية والسعرات</h2>
+    <h2 class="section-title" id="sec-diet">قسم التغذية والسعرات</h2>
     <section class="card">
       <h2>النظام الغذائي اليومي</h2>
       <div class="tabs" id="dietGoalTabs">
@@ -740,7 +740,7 @@
     </section>
 
     <!-- ===== قسم الأدوات ===== -->
-    <h2 class="section-title" id="sec-tools"><span class="sec-ico">🧮</span> قسم الأدوات والحسابات</h2>
+    <h2 class="section-title" id="sec-tools">قسم الأدوات والحسابات</h2>
     <section class="card">
       <h2>مؤقت الراحة بين الجولات</h2>
       <div class="timer-box">
@@ -781,7 +781,7 @@
     </section>
 
     <!-- ===== قسم الحساب (تسجيل الدخول) ===== -->
-    <h2 class="section-title" id="sec-account"><span class="sec-ico">👤</span> قسم الحساب</h2>
+    <h2 class="section-title" id="sec-account">قسم الحساب</h2>
     <section class="card">
       <h2>تسجيل الدخول</h2>
       <div id="authGuest">
@@ -801,7 +801,7 @@
       <div id="authLoggedIn" style="display:none;">
         <div class="auth-user-box">
           <div>
-            <div class="who">أهلاً، <span id="authUserName"></span> 👋</div>
+            <div class="who">أهلاً، <span id="authUserName"></span></div>
             <div style="font-size:12px; color:var(--text-soft);" id="authSince"></div>
           </div>
           <div class="controls" style="margin:0;">
@@ -839,10 +839,10 @@
   </div>
 
   <!-- ===== المساعد الذكي (محلي + سحابي) ===== -->
-  <button class="chat-fab" id="chatFab" onclick="toggleChat()">🤖 اسأل المساعد</button>
+          <button class="chat-fab" id="chatFab" onclick="toggleChat()">اسأل المساعد</button>
   <div class="chat-panel" id="chatPanel">
     <div class="chat-head">
-      <strong>🤖 مساعد Jimawi-AboAli</strong>
+        <strong>مساعد Jimawi-AboAli</strong>
       <span>
         <button class="btn-muted" onclick="toggleChatSettings()" title="إعدادات السحابة">⚙️</button>
         <button class="btn-muted" onclick="toggleChat()">✕</button>
@@ -951,7 +951,7 @@
           "فراشة خلفي",
           "ترايسبس بار",
           "باي بار",
-          "شلوش"
+          "شاكوش"
         ]}
       ],
       "اليوم الثاني": [
@@ -1024,7 +1024,7 @@
           "فراشة خلفي",
           "ترايسبس دمبل",
           "باي بار",
-          "شلوش",
+          "شاكوش",
           "ريست"
         ]}
       ],
@@ -1121,7 +1121,7 @@
           "تراي مسطرة",
           "ارتكاز دمبل",
           "دمبل تحطيم",
-          "شلوش",
+          "شاكوش",
           "تراي غطس"
         ]}
       ]
@@ -1605,9 +1605,9 @@
           "عصر في الأعلى ثانية ثم أنزل ببطء.",
           "لا ترجّح الجذع ولا تسقط الأوزان."],
         breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "الترجيح بالجسد، وحركة المرفقين للأمام." },
-      "شلوش": { anim: "shrug", cat: "ترابيزيوس", muscles: "الترابيزيوس (عضلة الرقبة العلوية)",
+      "شاكوش": { anim: "shrug", cat: "ترابيزيوس", muscles: "الترابيزيوس (عضلة الرقبة العلوية)",
         steps: ["قف مستقيمًا وبار أو دمبلان بجانب جسمك.",
-          "ارفع كتفيك لأعلى نحو أذنيك بحركة قصيرة نظيفة (شلوش).",
+          "ارفع كتفيك لأعلى نحو أذنيك بحركة قصيرة نظيفة (شاكوش).",
           "ثبّت أعلى نقطة ثانية مع عصر الترابيزيوس ثم أنزل ببطء.",
           "لا تدوّر الكتفين ولا تستخدم الترجيح."],
         breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "تدوير الكتفين، ومساعدت المرفقين برفع الأذرع، وقصر المدى." },
@@ -1672,13 +1672,13 @@
       el.innerHTML = `
         <span class="guide-badge">${g.cat}</span>
         ${mediaHtml}
-        <div class="guide-muscles"><strong>🎯 العضلات:</strong> ${g.muscles}</div>
-        <div><strong>📋 خطوات التنفيذ:</strong>
+          <div class="guide-muscles"><strong>العضلات:</strong> ${g.muscles}</div>
+          <div><strong>خطوات التنفيذ:</strong>
           <ol class="guide-steps">${g.steps.map(s => `<li>${s}</li>`).join("")}</ol>
         </div>
         <div class="guide-cols">
-          <div class="guide-sub"><h4>🫁 التنفس</h4>${g.breath}</div>
-          <div class="guide-sub"><h4>⚠️ أخطاء شائعة</h4>${g.mistakes}</div>
+            <div class="guide-sub"><h4>التنفس</h4>${g.breath}</div>
+            <div class="guide-sub"><h4>أخطاء شائعة</h4>${g.mistakes}</div>
         </div>`;
       return g;
     }
@@ -1958,7 +1958,7 @@
       }
 
       if (anim === "shrug") {
-        // شلوش: رفع الكتفين
+        // شاكوش: رفع الكتفين
         const rise = p * 16;
         const shoulderY = 112 - rise;
         const hipY = 172;
@@ -2370,7 +2370,7 @@
       const p = document.getElementById("chatPanel");
       p.classList.toggle("open");
       if (p.classList.contains("open") && chatHistory.length === 0) {
-        pushChat("sys", "أهلاً! أنا مساعد Jimawi-AboAli 🤖\nاسأل عن أي تمرين، نظام غذائي، أو حساب سعرات — أرد فورًا محليًا، ويمكنك تفعيل الردود السحابية من ⚙️.");
+        pushChat("sys", "أهلاً، أنا مساعد Jimawi-AboAli.\nاسأل عن أي تمرين، نظام غذائي، أو حساب سعرات — أرد فورًا محليًا، ويمكنك تفعيل الردود السحابية من الإعدادات.");
         document.getElementById("chatInput").focus();
       }
     }
@@ -2400,7 +2400,7 @@
       chatCfg.model = document.getElementById("chatModel").value.trim();
       saveChatCfgToDisk();
       const note = document.getElementById("chatSettings").querySelector(".chat-note");
-      note.textContent = "✅ تم حفظ الإعدادات. " + (chatCfg.provider === "local" ? "الوضع: رد محلي." : `المزوّد: ${chatCfg.provider} — النموذج: ${chatCfg.model}.`);
+      note.textContent = "تم حفظ الإعدادات. " + (chatCfg.provider === "local" ? "الوضع: رد محلي." : `المزوّد: ${chatCfg.provider} — النموذج: ${chatCfg.model}.`);
     }
 
     function clearChatHistory() {
@@ -2437,7 +2437,7 @@
       const exName = Object.keys(EXERCISE_GUIDES).find(k => text.includes(k));
       if (exName && /(اشرح|شرح|ازاي|كيف|طريقة|تنفيذ|خطأ|عضلة)/.test(text)) {
         const g = EXERCISE_GUIDES[exName];
-        return `📌 ${exName} (${g.cat})\n🎯 ${g.muscles}\n\n📋 خطوات التنفيذ:\n${g.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n🫁 ${g.breath}\n⚠️ ${g.mistakes}`;
+        return `${exName} (${g.cat})\nالعضلات: ${g.muscles}\n\nخطوات التنفيذ:\n${g.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nالتنفس: ${g.breath}\nأخطاء شائعة: ${g.mistakes}`;
       }
 
       // 2) تمرين اليوم
@@ -2445,7 +2445,7 @@
         const day = activeDay || "";
         const groups = (activeMonthObj && activeMonthObj.data && activeMonthObj.data[day]) || [];
         if (groups.length) {
-          return `🏋️ تمارين ${day}:\n${groups.map(g => `• ${g.group}:\n  ${g.items.join("، ")}`).join("\n")}\n\nافتح زر "فيديو الشرح" بجانب أي تمرين لشرحه خطوة بخطوة.`;
+          return `تمارين ${day}:\n${groups.map(g => `• ${g.group}:\n  ${g.items.join("، ")}`).join("\n")}\n\nافتح زر "فيديو الشرح" بجانب أي تمرين لشرحه خطوة بخطوة.`;
         }
       }
 
@@ -2464,19 +2464,19 @@
             let tdee = (10 * w + 6.25 * h - 5 * a + 5) * 1.55;
             if (goal === "cut") tdee -= 400;
             if (goal === "bulk") tdee += 300;
-            calorieLine = `\n\n🔥 سعراتك التقديرية: ${Math.round(tdee)} سعر/يوم | بروتين: ${Math.round(w * 1.8)} جم/يوم.`;
+            calorieLine = `\n\nسعراتك التقديرية: ${Math.round(tdee)} سعر/يوم | بروتين: ${Math.round(w * 1.8)} جم/يوم.`;
           }
         }
-        return `🍽️ خطة "${goalName}" الحالية:\n${plan.map(m => `• ${m.meal}: ${m.desc}`).join("\n")}${calorieLine}\n\n💡 نصيحة: التزم بالبروتين اليومي واشرب ماء كافٍ، ووزّع الوجبات حول التمرين.`;
+        return `خطة "${goalName}" الحالية:\n${plan.map(m => `• ${m.meal}: ${m.desc}`).join("\n")}${calorieLine}\n\nنصيحة: التزم بالبروتين اليومي واشرب ماء كافٍ، ووزّع الوجبات حول التمرين.`;
       }
 
       // 4) تثبيت/أوفلاين/مواضيع التطبيق
       if (/(أوفلاين|اوفلاين|بدون نت|تثبيت|ثيم|وضع|داكن|فاتح)/.test(text)) {
-        return "✅ التطبيق يعمل أوفلاين بعد أول زيارة، ويدعم الوضع الداكن/الفاتح، ويمكن تثبيته على هاتفك من زر «تثبيت التطبيق». الاتصال بالسحابة (الردود الذكية) يحتاج إنترنت وتفعيل مفتاح API من ⚙️.";
+        return "التطبيق يعمل أوفلاين بعد أول زيارة، ويدعم الوضع الداكن/الفاتح، ويمكن تثبيته على هاتفك من زر «تثبيت التطبيق». الاتصال بالسحابة يحتاج إنترنت وتفعيل مفتاح API من الإعدادات.";
       }
 
       // 5) افتراضي
-      return "🤖 أنا مساعد التطبيق محليًا. أستطيع أن:\n• اشرح أي تمرين في جدولك خطوة بخطوة (اكتب: «اشرح تمرين سحب عالي»)\n• أعطيك نظامك الغذائي الحالي وسعراتك\n• أذكر تمارين يومك\n\nلمحادثة أذكى «يجاوب على كل حاجة» فعّل الردود السحابية من زر ⚙️ وأضف مفتاح API.";
+      return "أنا مساعد التطبيق محليًا. أستطيع أن:\n• اشرح أي تمرين في جدولك خطوة بخطوة (اكتب: «اشرح تمرين سحب عالي»)\n• أعطيك نظامك الغذائي الحالي وسعراتك\n• أذكر تمارين يومك\n\nلمحادثة أقوى فعّل الردود السحابية من الإعدادات وأضف مفتاح API.";
     }
 
     async function cloudAnswer(userText) {
@@ -2524,9 +2524,9 @@
         } catch (err) {
           typing.remove();
           if (err.message === "missing-config") {
-            pushChat("error", "⚠️ لم يتم ضبط المفتاح بعد. أكمل الإعدادات من ⚙️ (المزوّد + Base URL + مفتاح API).");
+            pushChat("error", "لم يتم ضبط المفتاح بعد. أكمل الإعدادات (المزوّد + Base URL + مفتاح API).");
           } else {
-            pushChat("error", `⚠️ تعذّر الاتصال السحابي (${err.message}). سأجيب محليًا:`);
+            pushChat("error", `تعذّر الاتصال السحابي (${err.message}). سأجيب محليًا:`);
             pushChat("bot", localAnswer(q));
           }
           return false;
@@ -2632,7 +2632,7 @@
         users[name] = { salt, hash: hashPass(pass, salt), since: Date.now() };
         saveUsers(users);
         startSession(name);
-        setAuthStatus("تم إنشاء الحساب بنجاح ✅", true);
+        setAuthStatus("تم إنشاء الحساب.", true);
         return;
       }
 
@@ -2640,7 +2640,7 @@
       if (!u) return setAuthStatus("لا يوجد حساب بهذا الاسم — أنشئ حسابًا جديدًا.", false);
       if (hashPass(pass, u.salt) !== u.hash) return setAuthStatus("كلمة المرور غير صحيحة.", false);
       startSession(name);
-      setAuthStatus("تم تسجيل الدخول ✅", true);
+      setAuthStatus("تم تسجيل الدخول.", true);
     }
 
     function startSession(name) {
@@ -2659,7 +2659,7 @@
       }
       // تحديث زر الهيدر
       const hdr = document.getElementById("authHeaderBtn");
-      if (hdr) hdr.textContent = "حسابي 👤";
+      if (hdr) hdr.textContent = "حسابي";
     }
 
     function logoutUser() {

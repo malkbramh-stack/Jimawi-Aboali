@@ -92,7 +92,7 @@ SPECS = {
     "سمانة": ("calf", "CALF_STAND", {}),
     "سمانة جالس": ("calf", "CALF_SEAT", {}),
     "سمانة واقف": ("calf", "CALF_STAND", {}),
-    "شلوش": ("shrug", "STAND_BB", {"hold": "low"}),
+    "شاكوش": ("shrug", "STAND_BB", {"hold": "low"}),
     "ضمة دمبل": ("squat", "STAND_DB", {}),
     "فراشة": ("flyfront", "PEC", {}),
     "فراشة خلفي": ("rearraise", "PEC", {}),
