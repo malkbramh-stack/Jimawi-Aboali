@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جيم رياضة | Gym & Fitness</title>
+  <meta name="theme-color" content="#0b1120" />
+  <title>Jimawi-AboAli | تمارين وتغذية</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       background: #0b1120;
       color: #f8fafc;
-      padding: 20px;
+      padding: 18px;
+      padding-bottom: 50px;
     }
     .container {
-      max-width: 820px;
+      max-width: 980px;
       margin: 0 auto;
       display: grid;
       gap: 18px;
@@ -22,33 +24,70 @@
     header {
       background: linear-gradient(135deg, #1e293b, #0f172a);
       border: 1px solid #334155;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .site-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: #0f172a;
+      border: 1px solid #22c55e;
+      padding: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.16);
     }
     h1, h2, h3 { margin: 0 0 10px; }
     p { margin: 0; color: #cbd5e1; line-height: 1.6; }
+    .badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      font-size: 13px;
+      font-weight: 700;
+    }
     .card {
       background: #111827;
       border: 1px solid #1f2937;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 18px;
     }
-    .tabs, .controls {
+    .tabs, .controls, .day-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 14px;
     }
+    .day-actions {
+      align-items: center;
+      justify-content: space-between;
+    }
     button {
       border: none;
       border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 15px;
+      padding: 10px 14px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       background: #1e293b;
       color: #e2e8f0;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
+    button:active { transform: scale(0.98); }
     button.active {
       background: #22c55e;
       color: #052e16;
@@ -57,10 +96,34 @@
       background: #38bdf8;
       color: #082f49;
     }
-    .exercise-item {
+    .btn-video {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+    .btn-muted {
+      background: #334155;
+      color: #f1f5f9;
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+    .progress-text {
+      font-size: 14px;
+      color: #93c5fd;
+      font-weight: 700;
+    }
+    .group-title {
+      color: #38bdf8;
+      font-size: 15px;
+      font-weight: 800;
+      margin: 14px 0 8px;
+    }
+    .exercise-item, .meal-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
       background: #0f172a;
       border: 1px solid #1e293b;
@@ -68,11 +131,25 @@
       padding: 12px 14px;
       margin-bottom: 10px;
     }
-    .exercise-item.done {
-      opacity: 0.65;
+    .exercise-item.done, .meal-item.done {
+      opacity: 0.72;
       border-color: #22c55e;
     }
-    .meta { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .log-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .log-inputs input {
+      width: 86px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #111827;
+      color: #f8fafc;
+      font-size: 13px;
+    }
     .timer-box {
       display: flex;
       align-items: center;
@@ -84,13 +161,13 @@
       border-radius: 12px;
     }
     .timer-num { font-size: 28px; font-weight: 800; color: #38bdf8; }
-    .calc-grid {
+    .grid-2, .calc-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
-    input, select {
+    input, select, textarea {
       width: 100%;
       padding: 10px;
       border-radius: 10px;
@@ -98,6 +175,7 @@
       background: #0f172a;
       color: #f8fafc;
       font-size: 14px;
+      font-family: inherit;
     }
     .result {
       background: #0f172a;
@@ -105,20 +183,182 @@
       border-radius: 12px;
       color: #86efac;
       font-weight: 600;
+      line-height: 1.6;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    .stat-lbl {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .food-preview {
+      max-width: 150px;
+      max-height: 120px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #334155;
+      display: none;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .video-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+      border-radius: 12px;
+      background: #000;
+    }
+    .status-msg {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #38bdf8;
+      min-height: 18px;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>نادي القوة واللياقة</h1>
-      <p>تابع جدول تمرينك اليومي، اضبط وقت الراحة بين الجولات، واحسب احتياجك اليومي بسهولة من الموبايل أو الكمبيوتر.</p>
+      <div class="brand-box">
+        <svg class="site-logo" viewBox="0 0 128 128" role="img" aria-label="شعار Jimawi-AboAli">
+          <defs>
+            <linearGradient id="muscleGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#22c55e" />
+            </linearGradient>
+          </defs>
+          <rect x="10" y="34" width="108" height="6" rx="3" fill="#e2e8f0" />
+          <rect x="12" y="21" width="9" height="32" rx="3" fill="#ef4444" />
+          <rect x="23" y="25" width="7" height="24" rx="2" fill="#f59e0b" />
+          <rect x="98" y="25" width="7" height="24" rx="2" fill="#f59e0b" />
+          <rect x="107" y="21" width="9" height="32" rx="3" fill="#ef4444" />
+          <circle cx="64" cy="48" r="9" fill="#f8fafc" />
+          <path d="M51 58 L77 58 L72 90 L56 90 Z" fill="url(#muscleGrad)" />
+          <path d="M52 59 Q36 52 34 37 L42 37 Q44 48 55 54 Z" fill="#38bdf8" />
+          <path d="M76 59 Q92 52 94 37 L86 37 Q84 48 73 54 Z" fill="#22c55e" />
+          <rect x="55" y="90" width="7" height="24" rx="3" fill="#e2e8f0" />
+          <rect x="66" y="90" width="7" height="24" rx="3" fill="#e2e8f0" />
+        </svg>
+
+        <div>
+          <h1>Jimawi-AboAli</h1>
+          <p>جداول تمارينك (1 إلى 9 شهور) مع فيديو شرح لكل تمرين، نظام غذائي، حساب سعرات الأكل بالاسم أو الصورة، وإمكانية التثبيت كتطبيق.</p>
+          <span class="badge" id="monthBadge">المرحلة الحالية: الشهر الأول (الجدول الأول)</span>
+        </div>
+      </div>
+
+      <div class="controls" style="margin:0;">
+        <button class="btn-accent" id="installBtn" onclick="installApp()">تثبيت التطبيق</button>
+      </div>
     </header>
 
     <section class="card">
+      <h2>اختر الشهر</h2>
+      <div class="tabs" id="monthTabs"></div>
+
       <h2>جدول التمارين</h2>
       <div class="tabs" id="dayTabs"></div>
+      <div class="day-actions">
+        <span class="progress-text" id="dayProgress">الإنجاز: 0 / 0</span>
+        <button class="btn-muted" onclick="resetCurrentDayDone()">تصفير إتمام اليوم</button>
+      </div>
       <div id="workoutList"></div>
+
+      <h2 style="margin-top:16px;">ملاحظات الشهر</h2>
+      <textarea id="monthNotes" rows="2" placeholder="اكتب ملاحظاتك أو تعديلاتك لهذا الشهر..." oninput="saveMonthNote(this.value)"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>النظام الغذائي اليومي</h2>
+      <div class="tabs" id="dietGoalTabs">
+        <button class="active" data-diet="bulk" onclick="setDietGoal('bulk', this)">تضخيم عضلي</button>
+        <button data-diet="cut" onclick="setDietGoal('cut', this)">تنشيف وحرق دهون</button>
+        <button data-diet="maintain" onclick="setDietGoal('maintain', this)">ثبات ولياقة</button>
+      </div>
+      <div id="dietMealsList"></div>
+    </section>
+
+    <section class="card">
+      <h2>حساب سعرات الأكل (بالاسم أو بالصورة)</h2>
+      <p style="margin-bottom:12px;">اكتب اسم الأكل والكمية بالجرام أو عدد الوحدات، أو اختر صورة للأكل وسجل الوجبة في يومك.</p>
+
+      <div class="grid-2">
+        <div>
+          <label style="display:block; margin-bottom:6px; font-size:13px; color:#94a3b8;">اسم الأكل (مثال: فراخ، رز، بيض، شوفان، موز، فول، تونة، بطاطس)</label>
+          <input id="foodNameInput" type="text" placeholder="اكتب اسم الأكل..." />
+        </div>
+        <div>
+          <label style="display:block; margin-bottom:6px; font-size:13px; color:#94a3b8;">الكمية (جرام أو عدد مثل: 200 أو 2 بيضة)</label>
+          <input id="foodAmountInput" type="text" placeholder="مثال: 200 جم أو 2" value="150" />
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="btn-muted" style="cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
+          <span>تصوير / اختيار صورة أكل</span>
+          <input id="foodPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleFoodPhoto(event)" />
+        </label>
+        <img id="foodPreview" class="food-preview" alt="معاينة الأكل" />
+        <button class="btn-accent" onclick="addFoodEntry()">احسب وأضف للوجبات</button>
+        <button class="btn-muted" onclick="clearFoodLog()">مسح سجل أكل اليوم</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="totalKcal">0</div>
+          <div class="stat-lbl">إجمالي السعرات</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="totalProtein">0 جم</div>
+          <div class="stat-lbl">بروتين</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="totalCarbs">0 جم</div>
+          <div class="stat-lbl">كارب</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="totalFat">0 جم</div>
+          <div class="stat-lbl">دهون</div>
+        </div>
+      </div>
+
+      <div id="foodLogList"></div>
     </section>
 
     <section class="card">
@@ -134,7 +374,7 @@
     </section>
 
     <section class="card">
-      <h2>حاسبة تقديرية للسعرات والبروتين</h2>
+      <h2>حاسبة تقديرية لاحتياجك اليومي</h2>
       <div class="calc-grid">
         <input id="weight" type="number" placeholder="الوزن (كجم)" />
         <input id="height" type="number" placeholder="الطول (سم)" />
@@ -148,71 +388,689 @@
       <button class="btn-accent" onclick="calcNutrition()">احسب الآن</button>
       <div class="result" id="nutritionResult" style="margin-top:12px;">أدخل بياناتك واضغط "احسب الآن".</div>
     </section>
+
+    <section class="card">
+      <h2>نسخة احتياطية لبياناتك</h2>
+      <p style="margin-bottom:12px;">احفظ أوزانك وملاحظاتك وسجل أكلك كنسخة احتياطية أو استرجعها على أي جهاز.</p>
+      <textarea id="backupBox" rows="2" placeholder="نص النسخة الاحتياطية..."></textarea>
+      <div class="controls" style="margin-top:10px; margin-bottom:0;">
+        <button class="btn-accent" onclick="exportBackup()">تصدير ونسخ البيانات</button>
+        <button onclick="importBackup()">استرجاع من النص</button>
+      </div>
+      <div class="status-msg" id="backupStatus"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="videoModal" onclick="closeVideoModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h3 id="videoModalTitle" style="margin:0;">شرح التمرين</h3>
+        <button class="btn-muted" onclick="closeVideoModal()">إغلاق ✕</button>
+      </div>
+      <iframe id="videoFrame" class="video-frame" allowfullscreen></iframe>
+      <div>
+        <label style="display:block; margin-bottom:6px; font-size:13px; color:#94a3b8;">رابط فيديو مخصص لهذا التمرين (اختياري - رابط YouTube أو mp4)</label>
+        <div class="log-inputs">
+          <input id="customVideoUrl" type="text" style="flex:1; width:auto;" placeholder="الصق رابط فيديو هنا..." />
+          <button class="btn-accent" onclick="saveCustomVideo()">حفظ وتشغيل</button>
+          <a id="youtubeSearchLink" target="_blank" rel="noopener" style="text-decoration:none;">
+            <button type="button" class="btn-video">فتح في يوتيوب</button>
+          </a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const plans = {
-      "يوم 1: دفع (صدر - كتف - تراي)": [
-        { id: "d1", name: "بنش برس مستوي", sets: "4 مجموعات × 8-12 عدة" },
-        { id: "d2", name: "رفرفة جانبية للكتف بالدمبل", sets: "4 مجموعات × 12-15 عدة" },
-        { id: "d3", name: "ترايسبس كيبل أو ضغط ضيق", sets: "3 مجموعات × 10-15 عدة" }
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0b1120"/><rect x="10" y="34" width="108" height="6" rx="3" fill="#e2e8f0"/><rect x="12" y="21" width="9" height="32" rx="3" fill="#ef4444"/><rect x="23" y="25" width="7" height="24" rx="2" fill="#f59e0b"/><rect x="98" y="25" width="7" height="24" rx="2" fill="#f59e0b"/><rect x="107" y="21" width="9" height="32" rx="3" fill="#ef4444"/><circle cx="64" cy="48" r="9" fill="#f8fafc"/><path d="M51 58 L77 58 L72 90 L56 90 Z" fill="#22c55e"/><path d="M52 59 Q36 52 34 37 L42 37 Q44 48 55 54 Z" fill="#38bdf8"/><path d="M76 59 Q92 52 94 37 L86 37 Q84 48 73 54 Z" fill="#22c55e"/><rect x="55" y="90" width="7" height="24" rx="3" fill="#e2e8f0"/><rect x="66" y="90" width="7" height="24" rx="3" fill="#e2e8f0"/></svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+      const manifest = {
+        name: "Jimawi-AboAli",
+        short_name: "Jimawi-AboAli",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0b1120",
+        theme_color: "#0b1120",
+        icons: [{ src: iconUrl, sizes: "128x128", type: "image/svg+xml" }]
+      };
+      const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const mLink = document.createElement("link");
+      mLink.rel = "manifest";
+      mLink.href = URL.createObjectURL(mBlob);
+      document.head.appendChild(mLink);
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          self.addEventListener("install", e => self.skipWaiting());
+          self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+          self.addEventListener("fetch", e => {
+            if (e.request.method === "GET") {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            }
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    function installApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+        });
+      } else {
+        alert("لتثبيت تطبيق Jimawi-AboAli: افتح قائمة المتصفح (⋮ أو مشاركة) واختر 'إضافة إلى الشاشة الرئيسية' أو 'تثبيت التطبيق'.");
+      }
+    }
+
+    const tableOneSchedule = {
+      "اليوم الأول": [
+        { group: "الجدول الأول - اليوم الأول", items: [
+          "سحب عالي",
+          "بار سحب",
+          "سحب جالس",
+          "بول أوفر",
+          "فراشة خلفي",
+          "ترايسبس بار",
+          "باي بار",
+          "شلوش"
+        ]}
       ],
-      "يوم 2: سحب (ظهر - باي)": [
-        { id: "p1", name: "سحب علوي (Lat Pulldown)", sets: "4 مجموعات × 8-12 عدة" },
-        { id: "p2", name: "تجديف بالبار أو الدمبل", sets: "4 مجموعات × 8-12 عدة" },
-        { id: "p3", name: "بايسبس بالدمبل تبادلي", sets: "3 مجموعات × 10-12 عدة" }
+      "اليوم الثاني": [
+        { group: "الجدول الأول - اليوم الثاني", items: [
+          "بار بنج عالي",
+          "تفتيح عالي",
+          "تجميع بنج فلات",
+          "تفتيح مقلوب",
+          "أكتاف بار",
+          "رفرفة جانبي",
+          "تراي كيبل",
+          "تراي فرنساوي"
+        ]}
       ],
-      "يوم 3: أرجل وبطن": [
-        { id: "l1", name: "سكوات أو ليج برس", sets: "4 مجموعات × 8-12 عدة" },
-        { id: "l2", name: "ط recur / طعنات أمامية", sets: "3 مجموعات × 10 لكل رجل" },
-        { id: "l3", name: "بلانك أو كرانش بطن", sets: "3 مجموعات حتى الوصول للقرب من الفشل العضلي" }
+      "اليوم الثالث": [
+        { group: "أمامي رجل", items: [
+          "اسكوات",
+          "ضمة دمبل"
+        ]},
+        { group: "خلفية رجل وسمانة", items: [
+          "سمانة جالس",
+          "سمانة واقف"
+        ]}
+      ],
+      "اليوم الرابع": [
+        { group: "الجدول الأول - اليوم الرابع", items: [
+          "سحب عالي ضيق",
+          "سحب جالس",
+          "منشار",
+          "قطنية",
+          "رفرفة خلفي كتف",
+          "ترايسبس دمبل",
+          "باي تبادل دمبل",
+          "ارتكاز كيبل"
+        ]}
+      ],
+      "اليوم الخامس": [
+        { group: "الجدول الأول - اليوم الخامس", items: [
+          "تجميع عالي",
+          "بار فلات",
+          "فراشة",
+          "تجميع مقلوب",
+          "تجميع جانبي",
+          "رفرفة جانبي",
+          "تراي مسطرة",
+          "تراي بار"
+        ]}
       ]
     };
 
-    const doneSet = new Set(JSON.parse(localStorage.getItem("doneExercises") || "[]"));
-    let activeDay = Object.keys(plans)[0];
+    const tableTwoSchedule = {
+      "اليوم الأول": [
+        { group: "الجدول الثاني - اليوم الأول", items: [
+          "بنج فلات",
+          "تجميع عالي",
+          "فراشة",
+          "تجميع مقلوب",
+          "أكتاف بار",
+          "رفرفة جانبي",
+          "تراي زاوية",
+          "تراي فرنساوي"
+        ]}
+      ],
+      "اليوم الثاني": [
+        { group: "الجدول الثاني - اليوم الثاني", items: [
+          "سحب عالي",
+          "بار واسع",
+          "سحب جالس",
+          "بول أوفر",
+          "فراشة خلفي",
+          "ترايسبس دمبل",
+          "باي بار",
+          "شلوش",
+          "ريست"
+        ]}
+      ],
+      "اليوم الثالث": [
+        { group: "الجدول الثاني - اليوم الثالث", items: [
+          "اسكوات",
+          "دفع",
+          "ضمة دمبل",
+          "أمامي رجل",
+          "خلفية رجل",
+          "سمانة واقف",
+          "سمانة جالس"
+        ]}
+      ],
+      "اليوم الرابع": [
+        { group: "الجدول الثاني - اليوم الرابع", items: [
+          "بار بنج عالي",
+          "تفتيح عالي",
+          "تجميع فلات",
+          "تفتيح مقلوب",
+          "تجميع جانبي",
+          "رفرفة جانبي",
+          "تراي حبل",
+          "تراي بار"
+        ]}
+      ],
+      "اليوم الخامس": [
+        { group: "الجدول الثاني - اليوم الخامس", items: [
+          "سحب عالي ضيق",
+          "بار زاوية",
+          "بول أوفر",
+          "سحب حبل خلفي",
+          "رفرفة خلفي دمبل",
+          "ترايسبس بار",
+          "باي بار",
+          "ارتكاز دمبل",
+          "ريست"
+        ]}
+      ]
+    };
+
+    const tableThreeSchedule = {
+      "اليوم الأول": [
+        { group: "الجدول الثالث - اليوم الأول", items: [
+          "سحب عالي",
+          "بنج فلات",
+          "2 بار",
+          "تجميع عالي",
+          "بول أوفر",
+          "فراشة"
+        ]}
+      ],
+      "اليوم الثاني": [
+        { group: "الجدول الثالث - اليوم الثاني", items: [
+          "تجميع جانبي",
+          "رفرفة جانبي",
+          "فراشة خلفي",
+          "ترايسبس دمبل",
+          "باي بار",
+          "تراي حبل",
+          "ارتكاز كيبل",
+          "تراي فرنساوي",
+          "ريست + بار مقلوب"
+        ]}
+      ],
+      "اليوم الثالث": [
+        { group: "الجدول الثالث - اليوم الثالث", items: [
+          "اسكوات",
+          "دفع",
+          "أمامي رجل",
+          "خلفية رجل",
+          "ضمة دمبل",
+          "سمانة"
+        ]}
+      ],
+      "اليوم الرابع": [
+        { group: "الجدول الثالث - اليوم الرابع", items: [
+          "سحب عالي ضيق",
+          "تجميع فلات",
+          "سحب جالس",
+          "بار بنج عالي",
+          "بول أوفر",
+          "تفتيح مقلوب",
+          "قطنية"
+        ]}
+      ],
+      "اليوم الخامس": [
+        { group: "الجدول الثالث - اليوم الخامس", items: [
+          "تجميع جانبي",
+          "رفرفة جانبي",
+          "رفرفة خلفي دمبل",
+          "ترايسبس بار",
+          "باي بار",
+          "تراي مسطرة",
+          "ارتكاز دمبل",
+          "دمبل تحطيم",
+          "شلوش",
+          "تراي غطس"
+        ]}
+      ]
+    };
+
+    const monthConfig = [
+      { key: "m1", label: "الشهر الأول", tableLabel: "الجدول الأول", data: tableOneSchedule },
+      { key: "m2", label: "الشهر الثاني", tableLabel: "الجدول الأول", data: tableOneSchedule },
+      { key: "m3", label: "الشهر الثالث", tableLabel: "الجدول الأول", data: tableOneSchedule },
+      { key: "m4", label: "الشهر الرابع", tableLabel: "الجدول الثاني", data: tableTwoSchedule },
+      { key: "m5", label: "الشهر الخامس", tableLabel: "الجدول الثاني", data: tableTwoSchedule },
+      { key: "m6", label: "الشهر السادس", tableLabel: "الجدول الثاني", data: tableTwoSchedule },
+      { key: "m7", label: "الشهر السابع", tableLabel: "الجدول الثالث", data: tableThreeSchedule },
+      { key: "m8", label: "الشهر الثامن", tableLabel: "الجدول الثالث", data: tableThreeSchedule },
+      { key: "m9", label: "الشهر التاسع", tableLabel: "الجدول الثالث", data: tableThreeSchedule }
+    ];
+
+    const dietPlans = {
+      bulk: [
+        { id: "b1", meal: "الفطار", desc: "4 بيضات كاملة + 80 جم شوفان بحليب أو ماء + موزة" },
+        { id: "b2", meal: "الغداء", desc: "220 جم صدر دجاج أو لحم + 200 جم أرز مطبوخ + سلطة خضراء" },
+        { id: "b3", meal: "قبل/بعد التمرين", desc: "ثمرة فاكهة أو بطاطس مسلوقة 150 جم + مصدر بروتين" },
+        { id: "b4", meal: "العشاء", desc: "علبة تونة أو جبن قريش 200 جم + رغيف بلدي أو خبز أسمر" }
+      ],
+      cut: [
+        { id: "c1", meal: "الفطار", desc: "3 بياض بيض + بيضة كاملة + خيار وطماطم + شاي أو قهوة بدون سكر" },
+        { id: "c2", meal: "الغداء", desc: "200 جم صدر دجاج مشوي أو سمك + 100 جم أرز أو بطاطس + خضار سوتيه" },
+        { id: "c3", meal: "سناك", desc: "كوب زبادي لايت أو حفنة مكسرات بسيطة (15 جم)" },
+        { id: "c4", meal: "العشاء", desc: "جبن قريش أو تونة مصفاة + طبق سلطة كبير" }
+      ],
+      maintain: [
+        { id: "m1", meal: "الفطار", desc: "3 بيضات + 60 جم شوفان أو 2 توست أسمر + حليب" },
+        { id: "m2", meal: "الغداء", desc: "180 جم بروتين (فراخ/لحم/سمك) + 150 جم أرز أو مكرونة + سلطة" },
+        { id: "m3", meal: "سناك", desc: "ثمرة فاكهة + كوب زبادي" },
+        { id: "m4", meal: "العشاء", desc: "بروتين خفيف (بيض/جبن/تونة) + خضار" }
+      ]
+    };
+
+    const foodDatabase = [
+      { keys: ["فراخ", "فرخة", "دجاج", "بانيه", "صدور"], kcal: 165, p: 31, c: 0, f: 3.6, unit: "g" },
+      { keys: ["لحم", "لحمة", "عجل", "ستيك"], kcal: 250, p: 26, c: 0, f: 15, unit: "g" },
+      { keys: ["تونة", "تونه"], kcal: 130, p: 28, c: 0, f: 1.5, unit: "g" },
+      { keys: ["سمك", "بلطي", "سلمون"], kcal: 170, p: 24, c: 0, f: 7, unit: "g" },
+      { keys: ["بيض", "بيضة"], kcal: 72, p: 6.3, c: 0.4, f: 4.8, unit: "piece" },
+      { keys: ["أرز", "رز", "مكرونة", "مقرونة"], kcal: 130, p: 2.7, c: 28, f: 0.3, unit: "g" },
+      { keys: ["شوفان"], kcal: 389, p: 17, c: 66, f: 7, unit: "g" },
+      { keys: ["بطاطس", "بطاطا"], kcal: 86, p: 2, c: 20, f: 0.1, unit: "g" },
+      { keys: ["عيش", "خبز", "توست"], kcal: 265, p: 9, c: 49, f: 3.2, unit: "g" },
+      { keys: ["فول"], kcal: 110, p: 7.5, c: 19, f: 0.5, unit: "g" },
+      { keys: ["جبن", "قريش", "زبادي", "حليب", "لبن"], kcal: 75, p: 6, c: 5, f: 2.5, unit: "g" },
+      { keys: ["موز", "موزه"], kcal: 90, p: 1.1, c: 23, f: 0.3, unit: "piece" },
+      { keys: ["تفاح", "تفاحة"], kcal: 52, p: 0.3, c: 14, f: 0.2, unit: "piece" }
+    ];
+
+    const STORAGE_KEYS = {
+      done: "gymDone9M_final_v1",
+      logs: "gymLogs9M_final_v1",
+      notes: "gymNotes9M_final_v1",
+      videos: "gymVideos9M_final_v1",
+      mealsDone: "gymMealsDone_final_v1",
+      foodLog: "gymFoodLog_final_v1"
+    };
+
+    let activeMonthObj = monthConfig[0];
+    let activeDay = Object.keys(activeMonthObj.data)[0];
+    let activeDietGoal = "bulk";
+    let currentVideoExercise = "";
+
+    let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.done) || "[]"));
+    let logsMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.logs) || "{}");
+    let notesMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.notes) || "{}");
+    let customVideosMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.videos) || "{}");
+    let mealsDoneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.mealsDone) || "[]"));
+    let foodLogList = JSON.parse(localStorage.getItem(STORAGE_KEYS.foodLog) || "[]");
+
     let timerInterval = null;
     let remainingSec = 60;
 
-    function renderTabs() {
+    function persistAll() {
+      localStorage.setItem(STORAGE_KEYS.done, JSON.stringify([...doneSet]));
+      localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logsMap));
+      localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(notesMap));
+      localStorage.setItem(STORAGE_KEYS.videos, JSON.stringify(customVideosMap));
+      localStorage.setItem(STORAGE_KEYS.mealsDone, JSON.stringify([...mealsDoneSet]));
+      localStorage.setItem(STORAGE_KEYS.foodLog, JSON.stringify(foodLogList));
+    }
+
+    function updateBadge() {
+      document.getElementById("monthBadge").textContent =
+        `المرحلة الحالية: ${activeMonthObj.label} (${activeMonthObj.tableLabel})`;
+    }
+
+    function renderMonthTabs() {
+      const el = document.getElementById("monthTabs");
+      el.innerHTML = "";
+      monthConfig.forEach(m => {
+        const btn = document.createElement("button");
+        btn.textContent = m.label;
+        btn.className = m.key === activeMonthObj.key ? "active" : "";
+        btn.onclick = () => {
+          activeMonthObj = m;
+          activeDay = Object.keys(m.data)[0];
+          updateBadge();
+          document.getElementById("monthNotes").value = notesMap[m.key] || "";
+          renderMonthTabs();
+          renderDayTabs();
+          renderExercises();
+        };
+        el.appendChild(btn);
+      });
+      document.getElementById("monthNotes").value = notesMap[activeMonthObj.key] || "";
+    }
+
+    function saveMonthNote(val) {
+      notesMap[activeMonthObj.key] = val;
+      localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(notesMap));
+    }
+
+    function renderDayTabs() {
       const tabsEl = document.getElementById("dayTabs");
       tabsEl.innerHTML = "";
-      Object.keys(plans).forEach(day => {
+      Object.keys(activeMonthObj.data).forEach(day => {
         const btn = document.createElement("button");
         btn.textContent = day;
         btn.className = day === activeDay ? "active" : "";
         btn.onclick = () => {
           activeDay = day;
-          renderTabs();
+          renderDayTabs();
           renderExercises();
         };
         tabsEl.appendChild(btn);
       });
     }
 
+    function saveLog(id, field, val) {
+      if (!logsMap[id]) logsMap[id] = { kg: "", reps: "" };
+      logsMap[id][field] = val;
+      localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logsMap));
+    }
+
     function renderExercises() {
       const listEl = document.getElementById("workoutList");
       listEl.innerHTML = "";
-      plans[activeDay].forEach(ex => {
-        const isDone = doneSet.has(ex.id);
-        const row = document.createElement("div");
-        row.className = "exercise-item" + (isDone ? " done" : "");
-        row.innerHTML = `
-          <div>
-            <div><strong>${ex.name}</strong></div>
-            <div class="meta">${ex.sets}</div>
-          </div>
-          <button onclick="toggleDone('${ex.id}')">${isDone ? "مكتمل ✓" : "إتمام"}</button>
-        `;
-        listEl.appendChild(row);
+
+      let totalCount = 0;
+      let doneCount = 0;
+
+      activeMonthObj.data[activeDay].forEach((sec, secIdx) => {
+        const title = document.createElement("div");
+        title.className = "group-title";
+        title.textContent = sec.group;
+        listEl.appendChild(title);
+
+        sec.items.forEach((exName, exIdx) => {
+          totalCount++;
+          const id = `${activeMonthObj.key}-${activeDay}-${secIdx}-${exIdx}`;
+          const isDone = doneSet.has(id);
+          if (isDone) doneCount++;
+
+          const log = logsMap[id] || { kg: "", reps: "" };
+          const row = document.createElement("div");
+          row.className = "exercise-item" + (isDone ? " done" : "");
+          row.innerHTML = `
+            <div><strong>${exName}</strong></div>
+            <div class="log-inputs">
+              <button class="btn-video" onclick="openVideoModal('${exName.replace(/'/g, "\\'")}')">فيديو الشرح</button>
+              <input type="text" placeholder="الوزن" value="${log.kg}" oninput="saveLog('${id}', 'kg', this.value)" />
+              <input type="text" placeholder="العدات" value="${log.reps}" oninput="saveLog('${id}', 'reps', this.value)" />
+              <button onclick="toggleDone('${id}')">${isDone ? "مكتمل ✓" : "إتمام"}</button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
       });
+
+      document.getElementById("dayProgress").textContent = `الإنجاز: ${doneCount} / ${totalCount}`;
     }
 
     function toggleDone(id) {
       if (doneSet.has(id)) doneSet.delete(id);
       else doneSet.add(id);
-      localStorage.setItem("doneExercises", JSON.stringify([...doneSet]));
+      localStorage.setItem(STORAGE_KEYS.done, JSON.stringify([...doneSet]));
       renderExercises();
+    }
+
+    function resetCurrentDayDone() {
+      activeMonthObj.data[activeDay].forEach((sec, secIdx) => {
+        sec.items.forEach((_, exIdx) => {
+          const id = `${activeMonthObj.key}-${activeDay}-${secIdx}-${exIdx}`;
+          doneSet.delete(id);
+        });
+      });
+      localStorage.setItem(STORAGE_KEYS.done, JSON.stringify([...doneSet]));
+      renderExercises();
+    }
+
+    function getEmbedUrl(url) {
+      if (!url) return "";
+      const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,})/);
+      if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}`;
+      return url;
+    }
+
+    function openVideoModal(exerciseName) {
+      currentVideoExercise = exerciseName;
+      document.getElementById("videoModalTitle").textContent = `شرح تمرين: ${exerciseName}`;
+      const savedUrl = customVideosMap[exerciseName] || "";
+      document.getElementById("customVideoUrl").value = savedUrl;
+
+      const query = encodeURIComponent(`شرح تمرين ${exerciseName} جيم`);
+      document.getElementById("youtubeSearchLink").href = `https://www.youtube.com/results?search_query=${query}`;
+
+      const frame = document.getElementById("videoFrame");
+      frame.src = savedUrl ? getEmbedUrl(savedUrl) : `https://www.youtube.com/embed?listType=search&list=${query}`;
+
+      document.getElementById("videoModal").classList.add("open");
+    }
+
+    function saveCustomVideo() {
+      const url = document.getElementById("customVideoUrl").value.trim();
+      customVideosMap[currentVideoExercise] = url;
+      localStorage.setItem(STORAGE_KEYS.videos, JSON.stringify(customVideosMap));
+      openVideoModal(currentVideoExercise);
+    }
+
+    function closeVideoModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById("videoFrame").src = "";
+      document.getElementById("videoModal").classList.remove("open");
+    }
+
+    function setDietGoal(goalKey, btnEl) {
+      activeDietGoal = goalKey;
+      document.querySelectorAll("#dietGoalTabs button").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderDietMeals();
+    }
+
+    function renderDietMeals() {
+      const list = document.getElementById("dietMealsList");
+      list.innerHTML = "";
+      (dietPlans[activeDietGoal] || []).forEach(m => {
+        const key = `${activeDietGoal}-${m.id}`;
+        const isDone = mealsDoneSet.has(key);
+        const row = document.createElement("div");
+        row.className = "meal-item" + (isDone ? " done" : "");
+        row.innerHTML = `
+          <div>
+            <div><strong>${m.meal}</strong></div>
+            <div style="font-size:13px; color:#cbd5e1; margin-top:4px;">${m.desc}</div>
+          </div>
+          <button onclick="toggleMealDone('${key}')">${isDone ? "تمت ✓" : "تم الأكل"}</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function toggleMealDone(key) {
+      if (mealsDoneSet.has(key)) mealsDoneSet.delete(key);
+      else mealsDoneSet.add(key);
+      localStorage.setItem(STORAGE_KEYS.mealsDone, JSON.stringify([...mealsDoneSet]));
+      renderDietMeals();
+    }
+
+    function handleFoodPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const preview = document.getElementById("foodPreview");
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+
+      const nameInput = document.getElementById("foodNameInput");
+      if (!nameInput.value.trim()) {
+        const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+        if (cleanName && !/^(img|dsc|pxl|photo|image|\d+)$/i.test(cleanName)) {
+          nameInput.value = cleanName;
+        }
+      }
+    }
+
+    function estimateFoodNutrition(name, amountText) {
+      const lower = name.toLowerCase();
+      const numMatch = (amountText || "").match(/[\d.]+/);
+      const qty = numMatch ? parseFloat(numMatch[0]) : 100;
+
+      let matched = foodDatabase.find(item => item.keys.some(k => lower.includes(k)));
+      if (!matched) {
+        const factor = qty / 100;
+        return {
+          kcal: Math.round(150 * factor),
+          p: +(8 * factor).toFixed(1),
+          c: +(18 * factor).toFixed(1),
+          f: +(5 * factor).toFixed(1)
+        };
+      }
+
+      const factor = matched.unit === "piece" ? qty : (qty / 100);
+      return {
+        kcal: Math.round(matched.kcal * factor),
+        p: +(matched.p * factor).toFixed(1),
+        c: +(matched.c * factor).toFixed(1),
+        f: +(matched.f * factor).toFixed(1)
+      };
+    }
+
+    function addFoodEntry() {
+      const nameInput = document.getElementById("foodNameInput");
+      const amountInput = document.getElementById("foodAmountInput");
+      const preview = document.getElementById("foodPreview");
+
+      const name = nameInput.value.trim() || "وجبة مصورة";
+      const amount = amountInput.value.trim() || "150 جم";
+      const nut = estimateFoodNutrition(name, amount);
+
+      foodLogList.push({
+        id: Date.now(),
+        name,
+        amount,
+        kcal: nut.kcal,
+        p: nut.p,
+        c: nut.c,
+        f: nut.f,
+        hasPhoto: preview.style.display === "block"
+      });
+
+      localStorage.setItem(STORAGE_KEYS.foodLog, JSON.stringify(foodLogList));
+      nameInput.value = "";
+      renderFoodLog();
+    }
+
+    function deleteFoodEntry(id) {
+      foodLogList = foodLogList.filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEYS.foodLog, JSON.stringify(foodLogList));
+      renderFoodLog();
+    }
+
+    function clearFoodLog() {
+      foodLogList = [];
+      localStorage.setItem(STORAGE_KEYS.foodLog, JSON.stringify(foodLogList));
+      renderFoodLog();
+    }
+
+    function renderFoodLog() {
+      const listEl = document.getElementById("foodLogList");
+      listEl.innerHTML = "";
+
+      let sumKcal = 0, sumP = 0, sumC = 0, sumF = 0;
+
+      foodLogList.forEach(item => {
+        sumKcal += item.kcal;
+        sumP += item.p;
+        sumC += item.c;
+        sumF += item.f;
+
+        const row = document.createElement("div");
+        row.className = "meal-item";
+        row.innerHTML = `
+          <div>
+            <div><strong>${item.name}</strong> (${item.amount}) ${item.hasPhoto ? "• صورة" : ""}</div>
+            <div style="font-size:13px; color:#94a3b8; margin-top:4px;">
+              ${item.kcal} سعر | بروتين: ${item.p} جم | كارب: ${item.c} جم | دهون: ${item.f} جم
+            </div>
+          </div>
+          <button class="btn-muted" onclick="deleteFoodEntry(${item.id})">حذف</button>
+        `;
+        listEl.appendChild(row);
+      });
+
+      document.getElementById("totalKcal").textContent = sumKcal;
+      document.getElementById("totalProtein").textContent = `${sumP.toFixed(1)} جم`;
+      document.getElementById("totalCarbs").textContent = `${sumC.toFixed(1)} جم`;
+      document.getElementById("totalFat").textContent = `${sumF.toFixed(1)} جم`;
+    }
+
+    function exportBackup() {
+      const payload = JSON.stringify({
+        done: [...doneSet],
+        logs: logsMap,
+        notes: notesMap,
+        videos: customVideosMap,
+        mealsDone: [...mealsDoneSet],
+        foodLog: foodLogList
+      });
+      const box = document.getElementById("backupBox");
+      const status = document.getElementById("backupStatus");
+      box.value = payload;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(() => {
+          status.textContent = "تم توليد النسخة الاحتياطية ونسخها للحافظة.";
+        }).catch(() => {
+          status.textContent = "تم توليد النسخة الاحتياطية في الصندوق، يمكنك نسخها يدويًا.";
+        });
+      } else {
+        status.textContent = "تم توليد النسخة الاحتياطية في الصندوق، يمكنك نسخها يدويًا.";
+      }
+    }
+
+    function importBackup() {
+      const box = document.getElementById("backupBox");
+      const status = document.getElementById("backupStatus");
+      try {
+        const parsed = JSON.parse(box.value.trim());
+        if (!parsed || typeof parsed !== "object") throw new Error("invalid");
+        doneSet = new Set(Array.isArray(parsed.done) ? parsed.done : []);
+        logsMap = parsed.logs && typeof parsed.logs === "object" ? parsed.logs : {};
+        notesMap = parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {};
+        customVideosMap = parsed.videos && typeof parsed.videos === "object" ? parsed.videos : {};
+        mealsDoneSet = new Set(Array.isArray(parsed.mealsDone) ? parsed.mealsDone : []);
+        foodLogList = Array.isArray(parsed.foodLog) ? parsed.foodLog : [];
+        persistAll();
+        document.getElementById("monthNotes").value = notesMap[activeMonthObj.key] || "";
+        renderExercises();
+        renderDietMeals();
+        renderFoodLog();
+        status.textContent = "تم استرجاع جميع بياناتك بنجاح.";
+      } catch (e) {
+        status.textContent = "النص غير صالح، تأكد من لصق نسخة احتياطية صحيحة.";
+      }
     }
 
     function updateTimerText() {
@@ -252,7 +1110,6 @@
         return;
       }
 
-      // معادلة ميفلين سانت جيور التقريبية مع معامل نشاط متوسط
       let tdee = (10 * w + 6.25 * h - 5 * a + 5) * 1.55;
       if (goal === "cut") tdee -= 400;
       if (goal === "bulk") tdee += 300;
@@ -261,8 +1118,12 @@
       out.textContent = `السعرات التقريبية: ${Math.round(tdee)} سعر حراري/يوم | البروتين التقريبي: ${protein} جم/يوم (تقدير مبدئي وليس استشارة طبية).`;
     }
 
-    renderTabs();
+    updateBadge();
+    renderMonthTabs();
+    renderDayTabs();
     renderExercises();
+    renderDietMeals();
+    renderFoodLog();
     updateTimerText();
   </script>
 </body>
