@@ -4,7 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1120" />
-  <title>Jimawi-AboAli | تمارين وتغذية</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <script src="exercise-media.js"></script>
+  <title>Jimawi-AboAli | تمارين وتغذية - شرح التمارين والأنظمة الغذائية</title>
+  <meta name="description" content="Jimawi-AboAli — تطبيق تمارين وتغذية عربي: جدول تمارين 9 أشهر، شرح كل تمرين بالفيديو والصور، حاسبة سعرات، وأنظمة غذائية. يعمل بدون إنترنت." />
+  <meta name="keywords" content="Jimawi-AboAli, جيماوي, تمارين, تغذية, شرح التمارين, حاسبة السعرات, نظام غذائي, جدول تمارين, لياقة, تمرين منزلي, بروتين" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Jimawi-AboAli" />
+  <link rel="canonical" href="https://jimawi-aboali.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Jimawi-AboAli" />
+  <meta property="og:title" content="Jimawi-AboAli | تمارين وتغذية" />
+  <meta property="og:description" content="جدول تمارين 9 أشهر مع شرح كل تمرين بالفيديو والصور، حاسبة سعرات، وأنظمة غذائية — يعمل بدون إنترنت." />
+  <meta property="og:image" content="logo.png" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Jimawi-AboAli | تمارين وتغذية" />
+  <meta name="twitter:description" content="جدول تمارين 9 أشهر مع شرح كل تمرين بالفيديو والصور وحاسبة سعرات." />
+  <meta name="twitter:image" content="logo.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Jimawi-AboAli",
+    "alternateName": "جيماوي أبو علي",
+    "description": "تطبيق تمارين وتغذية عربي: جدول تمارين 9 أشهر، شرح كل تمرين بالفيديو والصور، حاسبة سعرات، وأنظمة غذائية.",
+    "applicationCategory": "HealthApplication",
+    "operatingSystem": "Any",
+    "inLanguage": "ar",
+    "icon": "logo.png",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EGP" }
+  }
+  </script>
   <style>
     :root[data-theme="dark"] {
       --bg: #0b1120;
@@ -79,6 +113,8 @@
       border: 2px solid var(--accent);
       padding: 5px;
       flex-shrink: 0;
+      box-sizing: border-box;
+      object-fit: cover;
     }
     h1, h2, h3 { margin: 0 0 10px; }
     p { margin: 0; color: var(--text-muted); line-height: 1.6; }
@@ -316,53 +352,313 @@
       color: var(--sky);
       min-height: 18px;
     }
+    .status-msg.ok { color: #2eb872; font-weight: 700; }
+    .status-msg.err { color: #e5484d; font-weight: 700; }
+
+    /* ===== دليل شرح التمرين خطوة بخطوة ===== */
+    .guide-panel {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .guide-badge {
+      display: inline-block;
+      background: var(--sky);
+      color: var(--sky-ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .guide-muscles {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--sky);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .guide-steps {
+      margin: 0;
+      padding: 0 22px 0 0;
+      display: grid;
+      gap: 6px;
+    }
+    .guide-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .guide-cols { grid-template-columns: 1fr; }
+    }
+    .guide-sub {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .guide-sub h4 {
+      margin: 0 0 4px;
+      font-size: 12px;
+      color: var(--sky);
+    }
+    .guide-media {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .guide-media img {
+      flex: 1;
+      min-width: 140px;
+      max-width: 50%;
+      height: 150px;
+      object-fit: contain;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .guide-video-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .exercise-video {
+      width: 100%;
+      max-height: 270px;
+      border-radius: 12px;
+      background: #000;
+      display: block;
+    }
+    .exercise-video.hidden { display: none; }
+
+    /* ==== قسمة الأقسام + التنقل ==== */
+    html { scroll-behavior: smooth; }
+    .section-title { scroll-margin-top: 76px; }
+    .section-title {
+      display: flex; align-items: center; gap: 8px;
+      margin: 26px 0 12px;
+      font-size: 18px; font-weight: 800;
+      color: var(--text);
+    }
+    .section-title:first-of-type { margin-top: 6px; }
+    .section-title .sec-ico {
+      display: inline-grid; place-items: center;
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--panel-2); font-size: 17px;
+    }
+    .section-nav {
+      position: sticky; top: 0; z-index: 60;
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 10px 2px; margin-bottom: 4px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      scrollbar-width: none;
+    }
+    .section-nav::-webkit-scrollbar { display: none; }
+    .section-nav button {
+      flex: 0 0 auto;
+      padding: 8px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 700;
+      background: var(--panel); color: var(--text-soft);
+      border: 1px solid var(--line); cursor: pointer;
+      transition: all .15s ease;
+    }
+    .section-nav button:hover { border-color: var(--accent); color: var(--accent); }
+    .section-nav button.active {
+      background: var(--accent); color: var(--on-accent);
+      border-color: var(--accent);
+    }
+
+    /* ==== تسجيل الدخول ==== */
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .auth-tabs button {
+      flex: 1; padding: 10px; border-radius: 12px;
+      font-weight: 700; font-size: 14px;
+      background: var(--panel-2); color: var(--text-soft);
+      border: 1px solid var(--line); cursor: pointer;
+    }
+    .auth-tabs button.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .auth-form { display: grid; gap: 10px; max-width: 420px; }
+    .auth-form input {
+      width: 100%; padding: 12px 14px;
+      border-radius: 12px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--text);
+      font-size: 14px;
+    }
+    .auth-form input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .auth-user-box {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      padding: 14px; border-radius: 14px;
+      background: var(--panel-2); border: 1px solid var(--line);
+    }
+    .auth-user-box .who { font-weight: 800; font-size: 16px; }
+    .auth-note { font-size: 12px; color: var(--text-soft); margin-top: 10px; line-height: 1.7; }
+
+    /* ===== المساعد الذكي (محلي + سحابي) ===== */
+    .chat-fab {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 950;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 800;
+      background: var(--sky);
+      color: var(--sky-ink);
+      border: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .chat-panel {
+      position: fixed;
+      bottom: 80px;
+      left: 18px;
+      z-index: 960;
+      width: min(390px, calc(100vw - 36px));
+      height: min(570px, calc(100vh - 120px));
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    .chat-panel.open { display: flex; }
+    .chat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .chat-head strong { font-size: 14px; color: var(--sky); }
+    .chat-head span { display: flex; gap: 6px; }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.7;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-start;
+      background: var(--sky);
+      color: var(--sky-ink);
+    }
+    .msg.bot {
+      align-self: flex-end;
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .msg.sys {
+      align-self: center;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 12px;
+      text-align: center;
+    }
+    .msg.error {
+      align-self: flex-end;
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #b91c1c;
+    }
+    .chat-sugs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+    }
+    .chat-sugs button {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .chat-input-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-settings {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: grid;
+      gap: 8px;
+      font-size: 12px;
+      max-height: 46%;
+      overflow: auto;
+    }
+    .chat-settings[hidden] { display: none; }
+    .chat-settings label { display: grid; gap: 4px; font-weight: 700; }
+    .chat-settings input, .chat-settings select { width: 100%; font-weight: 400; }
+    .chat-note {
+      font-size: 11px;
+      color: var(--text-soft);
+      line-height: 1.6;
+      font-weight: 400;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="brand-box">
-        <!-- شعار راجل عضلات يلعب بالدمبل باي تبادل -->
-        <svg class="site-logo" viewBox="0 0 128 128" role="img" aria-label="شعار Jimawi-AboAli راجل عضلات باي تبادل دمبل">
-          <defs>
-            <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="100%" stop-color="#22c55e" />
-            </linearGradient>
-          </defs>
-          <!-- الرأس -->
-          <circle cx="64" cy="25" r="10" fill="#f8fafc" />
-          <!-- الصدر والعضلات والخصر -->
-          <path d="M44 40 Q64 35 84 40 L76 82 L52 82 Z" fill="url(#bodyGrad)" />
-          <!-- بايسبس أيسر مرفوع بالدمبل -->
-          <path d="M45 43 Q24 46 28 24 L37 25 Q35 40 48 49 Z" fill="#38bdf8" />
-          <rect x="18" y="18" width="18" height="6" rx="2" fill="#e2e8f0" />
-          <rect x="16" y="14" width="5" height="14" rx="2" fill="#ef4444" />
-          <rect x="33" y="14" width="5" height="14" rx="2" fill="#ef4444" />
-          <!-- بايسبس أيمن للأسفل بالدمبل -->
-          <path d="M83 43 Q98 56 95 76 L86 75 Q88 59 79 49 Z" fill="#22c55e" />
-          <rect x="83" y="75" width="18" height="6" rx="2" fill="#e2e8f0" />
-          <rect x="81" y="71" width="5" height="14" rx="2" fill="#f59e0b" />
-          <rect x="98" y="71" width="5" height="14" rx="2" fill="#f59e0b" />
-          <!-- الرجلان -->
-          <rect x="52" y="82" width="9" height="32" rx="4" fill="#94a3b8" />
-          <rect x="67" y="82" width="9" height="32" rx="4" fill="#94a3b8" />
-        </svg>
+        <!-- شعار: صورة رجل عضلات حقيقية -->
+        <img class="site-logo" src="logo.png" alt="شعار Jimawi-AboAli رجل عضلات" width="72" height="72" />
 
         <div>
           <h1>Jimawi-AboAli</h1>
-          <p>تطبيق تمارين وتغذية يعمل بدون إنترنت بوضعين داكن وفاتح، مع شرح حركة التبادل بالدمبل وتشغيل فيديوهات من جهازك.</p>
+          <p>تطبيق تمارين وتغذية يعمل بدون إنترنت بوضعين داكن وفاتح، مع شرح مفصّل لكل تمرين خطوة بخطوة، ومحاكاة حركية دقيقة، ومساعد ذكي يجاوب على كل حاجة (محلي أو سحابي).</p>
           <span class="badge" id="monthBadge">المرحلة الحالية: الشهر الأول (الجدول الأول)</span>
           <span class="net-pill" id="netStatusBadge">جاهز للعمل بدون نت</span>
         </div>
       </div>
 
       <div class="controls" style="margin:0;">
+        <button id="authHeaderBtn" onclick="document.getElementById('sec-account').scrollIntoView({behavior:'smooth'})">تسجيل الدخول</button>
         <button id="themeBtn" onclick="toggleTheme()">الوضع الفاتح ☀️</button>
         <button class="btn-accent" id="installBtn" onclick="installApp()">تثبيت التطبيق</button>
       </div>
     </header>
 
+    <!-- شريط تنقّل سريع بين أقسام الموقع -->
+    <nav class="section-nav" id="sectionNav" aria-label="أقسام الموقع">
+      <button data-target="sec-workout" class="active">🏋️ التمارين</button>
+      <button data-target="sec-diet">🥗 التغذية</button>
+      <button data-target="sec-tools">🧮 الأدوات</button>
+      <button data-target="sec-account">👤 الحساب</button>
+    </nav>
+
+    <!-- ===== قسم التمارين ===== -->
+    <h2 class="section-title" id="sec-workout"><span class="sec-ico">🏋️</span> قسم التمارين والأوزان</h2>
     <section class="card">
       <h2>اختر الشهر</h2>
       <div class="tabs" id="monthTabs"></div>
@@ -379,6 +675,8 @@
       <textarea id="monthNotes" rows="2" placeholder="اكتب ملاحظاتك أو تعديلاتك لهذا الشهر..." oninput="saveMonthNote(this.value)"></textarea>
     </section>
 
+    <!-- ===== قسم التغذية ===== -->
+    <h2 class="section-title" id="sec-diet"><span class="sec-ico">🥗</span> قسم التغذية والسعرات</h2>
     <section class="card">
       <h2>النظام الغذائي اليومي</h2>
       <div class="tabs" id="dietGoalTabs">
@@ -436,6 +734,8 @@
       <div id="foodLogList"></div>
     </section>
 
+    <!-- ===== قسم الأدوات ===== -->
+    <h2 class="section-title" id="sec-tools"><span class="sec-ico">🧮</span> قسم الأدوات والحسابات</h2>
     <section class="card">
       <h2>مؤقت الراحة بين الجولات</h2>
       <div class="timer-box">
@@ -474,9 +774,41 @@
       </div>
       <div class="status-msg" id="backupStatus"></div>
     </section>
+
+    <!-- ===== قسم الحساب (تسجيل الدخول) ===== -->
+    <h2 class="section-title" id="sec-account"><span class="sec-ico">👤</span> قسم الحساب</h2>
+    <section class="card">
+      <h2>تسجيل الدخول</h2>
+      <div id="authGuest">
+        <div class="auth-tabs">
+          <button id="authTabLogin" class="active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+          <button id="authTabRegister" onclick="switchAuthTab('register')">حساب جديد</button>
+        </div>
+        <div class="auth-form">
+          <input id="authName" type="text" placeholder="اسم المستخدم" autocomplete="username" />
+          <input id="authPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
+          <input id="authPass2" type="password" placeholder="تأكيد كلمة المرور (لحساب جديد)" style="display:none;" />
+          <button class="btn-accent" id="authSubmitBtn" onclick="submitAuth()">دخول</button>
+        </div>
+        <div class="status-msg" id="authStatus"></div>
+        <p class="auth-note">الحساب يُحفظ على هذا الجهاز فقط (localStorage) — بياناتك لا تُرسل لأي خادم. تسجيل الدخول يربط تقدمك وبياناتك باسمك حتى لا تختلط حسابات عدة أشخاص على نفس الجهاز.</p>
+      </div>
+      <div id="authLoggedIn" style="display:none;">
+        <div class="auth-user-box">
+          <div>
+            <div class="who">أهلاً، <span id="authUserName"></span> 👋</div>
+            <div style="font-size:12px; color:var(--text-soft);" id="authSince"></div>
+          </div>
+          <div class="controls" style="margin:0;">
+            <button class="btn-muted" onclick="logoutUser()">تسجيل الخروج</button>
+          </div>
+        </div>
+        <p class="auth-note">بياناتك الحالية (إنجاز الأيام، الوزن، الملاحظات، سجل الأكل) محفوظة باسم حسابك على هذا الجهاز.</p>
+      </div>
+    </section>
   </div>
 
-  <!-- مشغل فيديو وشرح حركي مدمج بدون إنترنت أو يوتيوب -->
+  <!-- مشغل فيديو وشرح تمرين مفصّل مدمج بدون إنترنت أو يوتيوب -->
   <div class="modal-backdrop" id="videoModal" onclick="closeVideoModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -485,9 +817,10 @@
       </div>
 
       <div class="demo-stage">
+        <video id="exerciseVideo" class="exercise-video" controls autoplay loop muted playsinline></video>
         <canvas id="motionCanvas" class="demo-canvas" width="640" height="230"></canvas>
         <video id="localVideoPlayer" class="local-video" controls playsinline></video>
-        <div class="tip-box" id="exerciseGuidance"></div>
+        <div class="guide-panel" id="exerciseGuide"></div>
       </div>
 
       <div class="controls" style="margin:0;">
@@ -495,9 +828,59 @@
           <span>تشغيل فيديو حقيقي من جهازك (بدون نت)</span>
           <input id="localVideoInput" type="file" accept="video/*" style="display:none;" onchange="playLocalExerciseVideo(event)" />
         </label>
-        <button class="btn-muted" onclick="switchToMotionDemo()">عرض حركة باي تبادل دمبل</button>
+        <button class="btn-muted" onclick="switchToMotionDemo()">إعادة عرض المحاكاة الحركية</button>
       </div>
     </div>
+  </div>
+
+  <!-- ===== المساعد الذكي (محلي + سحابي) ===== -->
+  <button class="chat-fab" id="chatFab" onclick="toggleChat()">🤖 اسأل المساعد</button>
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-head">
+      <strong>🤖 مساعد Jimawi-AboAli</strong>
+      <span>
+        <button class="btn-muted" onclick="toggleChatSettings()" title="إعدادات السحابة">⚙️</button>
+        <button class="btn-muted" onclick="toggleChat()">✕</button>
+      </span>
+    </div>
+    <div class="chat-settings" id="chatSettings" hidden>
+      <label>المزوّد
+        <select id="chatProvider" onchange="onChatProviderChange()">
+          <option value="local">بدون سحابة (رد محلي فوري)</option>
+          <option value="openai">OpenAI</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="groq">Groq</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="custom">مخصص (OpenAI-compatible)</option>
+        </select>
+      </label>
+      <label>العنوان الأساسي (Base URL)
+        <input id="chatBaseUrl" placeholder="https://api.openai.com/v1" autocomplete="off" />
+      </label>
+      <label>مفتاح API
+        <input id="chatApiKey" type="password" placeholder="sk-..." autocomplete="off" />
+      </label>
+      <label>النموذج
+        <input id="chatModel" placeholder="gpt-4o-mini" autocomplete="off" />
+      </label>
+      <button class="btn-accent" onclick="saveChatSettings()">حفظ الإعدادات</button>
+      <button class="btn-muted" onclick="clearChatHistory()">مسح سجل المحادثة</button>
+      <div class="chat-note">
+        يُحفظ المفتاح في متصفحك فقط (localStorage) ولا يُرسَل لأي جهة غير المزوّد الذي تختاره.
+        بدون مفتاح يعمل المساعد محليًا بالإجابات المضمّنة في التطبيق (التمارين + الأنظمة الغذائية + السعرات).
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-sugs" id="chatSugs">
+      <button onclick="quickAsk(this)">ما تمرين اليوم؟</button>
+      <button onclick="quickAsk(this)">خطة أكل لتنشيف</button>
+      <button onclick="quickAsk(this)">كيف أحسب سعراتي؟</button>
+      <button onclick="quickAsk(this)">اشرح تمرين سحب عالي</button>
+    </div>
+    <form class="chat-input-row" onsubmit="return sendChat(event)">
+      <input id="chatInput" placeholder="اكتب سؤالك..." autocomplete="off" />
+      <button class="btn-accent" type="submit">إرسال</button>
+    </form>
   </div>
 
   <script>
@@ -528,57 +911,11 @@
     window.addEventListener("offline", refreshNetworkStatus);
 
     (function setupOfflinePWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0b1120"/><circle cx="64" cy="25" r="10" fill="#f8fafc"/><path d="M44 40 Q64 35 84 40 L76 82 L52 82 Z" fill="#22c55e"/><path d="M45 43 Q24 46 28 24 L37 25 Q35 40 48 49 Z" fill="#38bdf8"/><rect x="18" y="18" width="18" height="6" rx="2" fill="#e2e8f0"/><path d="M83 43 Q98 56 95 76 L86 75 Q88 59 79 49 Z" fill="#22c55e"/><rect x="83" y="75" width="18" height="6" rx="2" fill="#e2e8f0"/><rect x="52" y="82" width="9" height="32" rx="4" fill="#94a3b8"/><rect x="67" y="82" width="9" height="32" rx="4" fill="#94a3b8"/></svg>`;
-      const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
-      const manifest = {
-        name: "Jimawi-AboAli",
-        short_name: "Jimawi-AboAli",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#0b1120",
-        theme_color: "#0b1120",
-        icons: [{ src: iconUrl, sizes: "128x128", type: "image/svg+xml" }]
-      };
-      const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-      const mLink = document.createElement("link");
-      mLink.rel = "manifest";
-      mLink.href = URL.createObjectURL(mBlob);
-      document.head.appendChild(mLink);
-
+      // تسجيل Service Worker من ملف حقيقي (يعمل فقط في سياق آمن HTTPS أو localhost).
       if ("serviceWorker" in navigator) {
-        const cacheName = "jimawi-aboali-offline-v2";
-        const swCode = `
-          const CACHE_NAME = "${cacheName}";
-          self.addEventListener("install", event => {
-            event.waitUntil(
-              caches.open(CACHE_NAME).then(cache => cache.addAll(["./", "./index.html"]).catch(() => {}))
-            );
-            self.skipWaiting();
-          });
-          self.addEventListener("activate", event => {
-            event.waitUntil(
-              caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
-            );
-            self.clients.claim();
-          });
-          self.addEventListener("fetch", event => {
-            if (event.request.method !== "GET") return;
-            event.respondWith(
-              caches.match(event.request).then(cached => {
-                const networkFetch = fetch(event.request).then(res => {
-                  if (res && res.ok) {
-                    const copy = res.clone();
-                    caches.open(CACHE_NAME).then(c => c.put(event.request, copy)).catch(() => {});
-                  }
-                  return res;
-                }).catch(() => cached);
-                return cached || networkFetch;
-              })
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
       }
     })();
 
@@ -973,26 +1310,397 @@
       renderExercises();
     }
 
-    function getExerciseTip(name) {
-      if (name.includes("باي") || name.includes("دمبل")) {
-        return "أداء الباي تبادل دمبل: قف باستقامة، ثبّت كوع كل ذراع بجانب الجذع، وارفع دمبل يد واحدة نحو الكتف مع انقباض البايسبس ثم أنزله بتحكم بالتبادل مع اليد الأخرى.";
-      }
-      if (name.includes("سحب") || name.includes("بار سحب") || name.includes("منشار") || name.includes("بول أوفر") || name.includes("قطنية")) {
-        return "العضلة الأساسية: الظهر (المجنص/القطنية). حافظ على استقامة الظهر، اسحب بالكوع للخلف، وتحكم في النزول ببطء بدون مرجحة.";
-      }
-      if (name.includes("بنج") || name.includes("تجميع") || name.includes("تفتيح") || name.includes("فراشة")) {
-        return "العضلة الأساسية: الصدر. ثبّت لوحي الكتف على المقعد، انزل بالوزن حتى مستوى مريح، وادفع بقوة مع عصر الصدر في النهاية.";
-      }
-      if (name.includes("اسكوات") || name.includes("رجل") || name.includes("ضمة") || name.includes("دفع") || name.includes("سمانة")) {
-        return "العضلة الأساسية: الأرجل والسمانة. اجعل الركب في اتجاه مشط القدم، وحافظ على ثبات الجذع واستقامة العمود الفقري طوال الحركة.";
-      }
-      if (name.includes("أكتاف") || name.includes("رفرفة")) {
-        return "العضلة الأساسية: الأكتاف. تجنب رفع الكتفين للأذن، وارفع الذراعين بتحكم وثبات في أعلى نقطة.";
-      }
-      return "حافظ على ثبات الجسم، تنفّس بانتظام (زفير مع المجهود وشهيق مع الرجوع)، وركّز على الأداء الصحيح قبل زيادة الوزن.";
+    /* ===== قاعدة بيانات شرح التمارين (خطوات دقيقة + عضلات + تنفس + أخطاء) ===== */
+    const EXERCISE_GUIDES = {
+      "سحب عالي": { anim: "pulldown", cat: "ظهر", muscles: "العضلة الظهرية (اللاتس دايس) + البايسبس مساعدًا",
+        steps: ["اجلس وثبّت فخذيك تحت الوسادة، أمسك البار بقبضة واسعة أوسع من الكتفين.",
+          "ابدأ بذراعين ممدودتين وصدر مفتوح وظهر مستقيم بانحناءة خفيفة للأمام.",
+          "اسحب الكوعين للأسفل والجانب حتى يصل البار مستوى أعلى الصدر مع عصر لوحي الظهر.",
+          "ثبّت ثانية ثم أعد البار ببطء وتحكم حتى التمدّد الكامل."],
+        breath: "زفير مع السحب للأسفل، وشهيق مع النزول البطيء.", mistakes: "الانحناء للخلف والدفع بالجسد، وعدم التمدّد الكامل في الأعلى." },
+      "بار سحب": { anim: "pullup", cat: "ظهر", muscles: "الظهر (اللاتس) + البايسبس + عضلات البطن",
+        steps: ["امسك البار بقبضة أوسع من الكتفين وابدأ معلّقًا بذراعين ممدودتين.",
+          "اسحب جسمك لأعلى حتى تتجاوز ذقنك مستوى البار مع إبقاء الصدر للأمام.",
+          "ثبّت ثانية في الأعلى مع عصر الظهر، ثم انزل ببطء وتحكم كامل.",
+          "لا تدفع بالساقين ولا ترجّح جسمك (kipping)."],
+        breath: "زفير مع الصعود، وشهيق مع النزول.", mistakes: "نصف المدى في الأسفل، ورجحة الجسم، ورفع الكتفين للأذن." },
+      "سحب جالس": { anim: "row", cat: "ظهر", muscles: "منتصف الظهر (الترابيزيوس) + اللاتس + البايسبس",
+        steps: ["اجلس وثبّت القدمين على الدعامات، أمسك المقبض بذراعين ممدودتين.",
+          "ابدأ بميل خفيف للأمام مع إبقاء الظهر مستقيمًا تمامًا.",
+          "اسحب المقبض نحو أسفل البطن بكوعين يمرّان بجانب الجذع مع عصر الظهر.",
+          "ثبّت ثم أعد ببطء مع السماح للكتفين بالانبساح للأمام قليلًا في النهاية."],
+        breath: "زفير مع السحب، وشهيق مع الإطالة.", mistakes: "الانحناء للخلف أو استخدام الدفع بالساقين، وسحب إلى الصدر بدل البطن." },
+      "منشار": { anim: "row", cat: "ظهر", muscles: "منتصف الظهر + اللاتس + البايسبس",
+        steps: ["اجلس مستندًا بصدرك على وسادة ماكينة المنشار، أمسك المقبضين.",
+          "اسحب المرفقين للخلف بجانب الجذع مع إبقاء الكتفين للأسفل.",
+          "عصر لوحي الظهر ثانية في النهاية، ثم أعد ببطء وتحكم.",
+          "لا تستخدم الدفع بالجذع أو تزيح الجسم للخلف."],
+        breath: "زفير مع السحب، وشهيق مع النزول.", mistakes: "تمديد المرفقين للخارج أكثر من اللازم، وسحب بالساعد بدل الظهر." },
+      "قطنية": { anim: "pulldown", cat: "ظهر (القطنية)", muscles: "العضلة القطنية/المجنص (اللاتس) بشكل أساسي",
+        steps: ["قف أمام الجهاز وأمسك البار بقبضة ضيقة أو حبل مزدوج بذراعين ممدودتين.",
+          "مع بقاء المرفقين ثابتين وممدودين، اسحب البار لأسفل نحو الفخذين.",
+          "عصر اللاتس في الأسفل ثانية دون أن يتحرك الكوع عن مساره.",
+          "أعد البار ببطء مع مقاومة الجاذبية طوال المسار."],
+        breath: "زفير مع السحب للأسفل، وشهيق مع الصعود.", mistakes: "ثني المرفقين (يحوّلها لسحب)، ودفع الجسم للخلف، ورفع الكتفين للأذن." },
+      "بار واسع": { anim: "pulldown", cat: "ظهر", muscles: "اللاتس العريض + الجزء العلوي من الظهر",
+        steps: ["أمسك البار بأقصى عرض ممكن بقبضة مقلوبة أو معتادة.",
+          "اجلس وثبّت الفخذين، واسحب البار إلى أعلى الصدر مع إبقاء الصدر مرفوعًا.",
+          "ركز على سحب المرفقين للأسفل لا لأسفل الخصر.",
+          "أعد ببطء مع التمدّد الكامل في الأعلى."],
+        breath: "زفير مع السحب، وشهيق مع النزول.", mistakes: "الانحناء الخلفي المفرط، وقصر مدى الحركة." },
+      "بار زاوية": { anim: "row", cat: "ظهر", muscles: "اللاتس + منتصف الظهر + البايسبس",
+        steps: ["أمسك البار الزاوية (إيز) بقبضة متوسطة واقفًا أو جالسًا بانحناءة خفيفة.",
+          "اسحب البار نحو أسفل البطن مع إبقاء المرفقين قرب الجذع.",
+          "عصر الظهر في النهاية ثانية ثم أعد بتحكم.",
+          "حافظ على استقامة الظهر طوال الحركة."],
+        breath: "زفير مع السحب، وشهيق مع النزول.", mistakes: "الانحناء للخلف، وسحب بالساعد فقط." },
+      "سحب حبل خلفي": { anim: "rearraise", cat: "أكتاف خلفية/أعلى الظهر", muscles: "الأكتاف الخلفية + الترابيزيوس الأوسط",
+        steps: ["قف أمام جهاز الحبل بارتفاع الوجه، وأمسك الحبلين بقبضة أمامك.",
+          "اسحب الحبلين نحو وجهك مع رفع المرفقين للأعلى وجانبي الرأس.",
+          "عصر الأكتاف الخلفية ثانية في النهاية (محاكاة شد الحبل).",
+          "أعد ببطء دون أن ينزل المرفقون تحت مستوى الكتف."],
+        breath: "زفير مع السحب، وشهيق مع النزول.", mistakes: "سحب بالساعد فقط، ودفع الجسم للأمام." },
+      "بول أوفر": { anim: "pullover", cat: "صدر/ظهر", muscles: "اللاتس + الصدر (الرأس الطويل) + الترايسبس",
+        steps: ["استلقِ على منحنى (رايبر) وأمسك الدمبل بقبضتين فوق صدرك بذراعين شبه ممدودتين.",
+          "أنزل الدمبل خلف رأسك في مسار قوسى حتى تشعر بشدٍّ في اللاتس.",
+          "أعد الدمبل لمساره الأصلي مع عصر الصدر والظهر في الأعلى.",
+          "حافظ على ثبات المرفقين (انثناء بسيط فقط)."],
+        breath: "شهيق مع النزول خلف الرأس، وزفير مع الرفع.", mistakes: "ثني المرفقين كثيرًا، ونزول أسرع من القدرة، ودفع الحوض للأعلى." },
+      "فراشة خلفي": { anim: "rearraise", cat: "أكتاف خلفية", muscles: "رأس الكتف الخلفي + منتصف الظهر",
+        steps: ["اجلس مواجهًا لجهاز الفراشة العكسي وامسك المقبضين أمام صدرك.",
+          "افتح ذراعيك للجوانب حتى مستوى الكتف مع بقاء المرفقين ثابتين قليل الانحناء.",
+          "عصر الأكتاف الخلفية ثانية في الأعلى ثم أعد ببطء.",
+          "لا تدفع بالجسد أو تستخدم الدفع بالجذع."],
+        breath: "زفير مع الفتح، وشهيق مع الإغلاق.", mistakes: "رفع أسرع من القدرة، ودفع الجسم للخلف، وقصر المدى." },
+      "رفرفة خلفي كتف": { anim: "rearraise", cat: "أكتاف خلفية", muscles: "رأس الكتف الخلفي",
+        steps: ["انحنِ للأمام قليلًا مع ظهر مستقيم، ذراعان متدليتان أمامك.",
+          "ارفع الذراعين للجانب حتى مستوى الكتف مع ثبات المرفقين.",
+          "ثبّت أعلى نقطة عصرًا للأكتاف الخلفية ثم أنزل ببطء.",
+          "لا ترفع الوزن بالترجيح أو الدفع بالجذع."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "الوقوف أكثر من اللازم، ورفع الأكتاف للأذن." },
+      "رفرفة خلفي دمبل": { anim: "rearraise", cat: "أكتاف خلفية", muscles: "رأس الكتف الخلفي + الترابيزيوس الأوسط",
+        steps: ["اجلس وانحنِ للأمام حتى يكون الجذع شبه أفقي ودمبلان بين قدميك.",
+          "ارفع الدمبلين للجانب بكوعين ثابتتين قليل الانحناء حتى مستوى الكتف.",
+          "عصر الأكتاف الخلفية ثم أنزل ببطء وتحكم.",
+          "لا تستخدم الترجيح أو الدفع بالجذع."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "الارتداد بالجذع، ورفع الدمبل أعلى من مستوى الكتف." },
+      "رفرفة جانبي": { anim: "raise", cat: "أكتاف جانبية", muscles: "الرأس الجانبي للكتف (دلتا)",
+        steps: ["قف مستقيمًا وذراعان بجانب جسمك ودمبلان بقبضة محايدة.",
+          "ارفع الذراعين للجانب حتى مستوى الكتف بمرفقين ثابتتين قليل الانحناء.",
+          "ثبّت أعلى نقطة ثانية ثم أنزل ببطء ومقاومة كاملة.",
+          "لا ترفع أعلى من مستوى الكتف ولا تستخدم الترجيح."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "الترجيح بالجسد، ورفع الكتفين للأذن، وقصر النزول." },
+      "أكتاف بار": { anim: "overhead", cat: "أكتاف", muscles: "الرأس الأمامي والجانبي للكتف + الترايسبس",
+        steps: ["اجلس أو قف وأمسك البار بعرض الكتفين أمام صدرك.",
+          "ادفع البار للأعلى حتى تمدّد الذراعين دون أن ينحرف البار للخلف.",
+          "ثبّت ثانية ثم أنزل البار ببطء إلى مستوى الذقن/الكتفين.",
+          "شدّ البطن وتجنب تقويس الظهر للخلف."],
+        breath: "زفير مع الدفع، وشهيق مع النزول.", mistakes: "قويس الظهر المفرط، ودفع البار للأمام، ونصف المدى." },
+      "بنج فلات": { anim: "press", cat: "صدر", muscles: "الصدر (الوسط) + الترايسبس + الكتف الأمامي",
+        steps: ["استلقِ على المقعد وثبّت قدميك على الأرض، والكتفان مثبّتان على المقعد.",
+          "أمسك البار بعرض أوسع قليلًا من الكتفين وفكّك القاعدة بذراعين ممدودتين.",
+          "أنزل البار ببطء حتى مستوى منتصف الصدر مع بقاء المرفقين بزاوية 45 درجة.",
+          "ادفع للأعلى بقوة مع عصر الصدر دون تبديل الأصابع أو طقطقة المرفقين."],
+        breath: "شهيق مع النزول، وزفير مع الدفع.", mistakes: "تقويس الظهر الشديد، وارتداد البار من الصدر، وطيّ المرفقين للجوانب." },
+      "بار فلات": { anim: "press", cat: "صدر", muscles: "الصدر + الترايسبس + الكتف الأمامي",
+        steps: ["استلقِ وثبّت الكتفين على المقعد والأقدام على الأرض.",
+          "أمسك البار بعرض الكتفين وفكّكه بذراعين ممدودتين.",
+          "أنزل البار ببطء إلى منتصف الصدر بمرفقين بزاوية 45 درجة.",
+          "ادفع للأعلى مع عصر الصدر في النهاية دون قطع مسار البار."],
+        breath: "شهيق مع النزول، وزفير مع الدفع.", mistakes: "ارتداد البار، وطيّ المرفقين للجوانب، وتقويس الظهر المفرط." },
+      "تجميع بنج فلات": { anim: "press", cat: "صدر", muscles: "الصدر + الترايسبس",
+        steps: ["اجلس على مقعد ماكينة التجميع وثبّت ظهرك على الوسادة.",
+          "أمسك المقبضين بعرض الكتفين وادفع للأمام حتى تمدّد الذراعين.",
+          "عصر الصدر ثانية في النهاية ثم أعد ببطء دون أن تلامس الأوزان.",
+          "حافظ على رأسك مسنودًا والكتفين للأسفل."],
+        breath: "زفير مع الدفع، وشهيق مع العودة.", mistakes: "دفع بالساعد فقط، ورفع الكتفين للأذن، وقفل المرفقين بعنف." },
+      "تجميع عالي": { anim: "press", cat: "صدر علوي", muscles: "الصدر العلوي + الكتف الأمامي + الترايسبس",
+        steps: ["اجلس بميل المقعد 30-45 درجة وثبّت الكتفين على المقعد.",
+          "أمسك المقبضين بعرض الكتفين وادفع للأعلى والأمام قليلًا.",
+          "عصر الصدر العلوي ثانية ثم أعد ببطء وتحكم.",
+          "لا ترفع الكتفين للأذن ولا تقوّس الظهر."],
+        breath: "زفير مع الدفع، وشهيق مع النزول.", mistakes: "ميل المقعد شديدًا جدًا (يحوّله لتمرين أكتاف)، وقصر المدى." },
+      "تجميع فلات": { anim: "press", cat: "صدر", muscles: "الصدر الأوسط + الترايسبس",
+        steps: ["اجلس مستقيمًا وظهرك ملتصق بالمقعد والأقدام ثابتة.",
+          "أمسك المقبضين بعرض الكتفين وادفع للأمام بمسار مستقيم.",
+          "عصر الصدر ثانية ثم أعد ببطء دون تلامس الأوزان.",
+          "حافظ على المعصم مستقيمًا."],
+        breath: "زفير مع الدفع، وشهيق مع العودة.", mistakes: "دفع الأقدام من الأرض، وقفل المرفقين بعنف." },
+      "بار بنج عالي": { anim: "press", cat: "صدر علوي", muscles: "الصدر العلوي + الكتف الأمامي + الترايسبس",
+        steps: ["اجلس على منحنى بميل 30-45 درجة وثبّت قدميك على الأرض والكتفان على المقعد.",
+          "أمسك البار بعرض أوسع قليلًا من الكتفين وفكّكه بذراعين ممدودتين.",
+          "أنزل البار ببطء حتى أعلى الصدر مع بقاء المرفقين بزاوية 45 درجة.",
+          "ادفع للأعلى بقوة مع عصر الصدر العلوي دون طقطقة المرفقين."],
+        breath: "شهيق مع النزول، وزفير مع الدفع.", mistakes: "ميل المقعد شديدًا جدًا، وتقويس الظهر المفرط، وارتداد البار." },
+      "تجميع جانبي": { anim: "overhead", cat: "أكتاف جانبية", muscles: "الرأس الجانبي للكتف (دلتا) + الترايسبس",
+        steps: ["اجلس على مقعد التجميع الجانبي وثبّت ظهرك ومسك المقبضين بجانبي الكتف.",
+          "ادفع المقبضين للأعلى حتى تمدّد الذراعين دون أن ينحرف البار للخلف.",
+          "ثبّت أعلى نقطة ثانية مع عصر الأكتاف ثم أنزل ببطء إلى مستوى الذقن.",
+          "لا ترفع الكتفين للأذن ولا تقوّس الظهر."],
+        breath: "زفير مع الدفع، وشهيق مع النزول.", mistakes: "قفل المرفقين بعنف، ودفع البار للأمام، ورفع الكتفين للأذن." },
+      "تجميع مقلوب": { anim: "press", cat: "صدر سفلي", muscles: "الصدر السفلي + الترايسبس",
+        steps: ["اجلس بميل المقعد منخفضًا (15-30 درجة للأسفل) أو ماكينة مقلوبة.",
+          "أمسك المقبضين وادفع بمسار منخفض نحو أعلى الصدر.",
+          "عصر الصدر السفلي ثانية ثم أعد ببطء.",
+          "ثبّت الكتفين على المقعد طوال الحركة."],
+        breath: "زفير مع الدفع، وشهيق مع النزول.", mistakes: "ميل شديد يزيد ضغط الكتف، ورفع الكتفين." },
+      "تفتيح عالي": { anim: "flylying", cat: "صدر علوي", muscles: "الصدر العلوي + الكتف الأمامي",
+        steps: ["استلقِ على منحنى بميل 30-45 درجة وذراعان مرفوعتان فوق الصدر بدمبلين.",
+          "افتح الذراعين للجانب بمسار قوسى مع ثبات المرفقين قليلي الانحناء.",
+          "انزل حتى تشعر بشدٍّ في الصدر العلوي دون إجهاد الكتف.",
+          "أعد الدمعبلين لفوق صدرك مع عصر الصدر."],
+        breath: "شهيق مع الفتح، وزفير مع الإغلاق.", mistakes: "فتح أكثر من اللازم (إجهاد الكتف)، وثني المرفقين كثيرًا." },
+      "تفتيح مقلوب": { anim: "flylying", cat: "صدر سفلي", muscles: "الصدر السفلي",
+        steps: ["استلقِ على منحنى مائل للأسفل وذراعان ممدودتان فوق الصدر.",
+          "افذذراعين للجانب بمسار قوسى مع ثبات المرفقين قليلي الانحناء.",
+          "انزل حتى مستوى الصدر مع الشعور بشدٍّ لطيف.",
+          "أعد مع عصر الصدر في الأعلى."],
+        breath: "شهيق مع الفتح، وزفير مع الإغلاق.", mistakes: "النزول أسرع من القدرة، وثني المرفقين كثيرًا." },
+      "فراشة": { anim: "flyfront", cat: "صدر", muscles: "الصدر (توحيد الألياف) + الكتف الأمامي",
+        steps: ["اجلس وظهرك مسنودًا وذراعان على المقبضين بزاوية 90 درجة.",
+          "اجمع المقابلين أمام صدرك بمسار مستدير مع ثبات المرفقين.",
+          "عصر الصدر ثانية في نقطة الالتقاء ثم أعد ببطء ومقاومة.",
+          "لا تلامس المقبضين بعنف ولا تسقط الأوزان."],
+        breath: "زفير مع الجمع، وشهيق مع الفتح.", mistakes: "الدفع بالساعد، وتسريع النزول، ورفع الكتفين للأذن." },
+      "ضمة دمبل": { anim: "squat", cat: "أرجل أمامية", muscles: "الفخذ الأمامي (الكوادر) + الأرداف",
+        steps: ["قف وافتح القدمين بعرض الكتفين، وامسك دمبل واحد عموديًا أمام صدرك بقبضتين.",
+          "أنزل بدفع الوركين للخلف والركب تتبع اتجاه الأصابع، والجذع مستقيم.",
+          "انزل حتى فخذيك متوازيان مع الأرض (أو أعمق إن مرونتك سليمة).",
+          "ادفع من الكعبين للأعلى مع عصر الأرداف في الأعلى."],
+        breath: "شهيق مع النزول، وزفير مع الصعود.", mistakes: "رفع الكعبين، وانكسار الركبة للداخل، وميل الجذع للأمام." },
+      "اسكوات": { anim: "squat", cat: "أرجل", muscles: "الكوادر + الأرداف + الفخذ الخلفي",
+        steps: ["ضع البار على الترابيزيوس وأمسكه بعرض أوسع قليلًا من الكتفين.",
+          "افتح القدمين بعرض الكتفين وقليلًا للأعلى، والصدر للأمام.",
+          "أنزل بدفع الوركين للخلف وثبات الركبتين في اتجاه الأصابع حتى أفخذك متوازية.",
+          "ادفع من منتصف القدم للأعلى مع بقاء الظهر مستقيمًا طوال الحركة."],
+        breath: "شهيق مع النزول، وزفير مع الصعود.", mistakes: "انكسار الركبتين للداخل، ورفع الكعبين، وانحناء الجذع للأمام بقوة." },
+      "دفع": { anim: "legpress", cat: "أرجل", muscles: "الكوادر + الأرداف",
+        steps: ["اجلس على ماكينة الدفع وثبّت ظهرك وقدميك على اللوح بعرض الكتفين.",
+          "فكّك القفل وأنزل اللوح ببطء حتى انحناء 90 درجة في الركبة.",
+          "ادفع اللوح للأعلى دون قفل الركبتين بالكامل (احتفظ بانحناء بسيط).",
+          "ركز الدفع على الكعبين لا على أطراف الأصابع."],
+        breath: "شهيق مع النزول، وزفير مع الدفع.", mistakes: "قفل الركبتين بعنف، ورفع الوركين عن المقعد، والدفع بأطراف القدم." },
+      "أمامي رجل": { anim: "legext", cat: "أرجل أمامية", muscles: "الكوادر (الفخذ الأمامي)",
+        steps: ["اجلس وثبّت القدمين خلف لوح الجهاز بزاوية 90 درجة.",
+          "مدّ ساقيك للأعلى ببطء حتى التمدّد الكامل مع عصر الكوادر ثانية.",
+          "أعد ببطء ومقاومة دون أن تلامس الأوزان.",
+          "لا ترفع وزنًا أكبر من قدرتك (يحمي الركبة)."],
+        breath: "زفير مع التمديد، وشهيق مع النزول.", mistakes: "دفع بالجذع، وتسريع النزول، ووزن زائد يضر بالركبة." },
+      "خلفية رجل": { anim: "legcurl", cat: "فخذ خلفي", muscles: "الهاسترنج (الفخذ الخلفي) + مكبس الركبة",
+        steps: ["اجلس أو استلقِ وثبّت فوق لوح الجهاز تحت الركبة.",
+          "اسفح كعبك نحو أردفك ببطء حتى انحناء كامل للركبة.",
+          "عصر الفخذ الخلفية ثانية ثم أعد ببطء وتحكم.",
+          "حافظ على الحوض ملتصقًا بالمقعد."],
+        breath: "زفير مع الثني، وشهيق مع النزول.", mistakes: "رفع الحوض عن المقعد، وتسريع النزول، ودفع الجذع." },
+      "سمانة واقف": { anim: "calf", cat: "سمانة", muscles: "السمانة (الجذع المأبضي)",
+        steps: ["قف بطرف قدميك على حافة المنصة و الكعبان متدليان في الهواء.",
+          "ارفع الكعبين لأعلى بأقصى ارتفاع مع ثبات الساقين مستقيمتين.",
+          "ثبّت أعلى نقطة ثانية ثم انزل الكعبين لأقصى انخفاض لشدّة كاملة.",
+          "أعد ببطء دون ارتداد أو قفز."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "انثناء الركبتين (يحوّلها لتمرين أرجل)، وقصر المدى، والارتداد." },
+      "سمانة جالس": { anim: "calf", cat: "سمانة", muscles: "السمانة (الجذع المأبضي)",
+        steps: ["اجلس وثبّت الفخذين تحت اللوح وطرف القدمين على المنصة.",
+          "ارفع الكعبين لأقصى ارتفاع مع ثبات الفخذين.",
+          "ثبّت أعلى نقطة ثم انزل الكعبين لأقصى انخفاض ببطء.",
+          "لا تسقط الأوزان بين العدات."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "المدى القصير، وتسريع النزول." },
+      "سمانة": { anim: "calf", cat: "سمانة", muscles: "السمانة",
+        steps: ["قف مستقيمًا (أو بوزن على الكتفين) وطرف القدمين على المنصة.",
+          "ارفع الكعبين لأقصى ارتفاع مع ثبات الساقين.",
+          "ثبّت ثم انزل لأقصى انخفاض ببطء ومقاومة.",
+          "حافظ على ثبات الجذع دون ترجيح."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "انثناء الركبتين، وقصر المدى، والترجيح." },
+      "سحب عالي ضيق": { anim: "pulldown", cat: "ظهر", muscles: "اللاتس + البايسبس + منتصف الظهر",
+        steps: ["أمسك البار بقبضة ضيقة (أعرض من الكتف قليلًا فقط) بيدٍ فوق الأخرى.",
+          "اسحب البار إلى أعلى الصدر مع إبقاء المرفقين قرب الجذع.",
+          "عصر الظهر ثانية في الأسفل ثم أعد ببطء.",
+          "حافظ على الصدر مرفوعًا طوال الحركة."],
+        breath: "زفير مع السحب، وشهيق مع النزول.", mistakes: "الانحناء للخلف، وسحب البار إلى الخصر، وقصر المدى." },
+      "ترايسبس بار": { anim: "tricepspush", cat: "ترايسبس", muscles: "الترايسبس (الأجنحة الثلاثة)",
+        steps: ["قف أمام الجهاز وأمسك البار بقبضة ضيقة ومرفقان ملتصقان بالجذع.",
+          "اضغط البار لأسفل حتى تمدّد الذراعين الكامل مع عصر الترايسبس ثانية.",
+          "أعد ببطء إلى زاوية 90 درجة دون أن يتحرك المرفقان.",
+          "ثبّت الكتفين للأسفل والجذع ثابتًا."],
+        breath: "زفير مع الضغط للأسفل، وشهيق مع العودة.", mistakes: "استخدام الدفع بالجسد، وانفصال المرفقين عن الجذع." },
+      "تراي كيبل": { anim: "tricepspush", cat: "ترايسبس", muscles: "الترايسبس",
+        steps: ["أمسك مقبض الكيبل (أو البار) بقبضة ضيقة ومرفقان بجانب الجذع.",
+          "اضغط للأسفل حتى التمدّد الكامل مع عصر الترايسبس.",
+          "أعد ببطء إلى 90 درجة في المرفق دون أن ينحرف المرفق للأمام.",
+          "ثبّت الكتفين والجذع طوال الحركة."],
+        breath: "زفير مع الضغط، وشهيق مع العودة.", mistakes: "دفع بالجذع، وارتفاع المرفقين، وتسريع العودة." },
+      "تراي فرنساوي": { anim: "tricepsover", cat: "ترايسبس", muscles: "رأس الترايسبس الطويل",
+        steps: ["استلقِ أو جلس وامسك البار/الدمبل فوق رأسك بذراعين ممدودتين.",
+          "اثني المرفقين لأسفل خلف رأسك حتى تشعر بشدٍّ في الترايسبس.",
+          "أعد الوزن للأعلى بمدّ المرفقين الكامل دون تحريك المرفقين للأمام.",
+          "حافظ على المرفقين متقاربين وثابتين."],
+        breath: "شهيق مع النزول، وزفير مع الرفع.", mistakes: "انتشار المرفقين للخارج، ودفع الرأس بالذراع، وثني الجذع." },
+      "ترايسبس دمبل": { anim: "tricepsover", cat: "ترايسبس", muscles: "رأس الترايسبس الطويل",
+        steps: ["اجس أو قف وأمسك دمبلًا بكلتا اليدين فوق رأسك بذراع ممدودة.",
+          "اثني المرفقين لأسفل خلف الرأس حتى زاوية 90 درجة.",
+          "أعد للتمدد الكامل مع بقاء المرفقين ثابتين قرب الرأس.",
+          "شدّ البطن وتجنب تقويس الظهر."],
+        breath: "شهيق مع النزول، وزفير مع الرفع.", mistakes: "انتشار المرفقين، ودفع الظهر للخلف، ووزن زائد." },
+      "تراي زاوية": { anim: "tricepspush", cat: "ترايسبس", muscles: "الترايسبس",
+        steps: ["أمسك المقبض الزاوي بقبضة ضيقة ومرفقان ملتصقان بالجذع.",
+          "اضغط للأسفل حتى التمدّد الكامل مع عصر الترايسبس ثانية.",
+          "أعد ببطء دون أن ينحرف المرفقان.",
+          "ثبّت الجذع والأكتاف."],
+        breath: "زفير مع الضغط، وشهيق مع العودة.", mistakes: "الدفع بالجسد، وارتفاع المرفقين." },
+      "تراي حبل": { anim: "tricepspush", cat: "ترايسبس", muscles: "الترايسبس (مع تفعيل أكثر للأطراف)",
+        steps: ["أمسك طرفَي الحبل بقبضة محايدة ومرفقان بجانب الجذع.",
+          "اضغط للأسفل وافرد الطرفين للجوانب في النهاية مع عصر الترايسبس.",
+          "أعد ببطء وتحكم دون أن يتحرك المرفقان.",
+          "ثبّت الكتفين للأسفل."],
+        breath: "زفير مع الضغط، وشهيق مع العودة.", mistakes: "ارتفاع المرفقين، ودفع بالجذع." },
+      "تراي مسطرة": { anim: "tricepspush", cat: "ترايسبس", muscles: "الترايسبس",
+        steps: ["أمسك المسطرة (البار المستقيم) بقبضة ضيقة ومرفقان ثابتان.",
+          "اضغط البار لأسفل حتى التمدّد الكامل مع عصر الترايسبس.",
+          "أعد ببطء إلى 90 درجة دون انتشار المرفقين.",
+          "حافظ على استقامة الجذع."],
+        breath: "زفير مع الضغط، وشهيق مع العودة.", mistakes: "انفصال المرفقين، واستخدام الدفع بالجسد." },
+      "تراي بار": { anim: "tricepspush", cat: "ترايسبس", muscles: "الترايسبس",
+        steps: ["أمسك البار بقبضة ضيقة أمامك ومرفقان ملتصقان بالجذع.",
+          "اضغط للأسفل حتى التمدّد الكامل مع ثبات المرفقين.",
+          "أعد ببطء إلى زاوية 90 درجة.",
+          "ثبّت الأكتاف والجذع."],
+        breath: "زفير مع الضغط، وشهيق مع العودة.", mistakes: "ارتفاع المرفقين، ودفع بالجذع." },
+      "ارتكاز كيبل": { anim: "tricepskick", cat: "ترايسبس", muscles: "رأس الترايسبس (الجزء الخارجي)",
+        steps: ["انحنِ للأمام قليلًا وأمسك مقبض الكيبل بيدٍ واحدة ومرفقك مرفوع بجانب الجذع.",
+          "مدّ ذراعك للخلف حتى التمدّد الكامل مع عصر الترايسبس ثانية.",
+          "أعد ببطء إلى زاوية 90 درجة دون أن ينزل المرفق.",
+          "كرر ثم بدّل اليد."],
+        breath: "زفير مع التمديد للخلف، وشهيق مع العودة.", mistakes: "حركة الجذع للترجيح، وانخفاض المرفق، ووزن زائد." },
+      "ارتكاز دمبل": { anim: "tricepskick", cat: "ترايسبس", muscles: "رأس الترايسبس",
+        steps: ["انحنِ للأمام حتى الجذع شبه أفقي، ودمبل بيدٍ ومرفقك مرفوع بجانب الجذع.",
+          "مدّ الذراع للخلف حتى التمدّد الكامل مع ثبات المرفق.",
+          "أعد ببطء إلى 90 درجة.",
+          "كرر ثم بدّل اليد دون ترجيح الجذع."],
+        breath: "زفير مع التمديد، وشهيق مع العودة.", mistakes: "ترجيح الجذع، وانخفاض المرفق أثناء الحركة." },
+      "تراي غطس": { anim: "dips", cat: "ترايسبس/صدر", muscles: "الترايسبس + الصدر السفلي + الكتف الأمامي",
+        steps: ["امسك حديدي الدبس وارفع جسمك بذراعين ممدودتين.",
+          "أنزل جسمك للأسفل حتى زاوية 90 درجة في المرفق مع إبقاء الجذع للأمام قليلًا.",
+          "ادفع للأعلى حتى التمدّد الكامل دون قفل المرفقين بعنف.",
+          "للتركيز على الترايسبس: ابقِ الجذع مستقيمًا والمرفقان خلفك."],
+        breath: "شهيق مع النزول، وزفير مع الدفع.", mistakes: "النزول أعمق من مرونتك، وقفل المرفقين بعنف، وارتفاع الكتفين للأذن." },
+      "باي بار": { anim: "curl", cat: "بايسبس", muscles: "البايسبس (رأسان) + العضلة القصية الدرقية",
+        steps: ["قف مستقيمًا وأمسك البار بقبضة مقلوبة بعرض الكتفين.",
+          "اثني المرفقين لرفع البار نحو كتفيك مع إبقاء المرفقين ثابتين بجانب الجذع.",
+          "عصر البايسبس ثانية في الأعلى ثم أنزل ببطء ومقاومة كاملة.",
+          "لا تستخدم الترجيح بالجسد أو إطالة المرفقين للأمام."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "الترجيح بالجسد، وحركة المرفقين للأمام، وسرعة النزول." },
+      "باي تبادل دمبل": { anim: "curlalt", cat: "بايسبس", muscles: "البايسبس + العضلات الثابتة للذراع",
+        steps: ["قف مستقيمًا ودمبلان بجانب جسمك بقبضة محايدة.",
+          "ارفع دمبل يدٍ واحدة نحو كتفك مع ثبات المرفق بجانب الجذع.",
+          "عصر البايسبس ثانية ثم أنزل ببطء ومعه يرفع اليد الأخرى بالتناوب.",
+          "لا ترجّح الجذع ولا تستخدم الدفع بالساعد."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "الترجيح بالجسد، وسرعة النزول، وحركة المرفق للأمام." },
+      "دمبل تحطيم": { anim: "curl", cat: "بايسبس/ساعد", muscles: "البايسبس + العضلة ذات الرأسين + الساعد",
+        steps: ["قف وذراعان بجانب جسمك ودمبلان بقبضة محايدة (كفوف للأمام).",
+          "ارفع الدمبلين معاً أو بالتناوب مع ثبات المرفقين بجانب الجذع.",
+          "عصر في الأعلى ثانية ثم أنزل ببطء.",
+          "لا ترجّح الجذع ولا تسقط الأوزان."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "الترجيح بالجسد، وحركة المرفقين للأمام." },
+      "شلوش": { anim: "shrug", cat: "ترابيزيوس", muscles: "الترابيزيوس (عضلة الرقبة العلوية)",
+        steps: ["قف مستقيمًا وبار أو دمبلان بجانب جسمك.",
+          "ارفع كتفيك لأعلى نحو أذنيك بحركة قصيرة نظيفة (شلوش).",
+          "ثبّت أعلى نقطة ثانية مع عصر الترابيزيوس ثم أنزل ببطء.",
+          "لا تدوّر الكتفين ولا تستخدم الترجيح."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "تدوير الكتفين، ومساعدت المرفقين برفع الأذرع، وقصر المدى." },
+      "ريست": { anim: "wrist", cat: "ساعد", muscles: "عضلات الساعد الأمامية",
+        steps: ["اجلس وأمسك الدمبلين بكفوف للأعلى والساعدان مستندتان على الفخذين.",
+          "اثني المعصمين للأعلى بحركة قصيرة حتى أقصى مدى.",
+          "أعد ببطء دون سقوط الأوزان.",
+          "لا تحرّك الساعدان عن الفخذين."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "رفع الساعد عن الفخذ، وتسريع النزول، ووزن زائد." },
+      "ريست + بار مقلوب": { anim: "wrist", cat: "ساعد/بايسبس", muscles: "الساعد الأمامي + البايسبس",
+        steps: ["أمسك البار بقبضة مقلوبة (كفوف للأسفل) بعرض الكتفين.",
+          "اثني المعصمين لرفع البار مع ثبات الساعدان أو بالتناوب للبايسبس.",
+          "عصر في الأعلى ثم أنزل ببطء ومقاومة.",
+          "لا ترجّح الجذع."],
+        breath: "زفير مع الرفع، وشهيق مع النزول.", mistakes: "الترجيح بالجسد، وتسريع النزول." },
+      "2 بار": { anim: "press", cat: "صدر/ترايسبس", muscles: "الصدر السفلي + الترايسبس + الكتف الأمامي",
+        steps: ["امسك الحديدين (بارين) وارفع جسمك بذراعين ممدودتين.",
+          "أنزل جسمك ببطء حتى انحناء 90 درجة مع إبقاء الجذع ثابتًا.",
+          "ادفع للأعلى حتى التمدّد الكامل دون قفل المرفقين بعنف.",
+          "ثبّت الكتفين للأسفل طوال الحركة."],
+        breath: "شهيق مع النزول، وزفير مع الدفع.", mistakes: "النزول أسرع من القدرة، وارتفاع الكتفين للأذن، وقفل المرفقين." }
+    };
+
+    function getExerciseGuide(name) {
+      if (EXERCISE_GUIDES[name]) return EXERCISE_GUIDES[name];
+      // مطابقة بالكلمات المفتاحية للتمارين غير المذكورة صراحةً
+      const n = name || "";
+      const fallback = (anim, cat, muscles, steps, breath, mistakes) => ({ anim, cat, muscles, steps, breath, mistakes });
+      if (n.includes("سحب") || n.includes("قطن") || n.includes("منشار")) return fallback("pulldown", "ظهر", "الظهر (اللاتس) + البايسبس",
+        ["ثبّت الجذع واستقامة الظهر.", "اسحب بالكوع للخلف/الأسفل لا بالساعد.", "عصر الظهر ثانية في النهاية.", "أعد ببطء وتحكم كامل."],
+        "زفير مع السحب، وشهيق مع النزول.", "الانحناء للخلف، وسحب بالساعد، وتسريع النزول.");
+      if (n.includes("بنج") || n.includes("تجميع") || n.includes("دفع") && !n.includes("رجل")) return fallback("press", "صدر", "الصدر + الترايسبس + الكتف الأمامي",
+        ["ثبّت الكتفين على المقعد والقدمين على الأرض.", "أنزل ببطء حتى مستوى الصدر بمرفقين بزاوية 45 درجة.", "ادفع للأعلى مع عصر الصدر.", "لا ترتد الوزن من الصدر."],
+        "شهيق مع النزول، وزفير مع الدفع.", "تقويس الظهر، وارتداد البار، وطيّ المرفقين للجوانب.");
+      if (n.includes("تفتيح") || n.includes("فراشة")) return fallback("flyfront", "صدر", "الصدر + الكتف الأمامي",
+        ["افتح ذراعيك بمسار قوسى مع ثبات المرفقين قليلي الانحناء.", "انزل حتى شدٍّ لطيف في الصدر.", "أعد مع عصر الصدر.", "لا تفتح أكثر من مرونتك."],
+        "شهيق مع الفتح، وزفير مع الإغلاق.", "النزول أسرع من القدرة، وثني المرفقين كثيرًا.");
+      if (n.includes("اسكوات") || n.includes("رجل") || n.includes("سمانة")) return fallback("squat", "أرجل", "الأرجل (كوادر/أرداف/سمانة)",
+        ["أرضِ الجذع مستقيمًا والركبتان في اتجاه الأصابع.", "انزل بدفع الوركين للخلف حتى مستوى مريح.", "ادفع من الكعبين للأعلى.", "حافظ على ثبات القدمين."],
+        "شهيق مع النزول، وزفير مع الصعود.", "انكسار الركبتين للداخل، ورفع الكعبين.");
+      if (n.includes("أكتاف") || n.includes("رفرفة")) return fallback("overhead", "أكتاف", "الرأس الأمامي/الجانبي للكتف",
+        ["ارفع الوزن بحركة نظيفة دون ترجيح.", "ثبّت أعلى نقطة ثانية.", "أنزل ببطء ومقاومة.", "لا ترفع الكتفين للأذن."],
+        "زفير مع الرفع، وشهيق مع النزول.", "الترجيح بالجسد، ورفع الكتفين للأذن.");
+      if (n.includes("باي") || n.includes("دمبل") && (n.includes("رفع") || n.includes("تبادل"))) return fallback("curl", "بايسبس", "البايسبس + الساعد",
+        ["ثبّت المرفق بجانب الجذع.", "ارفع الوزن نحو الكتف دون ترجيح.", "عصر ثانية في الأعلى.", "أنزل ببطء ومقاومة."],
+        "زفير مع الرفع، وشهيق مع النزول.", "الترجيح بالجسد، وحركة المرفق للأمام.");
+      if (n.includes("تراي")) return fallback("tricepspush", "ترايسبس", "الترايسبس",
+        ["ثبّت المرفق بجانب الجذع.", "مدّ الذراع حتى التمدّد الكامل.", "عصر الترايسبس ثانية.", "أعد ببطء دون حركة الجذع."],
+        "زفير مع الضغط، وشهيق مع العودة.", "ارتفاع المرفقين، واستخدام الدفع بالجسد.");
+      return fallback("curl", "عام", "العضلة المستهدفة حسب التمرين",
+        ["حافظ على ثبات الجسم والأداء النظيف.", "تحكّم في الوزن ومدى الحركة.", "زفير مع المجهود وشهيق مع الرجوع.", "ركّز على الجودة قبل زيادة الوزن."],
+        "زفير مع المجهود، وشهيق مع الرجوع.", "استخدام الترجيح، وسرعة النزول، ووزن زائد.");
     }
 
-    // محاكاة حركية لراجل عضلات يلعب بالدمبل باي تبادل (أوفلاين بدون يوتيوب)
+    function renderExerciseGuide(name) {
+      const g = getExerciseGuide(name);
+      const media = (typeof EXERCISE_MEDIA !== "undefined" && EXERCISE_MEDIA[name]) || null;
+      const el = document.getElementById("exerciseGuide");
+      const mediaHtml = media && media.imgs && media.imgs.length
+        ? `<div class="guide-media">${media.imgs.map(src => `<img src="${src}" alt="شرح ${name}" loading="lazy" />`).join("")}</div>`
+        : "";
+      el.innerHTML = `
+        <span class="guide-badge">${g.cat}</span>
+        ${mediaHtml}
+        <div class="guide-muscles"><strong>🎯 العضلات:</strong> ${g.muscles}</div>
+        <div><strong>📋 خطوات التنفيذ:</strong>
+          <ol class="guide-steps">${g.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+        </div>
+        <div class="guide-cols">
+          <div class="guide-sub"><h4>🫁 التنفس</h4>${g.breath}</div>
+          <div class="guide-sub"><h4>⚠️ أخطاء شائعة</h4>${g.mistakes}</div>
+        </div>`;
+      return g;
+    }
+
+    // تشغيل فيديو الشرح المدمج (أوفلاين — بدون يوتيوب) — فيديو خاص بكل تمرين بجهازه
+    function playExerciseVideo(exerciseName) {
+      const guide = getExerciseGuide(exerciseName);
+      const media = (typeof EXERCISE_MEDIA !== "undefined" && EXERCISE_MEDIA[exerciseName]) || null;
+      const videoEl = document.getElementById("exerciseVideo");
+      const src = (media && media.video) || `videos/${guide.anim || "curl"}.mp4`;
+      if (videoEl.dataset.src !== src) {
+        videoEl.src = src;
+        videoEl.dataset.src = src;
+      }
+      videoEl.classList.remove("hidden");
+      videoEl.play().catch(() => {});
+      // إخفاء المحاكاة الرسومية عند توفر الفيديو
+      document.getElementById("motionCanvas").style.display = "none";
+    }
+
+    function stopExerciseVideo() {
+      const videoEl = document.getElementById("exerciseVideo");
+      videoEl.pause();
+      videoEl.classList.add("hidden");
+    }
+
+    // محاكاة حركية متغيرة حسب نوع التمرين (أوفلاين بدون يوتيوب)
     function startMotionDemo(exerciseName) {
       stopMotionDemo();
       const canvas = document.getElementById("motionCanvas");
@@ -1000,99 +1708,326 @@
       canvas.style.display = "block";
       document.getElementById("localVideoPlayer").style.display = "none";
 
+      const guide = getExerciseGuide(exerciseName);
+      const anim = guide.anim || "curl";
       let t = 0;
+
       function drawFrame() {
         t += 0.05;
-        const leftCurl = (Math.sin(t) + 1) * 0.5;
-        const rightCurl = (Math.sin(t + Math.PI) + 1) * 0.5;
-
+        const p = (Math.sin(t) + 1) * 0.5; // 0..1
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = "#070d19";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        // العنوان
         ctx.fillStyle = "#38bdf8";
         ctx.font = "bold 15px system-ui, sans-serif";
         ctx.textAlign = "right";
-        ctx.fillText(`تمرين: ${exerciseName} (باي تبادل دمبل)`, canvas.width - 18, 28);
-
+        ctx.fillText(`تمرين: ${exerciseName} — ${guide.cat}`, canvas.width - 18, 28);
         ctx.fillStyle = "#86efac";
         ctx.font = "12px system-ui, sans-serif";
-        ctx.fillText("أوفلاين بدون نت أو يوتيوب • يمكنك أيضًا تشغيل فيديو من جهازك", canvas.width - 18, 48);
+        ctx.fillText("محاكاة حركية للمشروع • أوفلاين بدون نت أو يوتيوب", canvas.width - 18, 48);
 
-        const cx = 320;
-        const shoulderY = 82;
-        const hipY = 148;
+        drawExerciseAnim(ctx, canvas.width, canvas.height, anim, p);
 
-        // الرجلان
+        motionAnimId = requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
+    }
+
+    // ---- أدوات الرسم المشتركة ----
+    function drawHead(ctx, x, y) {
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.arc(x, y, 13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    function drawTorso(ctx, x1, y1, x2, y2, color) {
+      ctx.fillStyle = color || "#22c55e";
+      ctx.beginPath();
+      ctx.moveTo(x1 - 26, y1);
+      ctx.lineTo(x1 + 26, y1);
+      ctx.lineTo(x2 + 16, y2);
+      ctx.lineTo(x2 - 16, y2);
+      ctx.closePath();
+      ctx.fill();
+    }
+    function drawLegs(ctx, cx, hipY, footY) {
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 14, hipY);
+      ctx.lineTo(cx - 20, footY);
+      ctx.moveTo(cx + 14, hipY);
+      ctx.lineTo(cx + 20, footY);
+      ctx.stroke();
+    }
+    function drawArm(ctx, sx, sy, ex, ey, hx, hy, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.lineTo(hx, hy);
+      ctx.stroke();
+    }
+    function drawDumbbell(ctx, x, y, color) {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(x - 14, y - 3, 28, 6);
+      ctx.fillStyle = color;
+      ctx.fillRect(x - 16, y - 9, 6, 18);
+      ctx.fillRect(x + 10, y - 9, 6, 18);
+    }
+    function drawBar(ctx, x1, y1, x2, y2) {
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    // ---- المحاكاة حسب نوع التمرين ----
+    function drawExerciseAnim(ctx, W, H, anim, p) {
+      const cx = W / 2;
+
+      if (anim === "pulldown" || anim === "pullup") {
+        // سحب عالي: ذراعان ترتفعان للأعلى ثم تسحبان للأسفل
+        const shoulderY = 110;
+        const hipY = 170;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        drawLegs(ctx, cx, hipY, 218);
+        const handY = 45 + p * 55;
+        const handX = 75;
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 55, handY + 18, cx - handX, handY, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 55, handY + 18, cx + handX, handY, "#22c55e");
+        drawBar(ctx, cx - handX - 20, handY, cx + handX + 20, handY);
+        return;
+      }
+
+      if (anim === "row" || anim === "pullover") {
+        // سحب جالس/بول أوفر: ذراعان تسحبان من الأمام للجذع
+        const shoulderY = 105;
+        const hipY = 165;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        drawLegs(ctx, cx, hipY, 218);
+        const handX = 105 - p * 55;
+        const handY = shoulderY + 35;
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 50, handY - 10, cx - handX, handY, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 50, handY - 10, cx + handX, handY, "#22c55e");
+        drawDumbbell(ctx, cx - handX, handY, "#ef4444");
+        drawDumbbell(ctx, cx + handX, handY, "#f59e0b");
+        return;
+      }
+
+      if (anim === "press" || anim === "overhead") {
+        // ضبنج/أكتاف: دفع للأعلى
+        const shoulderY = 110;
+        const hipY = 170;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        drawLegs(ctx, cx, hipY, 218);
+        const handY = (anim === "overhead" ? 35 : 75) + (1 - p) * 45;
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 50, shoulderY + 30, cx - 55, handY, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 50, shoulderY + 30, cx + 55, handY, "#22c55e");
+        drawDumbbell(ctx, cx - 55, handY - 8, "#ef4444");
+        drawDumbbell(ctx, cx + 55, handY - 8, "#f59e0b");
+        return;
+      }
+
+      if (anim === "flyfront" || anim === "flylying") {
+        // فراشة: فتح وغلق الصدر
+        const shoulderY = 110;
+        const hipY = 170;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        drawLegs(ctx, cx, hipY, 218);
+        const spread = 35 + p * 45;
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 45, shoulderY + 22, cx - spread, shoulderY + 12, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 45, shoulderY + 22, cx + spread, shoulderY + 12, "#22c55e");
+        drawDumbbell(ctx, cx - spread, shoulderY + 12, "#ef4444");
+        drawDumbbell(ctx, cx + spread, shoulderY + 12, "#f59e0b");
+        return;
+      }
+
+      if (anim === "raise" || anim === "rearraise") {
+        // رفرفة: رفع الذراعين للجانب
+        const shoulderY = 110;
+        const hipY = 170;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        drawLegs(ctx, cx, hipY, 218);
+        const handY = shoulderY + 55 - p * 50;
+        const handX = 35 + p * 45;
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 40, shoulderY + 30, cx - handX, handY, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 40, shoulderY + 30, cx + handX, handY, "#22c55e");
+        drawDumbbell(ctx, cx - handX, handY, "#ef4444");
+        drawDumbbell(ctx, cx + handX, handY, "#f59e0b");
+        return;
+      }
+
+      if (anim === "squat" || anim === "legpress" || anim === "legext" || anim === "legcurl") {
+        // أرجل: نزول وصعود (تمدد/ثني حسب النوع)
+        const drop = p * 30;
+        const shoulderY = 110 + drop;
+        const hipY = 170 + drop;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        // الركبتان تنثنين عند النزول
+        const kneeSpread = 16 + p * 14;
         ctx.strokeStyle = "#94a3b8";
         ctx.lineWidth = 10;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(cx - 14, hipY);
-        ctx.lineTo(cx - 20, 212);
+        ctx.lineTo(cx - kneeSpread, 195);
+        ctx.lineTo(cx - 20, 218);
         ctx.moveTo(cx + 14, hipY);
-        ctx.lineTo(cx + 20, 212);
+        ctx.lineTo(cx + kneeSpread, 195);
+        ctx.lineTo(cx + 20, 218);
         ctx.stroke();
-
-        // الجذع العضلي
-        ctx.fillStyle = "#22c55e";
-        ctx.beginPath();
-        ctx.moveTo(cx - 28, shoulderY);
-        ctx.lineTo(cx + 28, shoulderY);
-        ctx.lineTo(cx + 18, hipY);
-        ctx.lineTo(cx - 18, hipY);
-        ctx.closePath();
-        ctx.fill();
-
-        // الرأس
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath();
-        ctx.arc(cx, shoulderY - 22, 13, 0, Math.PI * 2);
-        ctx.fill();
-
-        // الذراع الأيسر والدمبل (يتبادل للأعلى)
-        const lElbowX = cx - 34;
-        const lElbowY = shoulderY + 34;
-        const lHandX = lElbowX + 6;
-        const lHandY = lElbowY - 8 - leftCurl * 42;
-
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(cx - 26, shoulderY + 4);
-        ctx.lineTo(lElbowX, lElbowY);
-        ctx.lineTo(lHandX, lHandY);
-        ctx.stroke();
-
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(lHandX - 14, lHandY - 3, 28, 6);
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(lHandX - 16, lHandY - 9, 6, 18);
-        ctx.fillRect(lHandX + 10, lHandY - 9, 6, 18);
-
-        // الذراع الأيمن والدمبل (يتبادل عكسيًا)
-        const rElbowX = cx + 34;
-        const rElbowY = shoulderY + 34;
-        const rHandX = rElbowX - 6;
-        const rHandY = rElbowY - 8 - rightCurl * 42;
-
-        ctx.strokeStyle = "#22c55e";
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(cx + 26, shoulderY + 4);
-        ctx.lineTo(rElbowX, rElbowY);
-        ctx.lineTo(rHandX, rHandY);
-        ctx.stroke();
-
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(rHandX - 14, rHandY - 3, 28, 6);
-        ctx.fillStyle = "#f59e0b";
-        ctx.fillRect(rHandX - 16, rHandY - 9, 6, 18);
-        ctx.fillRect(rHandX + 10, rHandY - 9, 6, 18);
-
-        motionAnimId = requestAnimationFrame(drawFrame);
+        // دمبلين في اليد (سكوات) أو ارتفاع أكتاف
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 40, shoulderY + 35, cx - 38, shoulderY + 60, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 40, shoulderY + 35, cx + 38, shoulderY + 60, "#22c55e");
+        if (anim === "squat") {
+          drawDumbbell(ctx, cx, shoulderY + 45, "#ef4444");
+        }
+        return;
       }
-      drawFrame();
+
+      if (anim === "calf") {
+        // سمانة: رفع الكعبين
+        const rise = p * 14;
+        const shoulderY = 105 - rise;
+        const hipY = 165 - rise;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, hipY);
+        ctx.lineTo(cx - 18, 200 - rise);
+        ctx.lineTo(cx - 20, 218);
+        ctx.moveTo(cx + 14, hipY);
+        ctx.lineTo(cx + 18, 200 - rise);
+        ctx.lineTo(cx + 20, 218);
+        ctx.stroke();
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 34, shoulderY + 40, cx - 34, shoulderY + 70, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 34, shoulderY + 40, cx + 34, shoulderY + 70, "#22c55e");
+        return;
+      }
+
+      if (anim === "tricepspush" || anim === "tricepsover" || anim === "tricepskick") {
+        // ترايسبس: مدّ وثني للذراع
+        const shoulderY = 110;
+        const hipY = 170;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        drawLegs(ctx, cx, hipY, 218);
+        const ext = anim === "tricepsover" ? 1 - p : p;
+        if (anim === "tricepskick") {
+          // ارتكاز: الذراع تمتد للخلف
+          const hx = 45 + ext * 45;
+          drawArm(ctx, cx - 26, shoulderY + 4, cx - 45, shoulderY + 30, cx - hx, shoulderY + 20, "#38bdf8");
+          drawArm(ctx, cx + 26, shoulderY + 4, cx + 45, shoulderY + 30, cx + hx, shoulderY + 20, "#22c55e");
+        } else if (anim === "tricepsover") {
+          // فوق الرأس
+          const hy = 40 + ext * 55;
+          drawArm(ctx, cx - 26, shoulderY + 4, cx - 40, shoulderY - 5, cx - 30, hy, "#38bdf8");
+          drawArm(ctx, cx + 26, shoulderY + 4, cx + 40, shoulderY - 5, cx + 30, hy, "#22c55e");
+        } else {
+          // ضغط لأسفل
+          const hy = shoulderY + 15 + (1 - ext) * 45;
+          drawArm(ctx, cx - 26, shoulderY + 4, cx - 42, shoulderY + 30, cx - 42, hy, "#38bdf8");
+          drawArm(ctx, cx + 26, shoulderY + 4, cx + 42, shoulderY + 30, cx + 42, hy, "#22c55e");
+        }
+        drawDumbbell(ctx, cx - 42, shoulderY + 65, "#ef4444");
+        drawDumbbell(ctx, cx + 42, shoulderY + 65, "#f59e0b");
+        return;
+      }
+
+      if (anim === "shrug") {
+        // شلوش: رفع الكتفين
+        const rise = p * 16;
+        const shoulderY = 112 - rise;
+        const hipY = 172;
+        drawHead(ctx, cx, shoulderY - 24 + rise * 0.4);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        drawLegs(ctx, cx, hipY, 218);
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 34, shoulderY + 40, cx - 34, shoulderY + 72, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 34, shoulderY + 40, cx + 34, shoulderY + 72, "#22c55e");
+        drawDumbbell(ctx, cx - 34, shoulderY + 80, "#ef4444");
+        drawDumbbell(ctx, cx + 34, shoulderY + 80, "#f59e0b");
+        return;
+      }
+
+      if (anim === "wrist") {
+        // ساعد: ثني المعصمين
+        const shoulderY = 120;
+        const hipY = 175;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        drawLegs(ctx, cx, hipY, 218);
+        const curl = p * 25;
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 48, shoulderY + 45, cx - 48, shoulderY + 45 - curl, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 48, shoulderY + 45, cx + 48, shoulderY + 45 - curl, "#22c55e");
+        drawDumbbell(ctx, cx - 48, shoulderY + 38 - curl, "#ef4444");
+        drawDumbbell(ctx, cx + 48, shoulderY + 38 - curl, "#f59e0b");
+        return;
+      }
+
+      if (anim === "dips") {
+        // دبس: نزول وصعود الجسم
+        const drop = p * 35;
+        const shoulderY = 100 + drop;
+        const hipY = 160 + drop;
+        drawHead(ctx, cx, shoulderY - 22);
+        drawTorso(ctx, cx, shoulderY, cx, hipY);
+        // القضبان
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(cx - 85, 70);
+        ctx.lineTo(cx - 85, 218);
+        ctx.moveTo(cx + 85, 70);
+        ctx.lineTo(cx + 85, 218);
+        ctx.stroke();
+        // الذراعان ثابتتان على القضبان
+        drawArm(ctx, cx - 26, shoulderY + 4, cx - 60, shoulderY + 30, cx - 85, 95, "#38bdf8");
+        drawArm(ctx, cx + 26, shoulderY + 4, cx + 60, shoulderY + 30, cx + 85, 95, "#22c55e");
+        // الساقان مثنيتان للخلف
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, hipY);
+        ctx.lineTo(cx - 30, hipY + 30);
+        ctx.moveTo(cx + 14, hipY);
+        ctx.lineTo(cx + 30, hipY + 30);
+        ctx.stroke();
+        return;
+      }
+
+      // الافتراضي: باي تبادل دمبل (curl / curlalt)
+      const shoulderY = 95;
+      const leftCurl = anim === "curlalt" ? p : Math.max(p, 0.5);
+      const rightCurl = anim === "curlalt" ? 1 - p : Math.max(1 - p, 0.5);
+      drawHead(ctx, cx, shoulderY - 22);
+      drawTorso(ctx, cx, shoulderY, cx, 148);
+      drawLegs(ctx, cx, 148, 212);
+      const lElbowX = cx - 34, lElbowY = shoulderY + 34;
+      const lHandX = lElbowX + 6, lHandY = lElbowY - 8 - leftCurl * 42;
+      drawArm(ctx, cx - 26, shoulderY + 4, lElbowX, lElbowY, lHandX, lHandY, "#38bdf8");
+      drawDumbbell(ctx, lHandX, lHandY, "#ef4444");
+      const rElbowX = cx + 34, rElbowY = shoulderY + 34;
+      const rHandX = rElbowX - 6, rHandY = rElbowY - 8 - rightCurl * 42;
+      drawArm(ctx, cx + 26, shoulderY + 4, rElbowX, rElbowY, rHandX, rHandY, "#22c55e");
+      drawDumbbell(ctx, rHandX, rHandY, "#f59e0b");
     }
 
     function stopMotionDemo() {
@@ -1102,18 +2037,23 @@
       }
     }
 
+    let currentExerciseName = "";
+
     function openVideoModal(exerciseName) {
+      currentExerciseName = exerciseName;
       document.getElementById("videoModalTitle").textContent = `شرح تمرين: ${exerciseName}`;
-      document.getElementById("exerciseGuidance").textContent = getExerciseTip(exerciseName);
+      renderExerciseGuide(exerciseName);
       const videoEl = document.getElementById("localVideoPlayer");
       videoEl.pause();
+      videoEl.style.display = "none";
       document.getElementById("videoModal").classList.add("open");
-      startMotionDemo(exerciseName);
+      playExerciseVideo(exerciseName);
     }
 
     function playLocalExerciseVideo(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      stopExerciseVideo();
       stopMotionDemo();
       document.getElementById("motionCanvas").style.display = "none";
       const videoEl = document.getElementById("localVideoPlayer");
@@ -1123,14 +2063,17 @@
     }
 
     function switchToMotionDemo() {
-      const titleText = document.getElementById("videoModalTitle").textContent.replace(/^شرح تمرين:\s*/, "");
+      const name = currentExerciseName || document.getElementById("videoModalTitle").textContent.replace(/^شرح تمرين:\s*/, "");
       const videoEl = document.getElementById("localVideoPlayer");
       videoEl.pause();
-      startMotionDemo(titleText);
+      videoEl.style.display = "none";
+      renderExerciseGuide(name);
+      playExerciseVideo(name);
     }
 
     function closeVideoModal(e) {
       if (e && e.target !== e.currentTarget) return;
+      stopExerciseVideo();
       stopMotionDemo();
       const videoEl = document.getElementById("localVideoPlayer");
       videoEl.pause();
@@ -1369,6 +2312,371 @@
       out.textContent = `السعرات التقريبية: ${Math.round(tdee)} سعر حراري/يوم | البروتين التقريبي: ${protein} جم/يوم (تقدير مبدئي وليس استشارة طبية).`;
     }
 
+    /* ================= المساعد الذكي (محلي + سحابي) ================= */
+    const CHAT_STORE_KEY = "jimawiChatCfg_v1";
+    const CHAT_HISTORY_KEY = "jimawiChatHistory_v1";
+    const CHAT_PROVIDERS = {
+      local:   { baseUrl: "", model: "" },
+      openai:  { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+      deepseek:{ baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
+      groq:    { baseUrl: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
+      openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "deepseek/deepseek-chat" },
+      custom:  { baseUrl: "", model: "" }
+    };
+    let chatCfg = { provider: "local", baseUrl: "", apiKey: "", model: "" };
+    let chatHistory = [];
+
+    function loadChatCfg() {
+      try {
+        const raw = localStorage.getItem(CHAT_STORE_KEY);
+        if (raw) chatCfg = Object.assign(chatCfg, JSON.parse(raw));
+      } catch (_) {}
+      try {
+        const h = localStorage.getItem(CHAT_HISTORY_KEY);
+        if (h) chatHistory = JSON.parse(h) || [];
+      } catch (_) {}
+    }
+
+    function saveChatCfgToDisk() {
+      localStorage.setItem(CHAT_STORE_KEY, JSON.stringify(chatCfg));
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById("chatMessages");
+      box.innerHTML = chatHistory.map(m => {
+        const cls = m.role === "user" ? "user" : (m.role === "error" ? "error" : (m.role === "sys" ? "sys" : "bot"));
+        return `<div class="msg ${cls}">${escHtml(m.content).replace(/\n/g, "<br>")}</div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function pushChat(role, content) {
+      chatHistory.push({ role, content });
+      if (chatHistory.length > 60) chatHistory = chatHistory.slice(-60);
+      localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(chatHistory));
+      renderChatMessages();
+    }
+
+    function toggleChat() {
+      const p = document.getElementById("chatPanel");
+      p.classList.toggle("open");
+      if (p.classList.contains("open") && chatHistory.length === 0) {
+        pushChat("sys", "أهلاً! أنا مساعد Jimawi-AboAli 🤖\nاسأل عن أي تمرين، نظام غذائي، أو حساب سعرات — أرد فورًا محليًا، ويمكنك تفعيل الردود السحابية من ⚙️.");
+        document.getElementById("chatInput").focus();
+      }
+    }
+
+    function toggleChatSettings() {
+      const s = document.getElementById("chatSettings");
+      s.hidden = !s.hidden;
+      if (!s.hidden) {
+        document.getElementById("chatProvider").value = chatCfg.provider || "local";
+        document.getElementById("chatBaseUrl").value = chatCfg.baseUrl || "";
+        document.getElementById("chatApiKey").value = chatCfg.apiKey || "";
+        document.getElementById("chatModel").value = chatCfg.model || "";
+      }
+    }
+
+    function onChatProviderChange() {
+      const p = document.getElementById("chatProvider").value;
+      const preset = CHAT_PROVIDERS[p] || {};
+      document.getElementById("chatBaseUrl").value = preset.baseUrl || "";
+      document.getElementById("chatModel").value = preset.model || "";
+    }
+
+    function saveChatSettings() {
+      chatCfg.provider = document.getElementById("chatProvider").value;
+      chatCfg.baseUrl = document.getElementById("chatBaseUrl").value.trim();
+      chatCfg.apiKey = document.getElementById("chatApiKey").value.trim();
+      chatCfg.model = document.getElementById("chatModel").value.trim();
+      saveChatCfgToDisk();
+      const note = document.getElementById("chatSettings").querySelector(".chat-note");
+      note.textContent = "✅ تم حفظ الإعدادات. " + (chatCfg.provider === "local" ? "الوضع: رد محلي." : `المزوّد: ${chatCfg.provider} — النموذج: ${chatCfg.model}.`);
+    }
+
+    function clearChatHistory() {
+      chatHistory = [];
+      localStorage.removeItem(CHAT_HISTORY_KEY);
+      renderChatMessages();
+      pushChat("sys", "تم مسح سجل المحادثة.");
+    }
+
+    function quickAsk(btn) {
+      const q = btn.textContent.trim();
+      document.getElementById("chatInput").value = q;
+      sendChat(new Event("submit"));
+    }
+
+    function buildSystemPrompt() {
+      // سياق التطبيق الحالي للمزوّد السحابي
+      const day = activeDay || "";
+      const groups = (activeMonthObj && activeMonthObj.data && activeMonthObj.data[day]) || [];
+      const exercises = groups.flatMap(g => g.items || []);
+      return [
+        "أنت مساعد تطبيق Jimawi-AboAli للتمارين والتغذية، تتحدث العربية الفصحى المبسطة.",
+        "أجب بإيجاز ووضوح وبخطوات عملية. أنت لا تقدم تشخيصًا طبيًا، وانصح باستشارة مختص عند الحاجة.",
+        `جدول اليوم (${day}): ${exercises.join("، ") || "غير متاح"}.`,
+        `النظام الغذائي الحالي: ${(dietPlans[activeDietGoal] || []).map(m => m.meal + ": " + m.desc).join(" | ")}.`,
+        "استخدم قاعدة بيانات التمارين المضمّنة (EXERCISE_GUIDES) لشرح أي تمرين بدقّة إن سُئلت عنه."
+      ].join("\n");
+    }
+
+    function localAnswer(q) {
+      const text = q.trim();
+
+      // 1) سؤال عن تمرين معيّن
+      const exName = Object.keys(EXERCISE_GUIDES).find(k => text.includes(k));
+      if (exName && /(اشرح|شرح|ازاي|كيف|طريقة|تنفيذ|خطأ|عضلة)/.test(text)) {
+        const g = EXERCISE_GUIDES[exName];
+        return `📌 ${exName} (${g.cat})\n🎯 ${g.muscles}\n\n📋 خطوات التنفيذ:\n${g.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n🫁 ${g.breath}\n⚠️ ${g.mistakes}`;
+      }
+
+      // 2) تمرين اليوم
+      if (/(تمرين|جدول|اليوم|النهاردة)/.test(text)) {
+        const day = activeDay || "";
+        const groups = (activeMonthObj && activeMonthObj.data && activeMonthObj.data[day]) || [];
+        if (groups.length) {
+          return `🏋️ تمارين ${day}:\n${groups.map(g => `• ${g.group}:\n  ${g.items.join("، ")}`).join("\n")}\n\nافتح زر "فيديو الشرح" بجانب أي تمرين لشرحه خطوة بخطوة.`;
+        }
+      }
+
+      // 3) سعرات / حساب
+      if (/(سعرات|سعر|كالوريز|احسب|حساب|وزن|طول|عمر|بروتين|دايت|خطة أكل|أكل|غذائ|وجبة|تنشيف|تضخيم|ثبات)/.test(text)) {
+        const goalNames = { bulk: "تضخيم عضلي", cut: "تنشيف وحرق دهون", maintain: "ثبات ولياقة" };
+        const plan = dietPlans[activeDietGoal] || dietPlans.maintain;
+        const goalName = goalNames[activeDietGoal] || "ثبات ولياقة";
+        const w = parseFloat(document.getElementById("weight").value);
+        let calorieLine = "";
+        if (w) {
+          const h = parseFloat(document.getElementById("height").value);
+          const a = parseFloat(document.getElementById("age").value);
+          const goal = document.getElementById("goal").value;
+          if (h && a) {
+            let tdee = (10 * w + 6.25 * h - 5 * a + 5) * 1.55;
+            if (goal === "cut") tdee -= 400;
+            if (goal === "bulk") tdee += 300;
+            calorieLine = `\n\n🔥 سعراتك التقديرية: ${Math.round(tdee)} سعر/يوم | بروتين: ${Math.round(w * 1.8)} جم/يوم.`;
+          }
+        }
+        return `🍽️ خطة "${goalName}" الحالية:\n${plan.map(m => `• ${m.meal}: ${m.desc}`).join("\n")}${calorieLine}\n\n💡 نصيحة: التزم بالبروتين اليومي واشرب ماء كافٍ، ووزّع الوجبات حول التمرين.`;
+      }
+
+      // 4) تثبيت/أوفلاين/مواضيع التطبيق
+      if (/(أوفلاين|اوفلاين|بدون نت|تثبيت|ثيم|وضع|داكن|فاتح)/.test(text)) {
+        return "✅ التطبيق يعمل أوفلاين بعد أول زيارة، ويدعم الوضع الداكن/الفاتح، ويمكن تثبيته على هاتفك من زر «تثبيت التطبيق». الاتصال بالسحابة (الردود الذكية) يحتاج إنترنت وتفعيل مفتاح API من ⚙️.";
+      }
+
+      // 5) افتراضي
+      return "🤖 أنا مساعد التطبيق محليًا. أستطيع أن:\n• اشرح أي تمرين في جدولك خطوة بخطوة (اكتب: «اشرح تمرين سحب عالي»)\n• أعطيك نظامك الغذائي الحالي وسعراتك\n• أذكر تمارين يومك\n\nلمحادثة أذكى «يجاوب على كل حاجة» فعّل الردود السحابية من زر ⚙️ وأضف مفتاح API.";
+    }
+
+    async function cloudAnswer(userText) {
+      const base = (chatCfg.baseUrl || "").replace(/\/+$/, "");
+      if (!base || !chatCfg.apiKey) throw new Error("missing-config");
+      const messages = [
+        { role: "system", content: buildSystemPrompt() },
+        ...chatHistory.filter(m => m.role === "user" || m.role === "bot").slice(-10).map(m => ({ role: m.role === "bot" ? "assistant" : "user", content: m.content })),
+        { role: "user", content: userText }
+      ];
+      const res = await fetch(`${base}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${chatCfg.apiKey}` },
+        body: JSON.stringify({ model: chatCfg.model || "gpt-4o-mini", messages, temperature: 0.6 })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const out = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!out) throw new Error("empty-response");
+      return out;
+    }
+
+    async function sendChat(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const q = input.value.trim();
+      if (!q) return false;
+      input.value = "";
+      pushChat("user", q);
+
+      // وضع الكتابة
+      const box = document.getElementById("chatMessages");
+      const typing = document.createElement("div");
+      typing.className = "msg bot";
+      typing.textContent = "جاري التفكير…";
+      box.appendChild(typing);
+      box.scrollTop = box.scrollHeight;
+
+      if (chatCfg.provider && chatCfg.provider !== "local" && chatCfg.apiKey && chatCfg.baseUrl) {
+        try {
+          const answer = await cloudAnswer(q);
+          typing.remove();
+          pushChat("bot", answer);
+          return false;
+        } catch (err) {
+          typing.remove();
+          if (err.message === "missing-config") {
+            pushChat("error", "⚠️ لم يتم ضبط المفتاح بعد. أكمل الإعدادات من ⚙️ (المزوّد + Base URL + مفتاح API).");
+          } else {
+            pushChat("error", `⚠️ تعذّر الاتصال السحابي (${err.message}). سأجيب محليًا:`);
+            pushChat("bot", localAnswer(q));
+          }
+          return false;
+        }
+      }
+
+      typing.remove();
+      pushChat("bot", localAnswer(q));
+      return false;
+    }
+
+    /* ============================================================
+       قسمة الأقسام — شريط تنقّل لاصق + تنشيط القسم الظاهر
+       ============================================================ */
+    (function initSectionNav() {
+      const nav = document.getElementById("sectionNav");
+      if (!nav) return;
+      const buttons = Array.from(nav.querySelectorAll("button"));
+      const targets = buttons
+        .map((b) => document.getElementById(b.dataset.target))
+        .filter(Boolean);
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const el = document.getElementById(btn.dataset.target);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      const setActive = (id) => {
+        buttons.forEach((b) => b.classList.toggle("active", b.dataset.target === id));
+      };
+
+      if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+            if (visible) setActive(visible.target.id);
+          },
+          { rootMargin: "-15% 0px -60% 0px", threshold: [0, 0.25, 0.5] }
+        );
+        targets.forEach((t) => obs.observe(t));
+      }
+    })();
+
+    /* ============================================================
+       تسجيل الدخول — حسابات محلية على الجهاز (localStorage)
+       ============================================================ */
+    const AUTH_USERS_KEY = "gymAuthUsers_v1";
+    const AUTH_SESSION_KEY = "gymAuthSession_v1";
+    let authMode = "login"; // login | register
+
+    function loadUsers() {
+      try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    function saveUsers(u) { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(u)); }
+
+    // تجزئة بسيطة + ملح (محلية بالكامل — لا خادم)
+    function hashPass(pass, salt) {
+      let h1 = 5381, h2 = 52711;
+      const s = salt + "::" + pass;
+      for (let i = 0; i < s.length; i++) {
+        h1 = ((h1 << 5) + h1 + s.charCodeAt(i)) >>> 0;
+        h2 = ((h2 << 5) + h2 ^ s.charCodeAt(i)) >>> 0;
+      }
+      return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+    }
+    function makeSalt() {
+      return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("authTabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("authPass2").style.display = mode === "register" ? "" : "none";
+      document.getElementById("authSubmitBtn").textContent = mode === "register" ? "إنشاء الحساب" : "دخول";
+      document.getElementById("authStatus").textContent = "";
+    }
+
+    function setAuthStatus(msg, ok) {
+      const el = document.getElementById("authStatus");
+      el.textContent = msg;
+      el.className = "status-msg " + (ok ? "ok" : "err");
+    }
+
+    function submitAuth() {
+      const name = document.getElementById("authName").value.trim();
+      const pass = document.getElementById("authPass").value;
+      const pass2 = document.getElementById("authPass2").value;
+      const users = loadUsers();
+
+      if (name.length < 2) return setAuthStatus("اكتب اسم مستخدم صحيح (حرفين على الأقل).", false);
+      if (pass.length < 4) return setAuthStatus("كلمة المرور 4 أحرف على الأقل.", false);
+
+      if (authMode === "register") {
+        if (pass !== pass2) return setAuthStatus("كلمتا المرور غير متطابقتين.", false);
+        if (users[name]) return setAuthStatus("هذا الاسم مستخدم بالفعل — سجّل الدخول.", false);
+        const salt = makeSalt();
+        users[name] = { salt, hash: hashPass(pass, salt), since: Date.now() };
+        saveUsers(users);
+        startSession(name);
+        setAuthStatus("تم إنشاء الحساب بنجاح ✅", true);
+        return;
+      }
+
+      const u = users[name];
+      if (!u) return setAuthStatus("لا يوجد حساب بهذا الاسم — أنشئ حسابًا جديدًا.", false);
+      if (hashPass(pass, u.salt) !== u.hash) return setAuthStatus("كلمة المرور غير صحيحة.", false);
+      startSession(name);
+      setAuthStatus("تم تسجيل الدخول ✅", true);
+    }
+
+    function startSession(name) {
+      localStorage.setItem(AUTH_SESSION_KEY, name);
+      showLoggedIn(name);
+    }
+
+    function showLoggedIn(name) {
+      document.getElementById("authGuest").style.display = "none";
+      document.getElementById("authLoggedIn").style.display = "";
+      document.getElementById("authUserName").textContent = name;
+      const u = loadUsers()[name];
+      if (u && u.since) {
+        document.getElementById("authSince").textContent =
+          "عضو منذ " + new Date(u.since).toLocaleDateString("ar-EG");
+      }
+      // تحديث زر الهيدر
+      const hdr = document.getElementById("authHeaderBtn");
+      if (hdr) hdr.textContent = "حسابي 👤";
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById("authGuest").style.display = "";
+      document.getElementById("authLoggedIn").style.display = "none";
+      document.getElementById("authName").value = "";
+      document.getElementById("authPass").value = "";
+      document.getElementById("authPass2").value = "";
+      setAuthStatus("", true);
+      const hdr = document.getElementById("authHeaderBtn");
+      if (hdr) hdr.textContent = "تسجيل الدخول";
+    }
+
+    function restoreSession() {
+      const name = localStorage.getItem(AUTH_SESSION_KEY);
+      if (name && loadUsers()[name]) showLoggedIn(name);
+    }
+
+    loadChatCfg();
+    renderChatMessages();
+
     refreshNetworkStatus();
     updateBadge();
     renderMonthTabs();
@@ -1377,6 +2685,7 @@
     renderDietMeals();
     renderFoodLog();
     updateTimerText();
+    restoreSession();
   </script>
 </body>
 </html>

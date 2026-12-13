@@ -1,0 +1,14 @@
+{
+  "name": "jimawi-aboali",
+  "version": "1.0.0",
+  "description": "Jimawi-AboAli — موقع تمارين وتغذية (PWA) مع اتصال آمن",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "https": "HTTPS=1 node server.js",
+    "cert": "openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365 -subj \"/CN=localhost/O=Jimawi-AboAli\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
