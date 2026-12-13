@@ -4,3 +4,4 @@ cert.pem
 
 # تبعيات إن وجدت
 node_modules/
+__pycache__/
