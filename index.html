@@ -906,6 +906,17 @@
         <input id="weight" type="number" placeholder="الوزن (كجم)" />
         <input id="height" type="number" placeholder="الطول (سم)" />
         <input id="age" type="number" placeholder="العمر (سنة)" />
+        <select id="sex" aria-label="الجنس لحساب الأيض الأساسي">
+          <option value="male">ذكر</option>
+          <option value="female">أنثى</option>
+        </select>
+        <select id="activity" aria-label="مستوى النشاط اليومي">
+          <option value="1.2">قليل الحركة (بدون تمرين تقريبًا)</option>
+          <option value="1.375">نشاط خفيف (1–3 أيام أسبوعيًا)</option>
+          <option value="1.55" selected>نشاط متوسط (3–5 أيام أسبوعيًا)</option>
+          <option value="1.725">نشاط عالٍ (6–7 أيام أسبوعيًا)</option>
+          <option value="1.9">نشاط عالٍ جدًا / عمل بدني</option>
+        </select>
         <select id="goal">
           <option value="maintain">ثبات الوزن</option>
           <option value="cut">تنشيف / خسارة دهون</option>
@@ -1922,8 +1933,15 @@
       const amountInput = document.getElementById("foodAmountInput");
       const preview = document.getElementById("foodPreview");
 
-      const name = nameInput.value.trim() || "وجبة مصورة";
+      const name = nameInput.value.trim();
       const amount = amountInput.value.trim() || "150 جم";
+      if (!name) {
+        nameInput.focus();
+        nameInput.setCustomValidity("اكتب اسم الطعام أولًا حتى يمكن تقدير قيمته الغذائية.");
+        nameInput.reportValidity();
+        return;
+      }
+      nameInput.setCustomValidity("");
       const nut = estimateFoodNutrition(name, amount);
 
       foodLogList.push({
@@ -1939,6 +1957,11 @@
 
       localStorage.setItem(STORAGE_KEYS.foodLog, JSON.stringify(foodLogList));
       nameInput.value = "";
+      amountInput.value = "150";
+      preview.removeAttribute("src");
+      preview.style.display = "none";
+      const photoInput = document.getElementById("foodPhotoInput");
+      if (photoInput) photoInput.value = "";
       renderFoodLog();
     }
 
@@ -2103,14 +2126,17 @@
       const h = parseFloat(document.getElementById("height").value);
       const a = parseFloat(document.getElementById("age").value);
       const goal = document.getElementById("goal").value;
+      const sex = document.getElementById("sex").value;
+      const activity = parseFloat(document.getElementById("activity").value);
       const out = document.getElementById("nutritionResult");
 
-      if (!w || !h || !a) {
-        out.textContent = "من فضلك اكتب الوزن والطول والعمر بشكل صحيح.";
+      if (!Number.isFinite(w) || !Number.isFinite(h) || !Number.isFinite(a) || w < 25 || w > 350 || h < 100 || h > 250 || a < 15 || a > 100) {
+        out.textContent = "أدخل وزنًا بين 25 و350 كجم، وطولًا بين 100 و250 سم، وعمرًا بين 15 و100 سنة.";
         return;
       }
 
-      let tdee = (10 * w + 6.25 * h - 5 * a + 5) * 1.55;
+      const sexAdjustment = sex === "female" ? -161 : 5;
+      let tdee = (10 * w + 6.25 * h - 5 * a + sexAdjustment) * activity;
       if (goal === "cut") tdee -= 400;
       if (goal === "bulk") tdee += 300;
 

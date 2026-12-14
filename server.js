@@ -38,7 +38,8 @@ const CSP = [
   // inline scripts, styles, and event handlers have been migrated.
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://cdn.pixabay.com",
+  "media-src 'self' https://cdn.pixabay.com",
   "font-src 'self' data:",
   "connect-src 'self' https:",
   "manifest-src 'self'",
