@@ -5,8 +5,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "https": "HTTPS=1 node server.js",
-    "cert": "openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 365 -subj \"/CN=localhost/O=Jimawi-AboAli\""
+    "https": "HTTPS=1 node server.js"
   },
   "engines": {
     "node": ">=18"

@@ -2,15 +2,16 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#080b12" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="dark light" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="logo.png" />
   <script src="exercise-media.js"></script>
   <title>Jimawi-AboAli | تمارين وتغذية - شرح التمارين والأنظمة الغذائية</title>
-  <meta name="description" content="Jimawi-AboAli — تطبيق تمارين وتغذية عربي: جدول تمارين 9 أشهر، شرح كل تمرين بالفيديو والصور، حاسبة سعرات، وأنظمة غذائية. يعمل بدون إنترنت." />
+  <meta name="description" content="Jimawi-AboAli — تطبيق تمارين وتغذية عربي: خطة تدريب 3 أشهر بثلاثة جداول، شرح مصوّر وخطوات واضحة لكل تمرين، حاسبة سعرات، وأنظمة غذائية. يعمل بدون إنترنت." />
   <meta name="keywords" content="Jimawi-AboAli, جيماوي, تمارين, تغذية, شرح التمارين, حاسبة السعرات, نظام غذائي, جدول تمارين, لياقة, تمرين منزلي, بروتين" />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="Jimawi-AboAli" />
@@ -22,12 +23,12 @@
   <meta property="og:url" content="https://malkbramh-stack.github.io/Jimawi-Aboali/" />
   <meta property="og:site_name" content="Jimawi-AboAli" />
   <meta property="og:title" content="Jimawi-AboAli | تمارين وتغذية" />
-  <meta property="og:description" content="جدول تمارين 9 أشهر مع شرح كل تمرين بالفيديو والصور، حاسبة سعرات، وأنظمة غذائية — يعمل بدون إنترنت." />
+  <meta property="og:description" content="خطة تدريب 3 أشهر بثلاثة جداول، شرح مصوّر وخطوات واضحة لكل تمرين، حاسبة سعرات، وأنظمة غذائية — تعمل بدون إنترنت." />
   <meta property="og:image" content="https://malkbramh-stack.github.io/Jimawi-Aboali/logo.png" />
   <meta property="og:locale" content="ar_AR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Jimawi-AboAli | تمارين وتغذية" />
-  <meta name="twitter:description" content="جدول تمارين 9 أشهر مع شرح كل تمرين بالفيديو والصور وحاسبة سعرات." />
+  <meta name="twitter:description" content="خطة تدريب 3 أشهر بثلاثة جداول مع شرح مصوّر وخطوات للتمارين وحاسبة السعرات." />
   <meta name="twitter:image" content="https://malkbramh-stack.github.io/Jimawi-Aboali/logo.png" />
   <script type="application/ld+json">
   {
@@ -35,7 +36,7 @@
     "@type": "WebApplication",
     "name": "Jimawi-AboAli",
     "alternateName": "جيماوي أبو علي",
-    "description": "تطبيق تمارين وتغذية عربي: جدول تمارين 9 أشهر، شرح كل تمرين بالفيديو والصور، حاسبة سعرات، وأنظمة غذائية.",
+    "description": "تطبيق تمارين وتغذية عربي: خطة تدريب 3 أشهر بثلاثة جداول، شرح مصوّر وخطوات واضحة لكل تمرين، حاسبة سعرات، وأنظمة غذائية.",
     "applicationCategory": "HealthApplication",
     "operatingSystem": "Any",
     "inLanguage": "ar",
@@ -46,35 +47,45 @@
   </script>
   <style>
     :root[data-theme="dark"] {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #0f172a;
-      --surface-3: #1e293b;
-      --border: #1f2937;
-      --border-strong: #334155;
-      --text: #f8fafc;
-      --text-muted: #cbd5e1;
-      --text-soft: #94a3b8;
-      --accent: #22c55e;
-      --accent-ink: #052e16;
-      --sky: #38bdf8;
-      --sky-ink: #082f49;
+      color-scheme: dark;
+      --bg: #080b12;
+      --surface: #101520;
+      --surface-2: #151c29;
+      --surface-3: #202838;
+      --border: #252d3b;
+      --border-strong: #454039;
+      --text: #f5f2eb;
+      --text-muted: #c9c5bb;
+      --text-soft: #a09b90;
+      --accent: #c6a66b;
+      --accent-ink: #17140e;
+      --sky: #e9d4a4;
+      --sky-ink: #20190d;
+      --panel: #101520;
+      --panel-2: #151c29;
+      --line: #252d3b;
+      --on-accent: #17140e;
     }
 
     :root[data-theme="light"] {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --surface-3: #e2e8f0;
-      --border: #cbd5e1;
-      --border-strong: #94a3b8;
-      --text: #0f172a;
-      --text-muted: #334155;
-      --text-soft: #475569;
-      --accent: #16a34a;
-      --accent-ink: #ffffff;
-      --sky: #0284c7;
-      --sky-ink: #ffffff;
+      color-scheme: light;
+      --bg: #f3f0e8;
+      --surface: #fffefa;
+      --surface-2: #f8f5ed;
+      --surface-3: #ece6d9;
+      --border: #e3ddcf;
+      --border-strong: #c9b991;
+      --text: #20232a;
+      --text-muted: #53545a;
+      --text-soft: #77746e;
+      --accent: #8d692f;
+      --accent-ink: #21190d;
+      --sky: #a37c3d;
+      --sky-ink: #21190d;
+      --panel: #fffefa;
+      --panel-2: #f8f5ed;
+      --line: #e3ddcf;
+      --on-accent: #21190d;
     }
 
     * { box-sizing: border-box; }
@@ -128,7 +139,7 @@
       margin-top: 8px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(34, 197, 94, 0.16);
+      background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
       color: var(--accent);
       font-size: 13px;
       font-weight: 700;
@@ -138,7 +149,7 @@
       margin-right: 8px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
+      background: color-mix(in srgb, var(--sky) 12%, var(--surface-2));
       color: var(--sky);
       font-size: 12px;
       font-weight: 700;
@@ -179,7 +190,7 @@
       background: var(--sky);
       color: var(--sky-ink);
     }
-    .btn-video {
+    .btn-guide {
       background: var(--accent);
       color: var(--accent-ink);
       font-size: 13px;
@@ -320,28 +331,6 @@
       display: grid;
       gap: 12px;
     }
-    .demo-stage {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: grid;
-      gap: 10px;
-    }
-    .demo-canvas {
-      width: 100%;
-      height: 230px;
-      display: block;
-      border-radius: 10px;
-      background: #070d19;
-    }
-    .local-video {
-      width: 100%;
-      max-height: 270px;
-      border-radius: 12px;
-      background: #000;
-      display: none;
-    }
     .tip-box {
       background: var(--surface);
       border-right: 4px solid var(--accent);
@@ -357,7 +346,7 @@
       color: var(--sky);
       min-height: 18px;
     }
-    .status-msg.ok { color: #2eb872; font-weight: 700; }
+    .status-msg.ok { color: var(--accent); font-weight: 700; }
     .status-msg.err { color: #e5484d; font-weight: 700; }
 
     /* ===== دليل شرح التمرين خطوة بخطوة ===== */
@@ -426,20 +415,6 @@
       border: 1px solid var(--border);
       border-radius: 10px;
     }
-    .guide-video-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .exercise-video {
-      width: 100%;
-      max-height: 270px;
-      border-radius: 12px;
-      background: #000;
-      display: block;
-    }
-    .exercise-video.hidden { display: none; }
-
     /* ==== قسمة الأقسام + التنقل ==== */
     html { scroll-behavior: smooth; }
     .section-title { scroll-margin-top: 76px; }
@@ -630,20 +605,192 @@
       line-height: 1.6;
       font-weight: 400;
     }
+    /* ===== تحسين بصري: لوحة تدريب عربية حديثة ===== */
+    body {
+      min-height: 100vh;
+      padding: 24px clamp(12px, 3vw, 32px) calc(88px + env(safe-area-inset-bottom));
+      background: transparent;
+    }
+    .ambient-video {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden;
+      pointer-events: none; background: var(--bg);
+    }
+    .ambient-video video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: .58;
+      filter: brightness(.80) saturate(.88) contrast(1.05);
+    }
+    .ambient-video::after {
+      content: ""; position: absolute; inset: 0;
+      background:
+        linear-gradient(180deg, rgba(8, 11, 18, .32), rgba(8, 11, 18, .49) 55%, rgba(8, 11, 18, .70)),
+        radial-gradient(ellipse at 10% 0%, rgba(213, 173, 104, .08), transparent 34rem);
+    }
+    :root[data-theme="light"] .ambient-video video { opacity: .4; filter: brightness(.9) saturate(.72); }
+    :root[data-theme="light"] .ambient-video::after {
+      background: linear-gradient(180deg, rgba(243, 240, 232, .42), rgba(243, 240, 232, .60) 55%, rgba(243, 240, 232, .75));
+    }
+    .container { position: relative; z-index: 1; max-width: 1120px; gap: 20px; }
+    .site-hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 190px;
+      padding: clamp(18px, 3vw, 30px);
+      border-radius: 26px;
+      border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+      background:
+        linear-gradient(125deg, color-mix(in srgb, var(--surface) 84%, #23212a), var(--surface) 68%),
+        var(--surface);
+      box-shadow: 0 22px 70px rgba(0, 0, 0, .20);
+    }
+    .site-hero::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 270px;
+      height: 270px;
+      left: -80px;
+      top: -130px;
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      border-radius: 50%;
+      box-shadow: 0 0 0 26px color-mix(in srgb, var(--accent) 5%, transparent),
+                  0 0 0 54px color-mix(in srgb, var(--sky) 5%, transparent);
+    }
+    .site-hero .brand-box { max-width: 740px; align-items: flex-start; }
+    .site-hero .site-logo {
+      width: 80px; height: 80px; border-radius: 22px;
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+      box-shadow: 0 10px 30px rgba(213, 173, 104, .20);
+    }
+    .site-hero h1 {
+      margin: 0 0 7px;
+      font-size: clamp(25px, 4vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -.04em;
+    }
+    .site-hero .hero-kicker {
+      margin-bottom: 6px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+    .site-hero .hero-copy { max-width: 620px; color: var(--text-muted); }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 14px; padding: 9px 14px;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+      border-radius: 999px; color: var(--accent); text-decoration: none;
+      font-size: 13px; font-weight: 800;
+      background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+      transition: transform .18s ease, background .18s ease;
+    }
+    .hero-cta:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--accent) 15%, var(--surface)); }
+    .site-hero .controls { position: relative; z-index: 1; align-self: flex-start; }
+    .site-hero .controls button { border: 1px solid var(--line); }
+    .section-nav {
+      top: 10px; padding: 9px; border: 1px solid var(--line); border-radius: 18px;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .12);
+    }
+    .section-nav button { min-height: 42px; }
+    .section-title {
+      margin: 22px 0 0; padding-inline-start: 12px;
+      border-inline-start: 3px solid var(--accent);
+      font-size: clamp(18px, 2.5vw, 22px);
+      scroll-margin-top: 88px;
+    }
+    .card {
+      border-color: var(--line); border-radius: 22px;
+      padding: clamp(16px, 2.5vw, 24px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, .08);
+      transition: border-color .2s ease, transform .2s ease;
+    }
+    .card > h2 { font-size: 18px; letter-spacing: -.02em; }
+    .tabs { gap: 8px; }
+    .tabs button, .controls button, .day-actions button { border: 1px solid var(--line); }
+    button { transition: transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(0, 0, 0, .12); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--sky) 70%, transparent);
+      outline-offset: 2px;
+    }
+    .exercise-item, .meal-item {
+      border-color: var(--line); border-radius: 15px; padding: 14px;
+      transition: border-color .18s ease, background-color .18s ease;
+    }
+    .exercise-item:hover, .meal-item:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+    .exercise-item.done { background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); }
+    .progress-text { padding: 8px 12px; border-radius: 999px; background: color-mix(in srgb, var(--sky) 10%, var(--surface)); }
+    input, select, textarea { border-color: var(--line); transition: border-color .18s ease, box-shadow .18s ease; }
+    input:focus, select:focus, textarea:focus { border-color: var(--sky); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky) 12%, transparent); outline: none; }
+    .stat-box { border-color: var(--line); border-radius: 16px; padding: 16px 12px; }
+    .stat-val { font-size: 23px; }
+    .timer-box, .result { border: 1px solid var(--line); border-radius: 16px; }
+    .chat-fab { bottom: calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 12px 32px rgba(0, 0, 0, .28); }
+    .chat-panel { bottom: calc(82px + env(safe-area-inset-bottom)); border-color: var(--line); }
+    /* Polished brass accents over a quiet midnight / ivory palette */
+    button.active, .section-nav button.active, .auth-tabs button.active {
+      color: var(--on-accent);
+      background: linear-gradient(135deg, var(--sky), var(--accent));
+      border-color: color-mix(in srgb, var(--accent) 75%, white);
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+    .btn-accent, .btn-guide {
+      color: var(--sky-ink);
+      background: linear-gradient(135deg, var(--sky), var(--accent));
+      border: 1px solid color-mix(in srgb, var(--accent) 65%, white);
+    }
+    .badge { border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); }
+    .net-pill { border: 1px solid color-mix(in srgb, var(--sky) 32%, transparent); }
+    .card { background: color-mix(in srgb, var(--surface) 94%, transparent); }
+    .site-hero { border-top: 1px solid color-mix(in srgb, var(--sky) 40%, var(--border)); }
+    .section-title { text-shadow: 0 2px 18px color-mix(in srgb, var(--accent) 18%, transparent); }
+    @media (max-width: 680px) {
+      body { padding-inline: 12px; }
+      .container { gap: 14px; }
+      .site-hero { min-height: auto; border-radius: 21px; }
+      .site-hero .brand-box { gap: 12px; }
+      .site-hero .site-logo { width: 60px; height: 60px; border-radius: 17px; }
+      .site-hero .controls { width: 100%; margin-top: 2px !important; }
+      .site-hero .controls button { flex: 1 1 auto; }
+      .section-nav { top: 6px; border-radius: 15px; }
+      .section-nav button { padding-inline: 12px; }
+      .exercise-item { align-items: stretch; }
+      .exercise-item > div:first-child { width: 100%; }
+      .log-inputs { width: 100%; }
+      .log-inputs input { flex: 1; min-width: 70px; }
+      .log-inputs button { flex: 1 1 auto; }
+      .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chat-fab { left: 12px; }
+      .chat-panel { left: 12px; width: min(390px, calc(100vw - 24px)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      .ambient-video { background: var(--bg) url("videos/gym-background-poster.jpg") center / cover no-repeat; }
+      .ambient-video video { visibility: hidden; }
+    }
   </style>
 </head>
 <body>
+  <div class="ambient-video" aria-hidden="true">
+    <video autoplay muted loop playsinline preload="metadata" poster="videos/gym-background-poster.jpg" tabindex="-1">
+      <source src="videos/gym-background.mp4" type="video/mp4" />
+    </video>
+  </div>
   <div class="container">
-    <header>
+    <header class="site-hero">
       <div class="brand-box">
-        <!-- شعار: صورة رجل عضلات حقيقية -->
-        <img class="site-logo" src="logo.png" alt="شعار Jimawi-AboAli رجل عضلات" width="72" height="72" />
+        <img class="site-logo" src="logo.png" alt="شعار Jimawi-AboAli" width="80" height="80" />
 
         <div>
+          <div class="hero-kicker">خطتك. التزامك. نتيجتك.</div>
           <h1>Jimawi-AboAli</h1>
-          <p>تطبيق تمارين وتغذية يعمل بدون إنترنت بوضعين داكن وفاتح، مع شرح مفصّل لكل تمرين خطوة بخطوة، ومحاكاة حركية دقيقة، ومساعد ذكي يجاوب على كل حاجة (محلي أو سحابي).</p>
+          <p class="hero-copy">مساحة واحدة لتمارينك وتغذيتك — خطط واضحة، متابعة يومية، وشرح مصوّر لكل حركة. بياناتك الأساسية تظل على جهازك.</p>
           <span class="badge" id="monthBadge">المرحلة الحالية: الشهر الأول (الجدول الأول)</span>
           <span class="net-pill" id="netStatusBadge">جاهز للعمل بدون نت</span>
+          <div><a class="hero-cta" href="#sec-workout">ابدأ تمرينك اليوم <span aria-hidden="true">←</span></a></div>
         </div>
       </div>
 
@@ -796,7 +943,7 @@
           <button class="btn-accent" id="authSubmitBtn" onclick="submitAuth()">دخول</button>
         </div>
         <div class="status-msg" id="authStatus"></div>
-        <p class="auth-note">الحساب يُحفظ على هذا الجهاز فقط (localStorage) — بياناتك لا تُرسل لأي خادم. تسجيل الدخول يربط تقدمك وبياناتك باسمك حتى لا تختلط حسابات عدة أشخاص على نفس الجهاز.</p>
+        <p class="auth-note">هذا ملف محلي على الجهاز وليس نظام حماية أو تسجيل دخول حقيقيًا. البيانات لا تُشفّر ولا تُفصل بين المستخدمين؛ لا تستخدم كلمة مرور تستعملها في مواقع أخرى.</p>
       </div>
       <div id="authLoggedIn" style="display:none;">
         <div class="auth-user-box">
@@ -808,33 +955,19 @@
             <button class="btn-muted" onclick="logoutUser()">تسجيل الخروج</button>
           </div>
         </div>
-        <p class="auth-note">بياناتك الحالية (إنجاز الأيام، الوزن، الملاحظات، سجل الأكل) محفوظة باسم حسابك على هذا الجهاز.</p>
+        <p class="auth-note">الملف لا يحمي بيانات التمرين أو الوجبات بكلمة المرور؛ أي شخص يستخدم هذا المتصفح قد يستطيع الوصول إليها.</p>
       </div>
     </section>
   </div>
 
-  <!-- مشغل فيديو وشرح تمرين مفصّل مدمج بدون إنترنت أو يوتيوب -->
-  <div class="modal-backdrop" id="videoModal" onclick="closeVideoModal(event)">
+  <!-- شرح التمرين خطوة بخطوة، بدون فيديوهات تمرين -->
+  <div class="modal-backdrop" id="guideModal" onclick="closeExerciseGuideModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <h3 id="videoModalTitle" style="margin:0;">شرح التمرين (أوفلاين)</h3>
-        <button class="btn-muted" onclick="closeVideoModal()">إغلاق ✕</button>
+        <h3 id="guideModalTitle" style="margin:0;">شرح التمرين</h3>
+        <button class="btn-muted" onclick="closeExerciseGuideModal()">إغلاق ✕</button>
       </div>
-
-      <div class="demo-stage">
-        <video id="exerciseVideo" class="exercise-video" controls autoplay loop muted playsinline></video>
-        <canvas id="motionCanvas" class="demo-canvas" width="640" height="230"></canvas>
-        <video id="localVideoPlayer" class="local-video" controls playsinline></video>
-        <div class="guide-panel" id="exerciseGuide"></div>
-      </div>
-
-      <div class="controls" style="margin:0;">
-        <label class="btn-accent" style="cursor:pointer; display:inline-flex; align-items:center; gap:8px;">
-          <span>تشغيل فيديو حقيقي من جهازك (بدون نت)</span>
-          <input id="localVideoInput" type="file" accept="video/*" style="display:none;" onchange="playLocalExerciseVideo(event)" />
-        </label>
-        <button class="btn-muted" onclick="switchToMotionDemo()">إعادة عرض المحاكاة الحركية</button>
-      </div>
+      <div class="guide-panel" id="exerciseGuide"></div>
     </div>
   </div>
 
@@ -898,7 +1031,7 @@
         btn.textContent = theme === "dark" ? "الوضع الفاتح ☀️" : "الوضع الداكن 🌙";
       }
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#0b1120" : "#f1f5f9");
+      if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#080b12" : "#f3f0e8");
     }
     function toggleTheme() {
       const current = document.documentElement.getAttribute("data-theme") || "dark";
@@ -1128,15 +1261,10 @@
     };
 
     const monthConfig = [
+      // Preserve the former storage keys for the first month of each table so existing progress stays attached to its matching plan.
       { key: "m1", label: "الشهر الأول", tableLabel: "الجدول الأول", data: tableOneSchedule },
-      { key: "m2", label: "الشهر الثاني", tableLabel: "الجدول الأول", data: tableOneSchedule },
-      { key: "m3", label: "الشهر الثالث", tableLabel: "الجدول الأول", data: tableOneSchedule },
-      { key: "m4", label: "الشهر الرابع", tableLabel: "الجدول الثاني", data: tableTwoSchedule },
-      { key: "m5", label: "الشهر الخامس", tableLabel: "الجدول الثاني", data: tableTwoSchedule },
-      { key: "m6", label: "الشهر السادس", tableLabel: "الجدول الثاني", data: tableTwoSchedule },
-      { key: "m7", label: "الشهر السابع", tableLabel: "الجدول الثالث", data: tableThreeSchedule },
-      { key: "m8", label: "الشهر الثامن", tableLabel: "الجدول الثالث", data: tableThreeSchedule },
-      { key: "m9", label: "الشهر التاسع", tableLabel: "الجدول الثالث", data: tableThreeSchedule }
+      { key: "m4", label: "الشهر الثاني", tableLabel: "الجدول الثاني", data: tableTwoSchedule },
+      { key: "m7", label: "الشهر الثالث", tableLabel: "الجدول الثالث", data: tableThreeSchedule }
     ];
 
     const dietPlans = {
@@ -1281,15 +1409,36 @@
           const log = logsMap[id] || { kg: "", reps: "" };
           const row = document.createElement("div");
           row.className = "exercise-item" + (isDone ? " done" : "");
-          row.innerHTML = `
-            <div><strong>${exName}</strong></div>
-            <div class="log-inputs">
-              <button class="btn-video" onclick="openVideoModal('${exName.replace(/'/g, "\\'")}')">فيديو الشرح</button>
-              <input type="text" placeholder="الوزن" value="${log.kg}" oninput="saveLog('${id}', 'kg', this.value)" />
-              <input type="text" placeholder="العدات" value="${log.reps}" oninput="saveLog('${id}', 'reps', this.value)" />
-              <button onclick="toggleDone('${id}')">${isDone ? "مكتمل ✓" : "إتمام"}</button>
-            </div>
-          `;
+
+          const nameEl = document.createElement("div");
+          const strong = document.createElement("strong");
+          strong.textContent = exName;
+          nameEl.appendChild(strong);
+
+          const controls = document.createElement("div");
+          controls.className = "log-inputs";
+          const guideButton = document.createElement("button");
+          guideButton.type = "button";
+          guideButton.className = "btn-guide";
+          guideButton.textContent = "شرح التمرين";
+          guideButton.addEventListener("click", () => openExerciseGuideModal(exName));
+          controls.appendChild(guideButton);
+
+          for (const [field, placeholder] of [["kg", "الوزن"], ["reps", "العدات"]]) {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.placeholder = placeholder;
+            input.value = String(log[field] ?? "");
+            input.addEventListener("input", () => saveLog(id, field, input.value));
+            controls.appendChild(input);
+          }
+
+          const doneButton = document.createElement("button");
+          doneButton.type = "button";
+          doneButton.textContent = isDone ? "مكتمل ✓" : "إتمام";
+          doneButton.addEventListener("click", () => toggleDone(id));
+          controls.appendChild(doneButton);
+          row.append(nameEl, controls);
           listEl.appendChild(row);
         });
       });
@@ -1683,406 +1832,15 @@
       return g;
     }
 
-    // تشغيل فيديو الشرح المدمج (أوفلاين — بدون يوتيوب) — فيديو خاص بكل تمرين بجهازه
-    function playExerciseVideo(exerciseName) {
-      const guide = getExerciseGuide(exerciseName);
-      const media = (typeof EXERCISE_MEDIA !== "undefined" && EXERCISE_MEDIA[exerciseName]) || null;
-      const videoEl = document.getElementById("exerciseVideo");
-      const src = (media && media.video) || `videos/${guide.anim || "curl"}.mp4`;
-      if (videoEl.dataset.src !== src) {
-        videoEl.src = src;
-        videoEl.dataset.src = src;
-      }
-      videoEl.classList.remove("hidden");
-      videoEl.play().catch(() => {});
-      // إخفاء المحاكاة الرسومية عند توفر الفيديو
-      document.getElementById("motionCanvas").style.display = "none";
-    }
-
-    function stopExerciseVideo() {
-      const videoEl = document.getElementById("exerciseVideo");
-      videoEl.pause();
-      videoEl.classList.add("hidden");
-    }
-
-    // محاكاة حركية متغيرة حسب نوع التمرين (أوفلاين بدون يوتيوب)
-    function startMotionDemo(exerciseName) {
-      stopMotionDemo();
-      const canvas = document.getElementById("motionCanvas");
-      const ctx = canvas.getContext("2d");
-      canvas.style.display = "block";
-      document.getElementById("localVideoPlayer").style.display = "none";
-
-      const guide = getExerciseGuide(exerciseName);
-      const anim = guide.anim || "curl";
-      let t = 0;
-
-      function drawFrame() {
-        t += 0.05;
-        const p = (Math.sin(t) + 1) * 0.5; // 0..1
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#070d19";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // العنوان
-        ctx.fillStyle = "#38bdf8";
-        ctx.font = "bold 15px system-ui, sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText(`تمرين: ${exerciseName} — ${guide.cat}`, canvas.width - 18, 28);
-        ctx.fillStyle = "#86efac";
-        ctx.font = "12px system-ui, sans-serif";
-        ctx.fillText("محاكاة حركية للمشروع • أوفلاين بدون نت أو يوتيوب", canvas.width - 18, 48);
-
-        drawExerciseAnim(ctx, canvas.width, canvas.height, anim, p);
-
-        motionAnimId = requestAnimationFrame(drawFrame);
-      }
-      drawFrame();
-    }
-
-    // ---- أدوات الرسم المشتركة ----
-    function drawHead(ctx, x, y) {
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.arc(x, y, 13, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    function drawTorso(ctx, x1, y1, x2, y2, color) {
-      ctx.fillStyle = color || "#22c55e";
-      ctx.beginPath();
-      ctx.moveTo(x1 - 26, y1);
-      ctx.lineTo(x1 + 26, y1);
-      ctx.lineTo(x2 + 16, y2);
-      ctx.lineTo(x2 - 16, y2);
-      ctx.closePath();
-      ctx.fill();
-    }
-    function drawLegs(ctx, cx, hipY, footY) {
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 10;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(cx - 14, hipY);
-      ctx.lineTo(cx - 20, footY);
-      ctx.moveTo(cx + 14, hipY);
-      ctx.lineTo(cx + 20, footY);
-      ctx.stroke();
-    }
-    function drawArm(ctx, sx, sy, ex, ey, hx, hy, color) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 8;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(ex, ey);
-      ctx.lineTo(hx, hy);
-      ctx.stroke();
-    }
-    function drawDumbbell(ctx, x, y, color) {
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(x - 14, y - 3, 28, 6);
-      ctx.fillStyle = color;
-      ctx.fillRect(x - 16, y - 9, 6, 18);
-      ctx.fillRect(x + 10, y - 9, 6, 18);
-    }
-    function drawBar(ctx, x1, y1, x2, y2) {
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 6;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-    }
-
-    // ---- المحاكاة حسب نوع التمرين ----
-    function drawExerciseAnim(ctx, W, H, anim, p) {
-      const cx = W / 2;
-
-      if (anim === "pulldown" || anim === "pullup") {
-        // سحب عالي: ذراعان ترتفعان للأعلى ثم تسحبان للأسفل
-        const shoulderY = 110;
-        const hipY = 170;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        drawLegs(ctx, cx, hipY, 218);
-        const handY = 45 + p * 55;
-        const handX = 75;
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 55, handY + 18, cx - handX, handY, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 55, handY + 18, cx + handX, handY, "#22c55e");
-        drawBar(ctx, cx - handX - 20, handY, cx + handX + 20, handY);
-        return;
-      }
-
-      if (anim === "row" || anim === "pullover") {
-        // سحب جالس/بول أوفر: ذراعان تسحبان من الأمام للجذع
-        const shoulderY = 105;
-        const hipY = 165;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        drawLegs(ctx, cx, hipY, 218);
-        const handX = 105 - p * 55;
-        const handY = shoulderY + 35;
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 50, handY - 10, cx - handX, handY, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 50, handY - 10, cx + handX, handY, "#22c55e");
-        drawDumbbell(ctx, cx - handX, handY, "#ef4444");
-        drawDumbbell(ctx, cx + handX, handY, "#f59e0b");
-        return;
-      }
-
-      if (anim === "press" || anim === "overhead") {
-        // ضبنج/أكتاف: دفع للأعلى
-        const shoulderY = 110;
-        const hipY = 170;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        drawLegs(ctx, cx, hipY, 218);
-        const handY = (anim === "overhead" ? 35 : 75) + (1 - p) * 45;
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 50, shoulderY + 30, cx - 55, handY, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 50, shoulderY + 30, cx + 55, handY, "#22c55e");
-        drawDumbbell(ctx, cx - 55, handY - 8, "#ef4444");
-        drawDumbbell(ctx, cx + 55, handY - 8, "#f59e0b");
-        return;
-      }
-
-      if (anim === "flyfront" || anim === "flylying") {
-        // فراشة: فتح وغلق الصدر
-        const shoulderY = 110;
-        const hipY = 170;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        drawLegs(ctx, cx, hipY, 218);
-        const spread = 35 + p * 45;
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 45, shoulderY + 22, cx - spread, shoulderY + 12, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 45, shoulderY + 22, cx + spread, shoulderY + 12, "#22c55e");
-        drawDumbbell(ctx, cx - spread, shoulderY + 12, "#ef4444");
-        drawDumbbell(ctx, cx + spread, shoulderY + 12, "#f59e0b");
-        return;
-      }
-
-      if (anim === "raise" || anim === "rearraise") {
-        // رفرفة: رفع الذراعين للجانب
-        const shoulderY = 110;
-        const hipY = 170;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        drawLegs(ctx, cx, hipY, 218);
-        const handY = shoulderY + 55 - p * 50;
-        const handX = 35 + p * 45;
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 40, shoulderY + 30, cx - handX, handY, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 40, shoulderY + 30, cx + handX, handY, "#22c55e");
-        drawDumbbell(ctx, cx - handX, handY, "#ef4444");
-        drawDumbbell(ctx, cx + handX, handY, "#f59e0b");
-        return;
-      }
-
-      if (anim === "squat" || anim === "legpress" || anim === "legext" || anim === "legcurl") {
-        // أرجل: نزول وصعود (تمدد/ثني حسب النوع)
-        const drop = p * 30;
-        const shoulderY = 110 + drop;
-        const hipY = 170 + drop;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        // الركبتان تنثنين عند النزول
-        const kneeSpread = 16 + p * 14;
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 10;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(cx - 14, hipY);
-        ctx.lineTo(cx - kneeSpread, 195);
-        ctx.lineTo(cx - 20, 218);
-        ctx.moveTo(cx + 14, hipY);
-        ctx.lineTo(cx + kneeSpread, 195);
-        ctx.lineTo(cx + 20, 218);
-        ctx.stroke();
-        // دمبلين في اليد (سكوات) أو ارتفاع أكتاف
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 40, shoulderY + 35, cx - 38, shoulderY + 60, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 40, shoulderY + 35, cx + 38, shoulderY + 60, "#22c55e");
-        if (anim === "squat") {
-          drawDumbbell(ctx, cx, shoulderY + 45, "#ef4444");
-        }
-        return;
-      }
-
-      if (anim === "calf") {
-        // سمانة: رفع الكعبين
-        const rise = p * 14;
-        const shoulderY = 105 - rise;
-        const hipY = 165 - rise;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 10;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(cx - 14, hipY);
-        ctx.lineTo(cx - 18, 200 - rise);
-        ctx.lineTo(cx - 20, 218);
-        ctx.moveTo(cx + 14, hipY);
-        ctx.lineTo(cx + 18, 200 - rise);
-        ctx.lineTo(cx + 20, 218);
-        ctx.stroke();
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 34, shoulderY + 40, cx - 34, shoulderY + 70, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 34, shoulderY + 40, cx + 34, shoulderY + 70, "#22c55e");
-        return;
-      }
-
-      if (anim === "tricepspush" || anim === "tricepsover" || anim === "tricepskick") {
-        // ترايسبس: مدّ وثني للذراع
-        const shoulderY = 110;
-        const hipY = 170;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        drawLegs(ctx, cx, hipY, 218);
-        const ext = anim === "tricepsover" ? 1 - p : p;
-        if (anim === "tricepskick") {
-          // ارتكاز: الذراع تمتد للخلف
-          const hx = 45 + ext * 45;
-          drawArm(ctx, cx - 26, shoulderY + 4, cx - 45, shoulderY + 30, cx - hx, shoulderY + 20, "#38bdf8");
-          drawArm(ctx, cx + 26, shoulderY + 4, cx + 45, shoulderY + 30, cx + hx, shoulderY + 20, "#22c55e");
-        } else if (anim === "tricepsover") {
-          // فوق الرأس
-          const hy = 40 + ext * 55;
-          drawArm(ctx, cx - 26, shoulderY + 4, cx - 40, shoulderY - 5, cx - 30, hy, "#38bdf8");
-          drawArm(ctx, cx + 26, shoulderY + 4, cx + 40, shoulderY - 5, cx + 30, hy, "#22c55e");
-        } else {
-          // ضغط لأسفل
-          const hy = shoulderY + 15 + (1 - ext) * 45;
-          drawArm(ctx, cx - 26, shoulderY + 4, cx - 42, shoulderY + 30, cx - 42, hy, "#38bdf8");
-          drawArm(ctx, cx + 26, shoulderY + 4, cx + 42, shoulderY + 30, cx + 42, hy, "#22c55e");
-        }
-        drawDumbbell(ctx, cx - 42, shoulderY + 65, "#ef4444");
-        drawDumbbell(ctx, cx + 42, shoulderY + 65, "#f59e0b");
-        return;
-      }
-
-      if (anim === "shrug") {
-        // شاكوش: رفع الكتفين
-        const rise = p * 16;
-        const shoulderY = 112 - rise;
-        const hipY = 172;
-        drawHead(ctx, cx, shoulderY - 24 + rise * 0.4);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        drawLegs(ctx, cx, hipY, 218);
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 34, shoulderY + 40, cx - 34, shoulderY + 72, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 34, shoulderY + 40, cx + 34, shoulderY + 72, "#22c55e");
-        drawDumbbell(ctx, cx - 34, shoulderY + 80, "#ef4444");
-        drawDumbbell(ctx, cx + 34, shoulderY + 80, "#f59e0b");
-        return;
-      }
-
-      if (anim === "wrist") {
-        // ساعد: ثني المعصمين
-        const shoulderY = 120;
-        const hipY = 175;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        drawLegs(ctx, cx, hipY, 218);
-        const curl = p * 25;
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 48, shoulderY + 45, cx - 48, shoulderY + 45 - curl, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 48, shoulderY + 45, cx + 48, shoulderY + 45 - curl, "#22c55e");
-        drawDumbbell(ctx, cx - 48, shoulderY + 38 - curl, "#ef4444");
-        drawDumbbell(ctx, cx + 48, shoulderY + 38 - curl, "#f59e0b");
-        return;
-      }
-
-      if (anim === "dips") {
-        // دبس: نزول وصعود الجسم
-        const drop = p * 35;
-        const shoulderY = 100 + drop;
-        const hipY = 160 + drop;
-        drawHead(ctx, cx, shoulderY - 22);
-        drawTorso(ctx, cx, shoulderY, cx, hipY);
-        // القضبان
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(cx - 85, 70);
-        ctx.lineTo(cx - 85, 218);
-        ctx.moveTo(cx + 85, 70);
-        ctx.lineTo(cx + 85, 218);
-        ctx.stroke();
-        // الذراعان ثابتتان على القضبان
-        drawArm(ctx, cx - 26, shoulderY + 4, cx - 60, shoulderY + 30, cx - 85, 95, "#38bdf8");
-        drawArm(ctx, cx + 26, shoulderY + 4, cx + 60, shoulderY + 30, cx + 85, 95, "#22c55e");
-        // الساقان مثنيتان للخلف
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 10;
-        ctx.beginPath();
-        ctx.moveTo(cx - 14, hipY);
-        ctx.lineTo(cx - 30, hipY + 30);
-        ctx.moveTo(cx + 14, hipY);
-        ctx.lineTo(cx + 30, hipY + 30);
-        ctx.stroke();
-        return;
-      }
-
-      // الافتراضي: باي تبادل دمبل (curl / curlalt)
-      const shoulderY = 95;
-      const leftCurl = anim === "curlalt" ? p : Math.max(p, 0.5);
-      const rightCurl = anim === "curlalt" ? 1 - p : Math.max(1 - p, 0.5);
-      drawHead(ctx, cx, shoulderY - 22);
-      drawTorso(ctx, cx, shoulderY, cx, 148);
-      drawLegs(ctx, cx, 148, 212);
-      const lElbowX = cx - 34, lElbowY = shoulderY + 34;
-      const lHandX = lElbowX + 6, lHandY = lElbowY - 8 - leftCurl * 42;
-      drawArm(ctx, cx - 26, shoulderY + 4, lElbowX, lElbowY, lHandX, lHandY, "#38bdf8");
-      drawDumbbell(ctx, lHandX, lHandY, "#ef4444");
-      const rElbowX = cx + 34, rElbowY = shoulderY + 34;
-      const rHandX = rElbowX - 6, rHandY = rElbowY - 8 - rightCurl * 42;
-      drawArm(ctx, cx + 26, shoulderY + 4, rElbowX, rElbowY, rHandX, rHandY, "#22c55e");
-      drawDumbbell(ctx, rHandX, rHandY, "#f59e0b");
-    }
-
-    function stopMotionDemo() {
-      if (motionAnimId) {
-        cancelAnimationFrame(motionAnimId);
-        motionAnimId = null;
-      }
-    }
-
-    let currentExerciseName = "";
-
-    function openVideoModal(exerciseName) {
-      currentExerciseName = exerciseName;
-      document.getElementById("videoModalTitle").textContent = `شرح تمرين: ${exerciseName}`;
+    function openExerciseGuideModal(exerciseName) {
+      document.getElementById("guideModalTitle").textContent = `شرح تمرين: ${exerciseName}`;
       renderExerciseGuide(exerciseName);
-      const videoEl = document.getElementById("localVideoPlayer");
-      videoEl.pause();
-      videoEl.style.display = "none";
-      document.getElementById("videoModal").classList.add("open");
-      playExerciseVideo(exerciseName);
+      document.getElementById("guideModal").classList.add("open");
     }
 
-    function playLocalExerciseVideo(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      stopExerciseVideo();
-      stopMotionDemo();
-      document.getElementById("motionCanvas").style.display = "none";
-      const videoEl = document.getElementById("localVideoPlayer");
-      videoEl.src = URL.createObjectURL(file);
-      videoEl.style.display = "block";
-      videoEl.play().catch(() => {});
-    }
-
-    function switchToMotionDemo() {
-      const name = currentExerciseName || document.getElementById("videoModalTitle").textContent.replace(/^شرح تمرين:\s*/, "");
-      const videoEl = document.getElementById("localVideoPlayer");
-      videoEl.pause();
-      videoEl.style.display = "none";
-      renderExerciseGuide(name);
-      playExerciseVideo(name);
-    }
-
-    function closeVideoModal(e) {
+    function closeExerciseGuideModal(e) {
       if (e && e.target !== e.currentTarget) return;
-      stopExerciseVideo();
-      stopMotionDemo();
-      const videoEl = document.getElementById("localVideoPlayer");
-      videoEl.pause();
-      document.getElementById("videoModal").classList.remove("open");
+      document.getElementById("guideModal").classList.remove("open");
     }
 
     function setDietGoal(goalKey, btnEl) {
@@ -2210,15 +1968,22 @@
 
         const row = document.createElement("div");
         row.className = "meal-item";
-        row.innerHTML = `
-          <div>
-            <div><strong>${item.name}</strong> (${item.amount}) ${item.hasPhoto ? "• صورة" : ""}</div>
-            <div style="font-size:13px; color:var(--text-soft); margin-top:4px;">
-              ${item.kcal} سعر | بروتين: ${item.p} جم | كارب: ${item.c} جم | دهون: ${item.f} جم
-            </div>
-          </div>
-          <button class="btn-muted" onclick="deleteFoodEntry(${item.id})">حذف</button>
-        `;
+        const details = document.createElement("div");
+        const title = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = String(item.name ?? "");
+        title.append(name, document.createTextNode(` (${String(item.amount ?? "")}) ${item.hasPhoto ? "• صورة" : ""}`));
+        const nutrition = document.createElement("div");
+        nutrition.style.cssText = "font-size:13px; color:var(--text-soft); margin-top:4px;";
+        nutrition.textContent = `${item.kcal} سعر | بروتين: ${item.p} جم | كارب: ${item.c} جم | دهون: ${item.f} جم`;
+        details.append(title, nutrition);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "btn-muted";
+        deleteButton.textContent = "حذف";
+        deleteButton.addEventListener("click", () => deleteFoodEntry(item.id));
+        row.append(details, deleteButton);
         listEl.appendChild(row);
       });
 
@@ -2256,11 +2021,47 @@
       try {
         const parsed = JSON.parse(box.value.trim());
         if (!parsed || typeof parsed !== "object") throw new Error("invalid");
-        doneSet = new Set(Array.isArray(parsed.done) ? parsed.done : []);
-        logsMap = parsed.logs && typeof parsed.logs === "object" ? parsed.logs : {};
-        notesMap = parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {};
-        mealsDoneSet = new Set(Array.isArray(parsed.mealsDone) ? parsed.mealsDone : []);
-        foodLogList = Array.isArray(parsed.foodLog) ? parsed.foodLog : [];
+        doneSet = new Set(Array.isArray(parsed.done)
+          ? parsed.done.filter(value => typeof value === "string").slice(0, 10000)
+          : []);
+
+        logsMap = Object.create(null);
+        if (parsed.logs && typeof parsed.logs === "object" && !Array.isArray(parsed.logs)) {
+          for (const [key, value] of Object.entries(parsed.logs).slice(0, 10000)) {
+            if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+            logsMap[key.slice(0, 100)] = {
+              kg: String(value.kg ?? "").slice(0, 40),
+              reps: String(value.reps ?? "").slice(0, 40)
+            };
+          }
+        }
+
+        notesMap = Object.create(null);
+        if (parsed.notes && typeof parsed.notes === "object" && !Array.isArray(parsed.notes)) {
+          for (const [key, value] of Object.entries(parsed.notes).slice(0, 100)) {
+            notesMap[key.slice(0, 100)] = String(value ?? "").slice(0, 5000);
+          }
+        }
+
+        mealsDoneSet = new Set(Array.isArray(parsed.mealsDone)
+          ? parsed.mealsDone.filter(value => typeof value === "string").slice(0, 1000)
+          : []);
+        const safeNumber = value => {
+          const number = Number(value);
+          return Number.isFinite(number) ? Math.max(0, Math.min(number, 1000000)) : 0;
+        };
+        foodLogList = Array.isArray(parsed.foodLog)
+          ? parsed.foodLog.filter(item => item && typeof item === "object" && !Array.isArray(item)).slice(0, 500).map((item, index) => ({
+              id: Number.isSafeInteger(Number(item.id)) ? Number(item.id) : Date.now() + index,
+              name: String(item.name ?? "وجبة").slice(0, 200),
+              amount: String(item.amount ?? "").slice(0, 80),
+              kcal: safeNumber(item.kcal),
+              p: safeNumber(item.p),
+              c: safeNumber(item.c),
+              f: safeNumber(item.f),
+              hasPhoto: Boolean(item.hasPhoto)
+            }))
+          : [];
         persistAll();
         document.getElementById("monthNotes").value = notesMap[activeMonthObj.key] || "";
         renderExercises();
@@ -2445,7 +2246,7 @@
         const day = activeDay || "";
         const groups = (activeMonthObj && activeMonthObj.data && activeMonthObj.data[day]) || [];
         if (groups.length) {
-          return `تمارين ${day}:\n${groups.map(g => `• ${g.group}:\n  ${g.items.join("، ")}`).join("\n")}\n\nافتح زر "فيديو الشرح" بجانب أي تمرين لشرحه خطوة بخطوة.`;
+          return `تمارين ${day}:\n${groups.map(g => `• ${g.group}:\n  ${g.items.join("، ")}`).join("\n")}\n\nافتح زر "شرح التمرين" بجانب أي تمرين لعرض الخطوات والصور والأخطاء الشائعة.`;
         }
       }
 
