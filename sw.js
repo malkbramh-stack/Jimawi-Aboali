@@ -3,7 +3,7 @@
  * يوفر العمل أوفلاين (Offline-First) للتطبيق.
  * يتطلب سياقًا آمنًا (HTTPS أو http://localhost) ليعمل.
  */
-const CACHE_NAME = "jimawi-aboali-offline-v6";
+const CACHE_NAME = "jimawi-aboali-offline-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -12,7 +12,6 @@ const ASSETS = [
   "./exercise-media.js",
   "./logo.png",
   "./logo-192.png",
-  "./videos/squat.mp4",
 ];
 
 self.addEventListener("install", (event) => {
