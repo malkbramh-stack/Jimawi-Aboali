@@ -78,6 +78,7 @@ function resolvePublicPath(requestUrl) {
   if (segments.some((segment) => segment.startsWith("."))) return null;
   if (["key.pem", "cert.pem"].includes(path.basename(pathname).toLowerCase())) return null;
 
+  if(!/^(?:\/(?:index\.html|sw\.js|exercise-media\.js|manifest\.webmanifest|logo(?:-192)?\.png|robots\.txt|sitemap\.xml)|\/(?:videos|ex-img)\/[\w.-]+\.(?:jpg|png|webp|mp4))$/.test(pathname))return null;
   const candidate = path.resolve(ROOT, `.${pathname}`);
   const relative = path.relative(ROOT, candidate);
   if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return null;
@@ -130,6 +131,10 @@ async function team(req,res){
 }
 function handleRequest(req, res) {
   securityHeaders(res);
+  if(req.url==='/healthz' && req.method==='GET'){
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    return res.end('{"ok":true}');
+  }
   if((req.url==="/api/upload" && req.method==="POST")||(req.method==="GET" && /^\/media\/[a-f0-9-]{36}\.mp4$/.test(req.url))) return require("./community")(req,res);
   if(req.url==="/api/community" && req.method==="POST") return require("./community")(req,res);
   if(req.url==="/api/team" && req.method==="POST") return team(req,res);

@@ -1,5 +1,5 @@
 const fs=require('node:fs');
-const file=require('node:path').join(require('node:os').homedir(),'.jimawi-community.json');
+const file=require('node:path').join(process.env.JIMAWI_DATA_DIR||require('node:os').homedir(),'.jimawi-community.json');
 const crypto=require('node:crypto');
 const derive=require('node:util').promisify(crypto.scrypt);
 const sessions=new Map(), attempts=new Map(), broadcasts=new Map();
