@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://www.instagram.com https://www.tiktok.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' wss: https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080b12" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -771,6 +771,135 @@
       .ambient-video { background: var(--bg) url("videos/gym-background-poster.jpg") center / cover no-repeat; }
       .ambient-video video { visibility: hidden; }
     }
+    .drink-row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    #drinkTotal {font-size:1.3rem;color:var(--sky)}
+    #drinkGoal {width:auto}
+    #drinkWeek {display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+    #clips {height:min(66vh,640px,135vw);aspect-ratio:3/5;max-width:100%;overflow-y:auto;scroll-snap-type:y mandatory;margin:12px auto;border-radius:22px;background:#090c12;color:white;scrollbar-width:none}
+    #clips article {height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always}
+    #clips video {width:100%;height:100%;object-fit:contain;cursor:pointer}
+    #clips span,#clips footer,#clips b {position:absolute;pointer-events:none}
+    #clips span {top:14px;right:14px;background:#000a;padding:4px 12px;border-radius:30px;font-size:13px}
+    #clips footer {bottom:0;right:0;left:0;text-align:right;padding:32px 16px 16px;background:linear-gradient(transparent,#05070bf5);font-size:14px}
+    #clips strong {font-size:21px;color:#f2ce8c}
+    #clips b {top:45%;left:50%;transform:translate(-50%,-50%);background:#0009;border-radius:50%;padding:12px 18px}
+    #clips .playing b {display:none}
+    #sportViewer {margin:0;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;background:black;color:white}
+    #sportViewer[open]{display:grid;grid-template-rows:auto 1fr auto;text-align:center}
+    #sportScreen {min-height:0;position:relative;overflow:hidden;background:#080b12}
+    #sportGesture {position:absolute;inset:0;touch-action:none;cursor:grab;user-select:none;display:flex;align-items:end;justify-content:center}
+    #sportGesture span {background:#000b;color:white;border-radius:24px;padding:6px 14px;margin-bottom:14px;font-size:13px}
+    #reelActions {position:absolute;left:8px;bottom:12%;display:grid;gap:12px}
+    #sportViewer #reelActions button {border:none;border-radius:24px;background:#060810bc;color:white;padding:10px 7px;font-size:12px}
+    #sportViewer #reelActions #reelLike {font-size:26px}
+    #sportViewer #reelActions button[aria-pressed=true]{color:#ffd38a}
+    #sportScreen.controls #reelActions, #sportScreen.controls #sportGesture {display:none}
+    #sportViewer button {padding:7px 10px;font-size:14px}
+    #sportScreen video {width:100%;height:100%;object-fit:contain;display:block}
+    #sportScreen iframe {width:100%;height:100%;border:none;display:block}
+    #sportViewer a {color:#efd397}
+    #sportSwipe {touch-action:none;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+    body:has(#sportViewer[open]){overflow:hidden}
+    #teamBox{width:min(94vw,460px);max-height:90dvh;background:var(--panel);color:inherit;border:1px solid var(--accent);border-radius:20px;padding:18px}
+    #teamBox::backdrop{background:#000b}
+    #teamBox form:not([hidden]){display:flex;gap:6px;margin:10px 0}
+    #teamBox input{min-width:0;flex:1}
+    #teamLog{white-space:pre-wrap;overflow-wrap:anywhere;text-align:right;max-height:24vh;overflow:auto;line-height:2}
+    #rankTeam,#teamStatus{color:var(--accent);padding:8px;overflow-wrap:anywhere}
+    #sportViewer[open]{grid-template-rows:minmax(0,1fr) auto;background:#060608;color:white;max-width:100vw;overflow:hidden}
+    #sportViewer #sportScreen{background:black;width:min(100%,66vh);margin:auto;height:100%}
+    #sportViewer button,#sportViewer #reelActions button{background:none;color:white;border:none;box-shadow:none;padding:6px;min-width:0;margin:0;text-shadow:0 1px 5px #0009;line-height:1.35}
+    #sportViewer svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    #feedHead,#sportSwipe{display:flex;align-items:center;justify-content:space-around}
+    #feedHead{position:absolute;inset:0 0 auto;z-index:3;padding: max(12px,env(safe-area-inset-top)) 6px 32px;background:linear-gradient(#000b,transparent);pointer-events:none}
+    #feedHead button{pointer-events:auto;font-size:15px;font-weight:700;color:#ddd}
+    #feedHead button.active{color:white;border-radius:0;border-bottom:3px solid white}
+    #sportViewer #reelActions{bottom:15%;left:7px;gap:10px;text-align:center}
+    #sportViewer #reelActions button{font-size:11px;font-weight:700;filter:drop-shadow(0 1px 3px #0009)}
+    #sportViewer #reelActions svg{width:30px;height:30px;fill:white;margin-bottom:4px}
+    #sportViewer #reelLike[aria-pressed=true] svg{fill:#ffba56;color:#ffba56}
+    #sportViewer #reelSave[aria-pressed=true] svg{fill:#ffd345;color:#ffd345}
+    #feedCaption{position:absolute;bottom:20px;right:16px;pointer-events:none;text-shadow:0 1px 4px black;text-align:right;line-height:1.9;max-width:75%}
+    #feedCaption a{pointer-events:auto}
+    #sportGesture{background:linear-gradient(transparent 70%,#000c)}
+    #sportScreen.controls #feedCaption{display:none}
+    #sportViewer #sportSwipe{background:#060608;border-top:1px solid #252529;direction:rtl;max-width:660px;width:100%;margin:auto;padding:5px 0 max(6px,env(safe-area-inset-bottom))}
+    #sportSwipe button{font-size:11px;font-weight:700}
+    #sportViewer #publishNav{background:white;color:black;text-shadow:none;box-shadow:-5px 0 #a78aff,5px 0 #ffd38a;border-radius:9px;padding:0 13px;font: bold 28px Arial}
+    #sportViewer #sportMode{font-size:12px}
+    #sportViewer #feedArrows{position:absolute;left:4%;top:42%;display:grid;gap:12px}
+    #feedArrows button{background:#26262a;border-radius:50%;width:46px;height:46px;font-size:24px}
+    @media(max-width:760px){#sportViewer #feedArrows{display:none}#sportViewer #sportScreen{width:100%}}
+    #feedProgress{position:absolute;inset:auto 0 0;height:3px;background:#ffffff42;pointer-events:none}
+    #feedProgress b{display:block;background:white;height:100%;width:0}
+    #myGym{margin:auto;padding:0 0 30px;width:min(100vw,560px);height:100dvh;max-width:100vw;max-height:100dvh;border:0;background:#111320;color:#faf8ff;text-align:center;overflow:auto;overscroll-behavior:contain}
+    #myGym::backdrop{background:#080911f5}
+    #myGym button{background:#26283b;color:white;border:0;border-radius:12px;font-size:14px;padding:10px 16px;box-shadow:none}
+    #myGym .proTop,.proRow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+    .proTop{padding:12px;background:#171827;position:sticky;top:0;z-index:2}
+    #myGym .proTop button{font-size:13px;color:#ffd58d;background:none}
+    .proHero{background:radial-gradient(ellipse at top,#543f85,transparent 72%);padding:26px 10px 10px}
+    #proPhoto{width:102px;height:102px;object-fit:cover;border-radius:50%;border:3px solid #ffce80;padding:4px;background:#161628}
+    #myGym h2{margin:8px 0 0;color:white;font-size:23px;overflow-wrap:anywhere}
+    #proHandle,#proMessage,#proGrid p{color:#b9bad2;font-size:13px}
+    #myGym .proRow button{flex:1;background:none;color:#c6c5da;padding:12px 0;font-size:13px;border-radius:0}
+    #myGym b{display:block;font-size:21px;color:white}
+    #myGym #proEdit,#proForm button{background:#ffd38a;color:#211520}
+    #proForm{margin:15px;padding:14px;text-align:right;background:#24253b;border-radius:18px}
+    #proForm input{display:block;width:100%;margin:5px 0 14px}
+    #proBio{padding:0 18px;overflow-wrap:anywhere}
+    #myGym #proTabs button[aria-pressed=true]{border-bottom:3px solid #ffce80;color:#ffce80}
+    #proGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:4px}
+    #proGrid p{grid-column:1/-1;padding:28px 0}
+    #myGym #proGrid button{padding:0;position:relative;aspect-ratio:3/4;overflow:hidden;background:linear-gradient(140deg,#574380,#221c38);border-radius:3px}
+    #proGrid video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    #proGrid span{position:absolute;bottom:0;right:0;width:100%;background:linear-gradient(transparent,#09091de6);padding:25px 2px 9px;font-size:12px}
+    #backFeed{position:fixed;bottom:16px;right:12px;z-index:99;background:#ffd38a;color:#191525;border-radius:24px}
+    #socialHub{width:min(100vw,530px);height:100dvh;max-height:100dvh;max-width:100vw;background:#131324;color:white;border:none;margin:auto;padding:20px;overflow:auto;overscroll-behavior:contain}
+    #socialHub::backdrop{background:#070610ed}
+    #socialHub button{background:#302b49;color:white;margin:4px;border:none;padding:10px;border-radius:12px}
+    #socialHub button.active,#socialHub #hubBack{background:#ffda97;color:#221938}
+    #hubMenu{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px}
+    #hubBody div{border-bottom:1px solid #ffffff24;padding:14px 0;overflow-wrap:anywhere}
+    #hubBody a,#hubNotice{color:#ffda97}
+    #directChat{background:#111321;color:white;width:min(100vw,530px);height:100dvh;max-width:100vw;max-height:100dvh;border:none;padding:15px;margin:auto}
+    #directChat[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:10px}
+    #directChat header{background:#252039;padding:10px;border-radius:15px}
+    #directLog{overflow:auto;overscroll-behavior:contain;padding:6px}
+    #directLog p{overflow-wrap:anywhere;width:fit-content;max-width:82%;padding:10px 15px;border-radius:20px 20px 20px 4px;background:#302b48;color:white;margin:7px 0}
+    #directLog p.sent{margin-right:auto;background:#7046b0}
+    #directLog small{display:block;opacity:.8;font-size:11px}
+    #directForm,#directEmoji{display:flex;gap:6px;justify-content:center}
+    #directText{flex:1;min-width:0;border-radius:24px;padding:12px}
+    #directChat button{background:#ffd38a;color:#211529;border:none;border-radius:16px}
+    #directEmoji button{background:none;font-size:20px;padding:6px}
+    #hubBody input[type=checkbox]{width:20px;vertical-align:middle;accent-color:#b194ff}
+    #weekForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;align-items:end}
+    #weekForm input,#weekForm select{width:100%;min-width:0}
+    dialog.studio{width:min(94vw,450px);margin:auto;border:1px solid #615387;border-radius:24px;padding:22px;background:#17162a;color:white;text-align:center}
+    dialog.studio::backdrop{background:#050510ec}
+    #memberForm input{display:block;width:100%;margin:8px 0 16px;padding:12px;border-radius:12px;background:#28233f;border:1px solid #615387;color:white}
+    #memberForm input[hidden]{display:none}
+    #memberForm label{display:block;text-align:right}
+    #memberForm button{width:100%;background:#ffda97;color:#21172c}
+    #memberStatus,#sportViewer #quickLive{color:#ffd38a}
+    #memberBox p{font-size:13px}
+    #memberBox{width:min(100%,480px);max-width:100vw;max-height:100dvh;padding:0;border:0;background:radial-gradient(ellipse at top,#39295b,#151426 55%);text-align:center;color:#fff}
+    #memberBox .regTop{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;letter-spacing:3px}
+    #memberBox .regTop button,#memberSwitch,#memberForm #regReveal{background:none;border:none;box-shadow:none;color:#ffd998;font-size:14px}
+    #regProgress{width:100%;height:5px;accent-color:#ffce83;display:block}
+    #memberBox [hidden]{display:none!important}
+    .regMain{padding:24px 8% 15px}
+    .regMain img{border-radius:50%;margin-bottom:14px;outline:2px solid #ffce83;outline-offset:4px}
+    #memberBox h2{font-size:25px;margin:8px 0;color:white}
+    #memberBox p{color:#c5bfd7;line-height:1.7}
+    #memberBox #memberStatus{color:#ffb99b}
+    #regCount,#regPreview{color:#ffd898;font-size:13px}
+    #memberForm fieldset{border:0;padding:0;margin:0;min-width:0}
+    #memberForm input{font-size:16px;min-height:48px}
+    #memberForm #memberSubmit{min-height:48px;border-radius:14px;font-size:17px;font-weight:bold}
+    #memberBox #memberSwitch{width:100%;padding:18px;border-radius:0;border-top:1px solid #ffffff24}
+    @media(max-width:520px){#memberBox{height:100dvh;border-radius:0}}
   </style>
 </head>
 <body>
@@ -780,6 +909,7 @@
     </video>
   </div>
   <div class="container">
+    <button id="backFeed">→ رجوع للريلز</button>
     <header class="site-hero">
       <div class="brand-box">
         <img class="site-logo" src="logo.png" alt="شعار Jimawi-AboAli" width="80" height="80" />
@@ -804,6 +934,7 @@
     <!-- شريط تنقّل سريع بين أقسام الموقع -->
     <nav class="section-nav" id="sectionNav" aria-label="أقسام الموقع">
       <button data-target="sec-workout" class="active">التمارين</button>
+      <button data-target="sec-clips">فيديوهات</button>
       <button data-target="sec-diet">التغذية</button>
       <button data-target="sec-tools">الأدوات</button>
       <button data-target="sec-account">الحساب</button>
@@ -811,6 +942,52 @@
 
     <!-- ===== قسم التمارين ===== -->
     <h2 class="section-title" id="sec-workout">قسم التمارين والأوزان</h2>
+    <details class="card" id="customWorkout">
+      <summary>＋ جدول تماريني الأسبوعي</summary>
+      <p>جدول خاص على الجهاز ده، مستقل عن خطة الشهور.</p>
+      <form id="weekForm">
+        <label>اليوم <select id="weekDay"></select></label>
+        <label>التمرين <input required maxlength="70" id="weekExercise" list="exerciseOptions" placeholder="مثال: سكوات"></label>
+        <datalist id="exerciseOptions"></datalist>
+        <label>المجموعات <input id="weekSets" type="number" min="1" max="50" required value="3"></label>
+        <label>التكرارات <input id="weekReps" type="number" min="1" max="500" required value="10"></label>
+        <button class="btn-accent">حفظ التمرين</button>
+        <button type="reset">إلغاء</button>
+      </form>
+      <div id="weekRows"></div>
+    </details>
+    <script>
+    (()=>{
+      const get=id=>document.getElementById(id),form=get('weekForm'),day=get('weekDay');
+      const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+      days.forEach((d,n)=>day.add(new Option(d,n,false,n===new Date().getDay())));
+      for(const name of Object.keys(EXERCISE_MEDIA))get('exerciseOptions').append(new Option(name,name));
+      const plan=JSON.parse(localStorage.jimawiWeek||'[]');let editing=null;
+      form.onreset=()=>{editing=null};
+      form.onsubmit=e=>{
+        e.preventDefault();const name=get('weekExercise').value.trim();if(!name)return;
+        const row={day:+day.value,name,sets:get('weekSets').value,reps:get('weekReps').value};
+        if(editing)Object.assign(editing,row);else plan.push(row);
+        form.reset();day.value=row.day;render();
+      };
+      function render(){
+        const box=get('weekRows');box.replaceChildren();localStorage.jimawiWeek=JSON.stringify(plan);
+        days.forEach((d,n)=>{
+          const entries=plan.filter(x=>x.day===n);if(!entries.length)return;
+          const head=document.createElement('h3');head.textContent=d;box.append(head);
+          for(const x of entries){
+            const row=document.createElement('p');row.textContent=`${x.name} · ${x.sets} × ${x.reps} `;
+            const edit=document.createElement('button'),remove=document.createElement('button');
+            edit.textContent='تعديل';remove.textContent='حذف';
+            edit.onclick=()=>{editing=x;day.value=n;get('weekExercise').value=x.name;get('weekSets').value=x.sets;get('weekReps').value=x.reps;get('weekExercise').focus()};
+            remove.onclick=()=>{if(confirm('حذف التمرين من الجدول؟')){if(editing===x)form.reset();plan.splice(plan.indexOf(x),1);render()}};
+            row.append(edit,remove);box.append(row);
+          }
+        });
+      }
+      render();
+    })();
+    </script>
     <section class="card">
       <h2>اختر الشهر</h2>
       <div class="tabs" id="monthTabs"></div>
@@ -828,7 +1005,751 @@
     </section>
 
     <!-- ===== قسم التغذية ===== -->
+    <h2 class="section-title" id="sec-clips">فيديوهات التمارين</h2>
+    <section class="card" style="text-align:center">
+      <button id="teamOpen">الأصدقاء والتحديات 🏆</button>
+      <dialog id="teamBox" dir="rtl">
+        <button onclick="this.closest('dialog').close()">إغلاق ×</button>
+        <strong> فريق التمرين</strong>
+        <p>غرفة مؤقتة لأي شخص معاه الرابط. اختار اسم مختلف عن أصحابك. الأسماء والنتائج غير موثّقة.</p>
+        <button id="inviteTeam">نسخ دعوة لصديق</button>
+        <input id="playerName" maxlength="24" placeholder="اسمك في الفريق">
+        <div id="teamStatus" role="status"></div>
+        <select id="teamGoal"><option>ضغط</option><option>سكوات</option><option>عقلة</option></select>
+        <button id="teamStart">ابدأ تحدي جديد</button>
+        <div id="rankTeam"></div>
+        <form id="scoreTeam" hidden><input required type="number" min="1" max="999" placeholder="عدد العدات"><button>سجل نتيجتك</button></form>
+        <div id="teamLog"></div>
+        <form id="sendTeam"><input required maxlength="300" placeholder="اكتب رسالة لأصحابك"><button>إرسال</button></form>
+      </dialog>
+      <script>
+      (()=>{
+        const $=id=>document.getElementById(id),box=$('teamBox'),status=$('teamStatus'),user=$('playerName');
+        const invited=location.hash.match(/^#team=([a-f0-9-]{36})$/)?.[1];
+        const room=invited||localStorage.teamRoom||crypto.randomUUID();
+        localStorage.teamRoom=room;user.value=localStorage.teamName||'';
+        let goal='',last='',timer;
+        async function update(action='read',text){
+          const name=user.value.trim();
+          if(action!=='read'&&!name){user.focus();status.textContent='اكتب اسمك الأول';return false;}
+          if(name)localStorage.teamName=name;
+          try{
+            const res=await fetch('/api/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,name,action,text,goal:action==='challenge'?$('teamGoal').value:goal})});
+            if(!res.ok)throw Error();
+            const data=await res.json();
+            if(action!=='read'||status.dataset.error)status.textContent='';
+            delete status.dataset.error;
+            goal=data.goal;
+            $('rankTeam').textContent=goal?`تحدي ${goal} • `+data.scores.map((s,i)=>`${i+1}. ${s.name}: ${s.value}`).join(' | '):'ابدأ أول تحدي مع أصحابك';
+            $('scoreTeam').hidden=!goal;
+            const log=$('teamLog'),messages=data.events.map(e=>`${e.name}: ${e.message}`).join('\n');
+            if(messages!==last){log.textContent=last=messages;log.scrollTop=log.scrollHeight;}
+            return true;
+          }catch{status.dataset.error='1';status.textContent='تعذّر الاتصال بغرفة الفريق. تأكد من تشغيل خادم Node.';return false;}
+        }
+        function openTeam(){box.showModal();update();timer=setInterval(()=>update(),3000);}
+        box.onclose=()=>clearInterval(timer);
+        $('teamOpen').onclick=openTeam;
+        $('teamStart').onclick=()=>{if(!goal||confirm('بدء جولة جديدة ومسح ترتيب الجولة السابقة؟'))update('challenge')};
+        for(const id of ['scoreTeam','sendTeam'])$(id).onsubmit=async e=>{
+          e.preventDefault();const field=$(id).querySelector('input');
+          if(await (id==='scoreTeam'?update('score',+field.value):update('chat',field.value)))field.value='';
+        };
+        $('inviteTeam').onclick=async()=>{
+          const link=location.href.split('#')[0]+'#team='+room;
+          try{await navigator.clipboard.writeText(link);status.textContent='تم نسخ رابط الغرفة'}catch{prompt('انسخ رابط الدعوة',link)}
+        };
+        if(invited)openTeam();
+      })();
+      </script>
+      <details id="community">
+        <summary>مجتمع جيمّاوي · المتابعون ونشر الفيديوهات</summary>
+        <small>حساب على الخادم. الاسم والمتابعات والروابط عامة. سجّل الدخول من أي جهاز على نفس الخادم.</small>
+        <button id="joinGym">إنشاء حساب أو تسجيل الدخول</button>
+        <div id="profileGym"></div>
+        <form hidden id="postGym"><input required type="url" placeholder="رابط فيديو عام تملك حق مشاركته"><button>نشر للجميع</button></form>
+        <button id="refreshGym">تحديث</button><button id="followingGym">أتابعهم</button><button id="fansGym">المتابعون</button>
+        <p role="status" id="gymNotice"></p><div id="gymPeople" style="max-height:220px;overflow:auto"></div>
+        <div id="gymPosts" style="max-height:280px;overflow:auto"></div>
+      </details>
+      <p>٢٠ تمرينًا بالشرح العربي المصوّر</p>
+      <button id="savedReels">المحفوظات</button> <button class="btn-accent" id="openSport">▶ ريلز جيمّاوي · تمارين متحركة بملء الشاشة</button>
+      <details><summary>إضافة فيديو من تيك توك أو إنستجرام</summary>
+        <form id="sportForm"><input required type="url" dir="ltr" placeholder="https://..." aria-label="رابط الفيديو"><button>حفظ على هذا الجهاز ومشاهدة</button></form>
+        <small>استخدم رابط المنشور العام الكامل، وليس رابط المشاركة المختصر.</small>
+      </details>
+      <dialog id="memberBox" class="studio" aria-labelledby="memberTitle">
+        <div class="regTop"><button id="memberBack">→ رجوع</button><strong>JIMAWI</strong><button id="memberClose" aria-label="إغلاق">✕</button></div>
+        <progress id="regProgress" max="3" value="1" aria-label="خطوات التسجيل"></progress>
+        <div class="regMain">
+          <img src="logo-192.png" width="72" height="72" alt="جيمّاوي">
+          <div id="regCount"></div>
+          <h2 id="memberTitle"></h2>
+          <p id="regHint"></p>
+          <form id="memberForm">
+            <fieldset id="regIdentity">
+              <label>اسم العرض<input id="regNickname" required maxlength="32" autocomplete="nickname" placeholder="الاسم اللي تحب الناس تعرفك بيه"></label>
+            </fieldset>
+            <fieldset id="regUsername">
+              <label>اسم المستخدم<input required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" placeholder="مثال: jimawi_22" id="memberName"></label>
+              <output id="regPreview" dir="ltr"></output>
+            </fieldset>
+            <fieldset id="regPassword">
+              <label>كلمة المرور<input required type="password" autocomplete="new-password" minlength="8" maxlength="128" id="memberPass" placeholder="٨ أحرف على الأقل"></label>
+              <label id="regRepeat">تأكيد كلمة المرور<input required type="password" id="memberConfirm" autocomplete="new-password" maxlength="128"></label>
+              <button type="button" id="regReveal">إظهار كلمة المرور</button>
+            </fieldset>
+            <p id="memberStatus" role="status"></p>
+            <button id="memberSubmit" class="btn-accent">التالي</button>
+          </form>
+          <p>ملفك ومنشوراتك عامة. استخدم كلمة مرور فريدة لهذه النسخة التجريبية.</p>
+        </div>
+        <button id="memberSwitch">عندي حساب · تسجيل الدخول</button>
+      </dialog>
+      <dialog id="broadcast" class="studio">
+        <button onclick="this.closest('dialog').close()">إنهاء والخروج</button>
+        <strong id="castStatus" role="status"></strong>
+        <video id="castVideo" autoplay playsinline controls style="display:block;width:100%;height:65dvh;background:black"></video>
+        <button id="muteCast">كتم الميكروفون</button>
+      </dialog>
+      <dialog id="directChat">
+        <header><button onclick="this.closest('dialog').close()">→ الوارد</button> <strong id="directPeer"></strong></header>
+        <div id="directLog" role="log"></div>
+        <div id="directStatus" role="status"></div>
+        <div id="directEmoji"></div>
+        <form id="directForm"><input id="directText" maxlength="300" placeholder="اكتب رسالة…" required autocomplete="off"><button>إرسال</button></form>
+      </dialog>
+      <dialog id="socialHub">
+        <button id="hubBack">→ رجوع</button> <strong>أقسام جيمّاوي</strong>
+        <nav id="hubMenu"></nav>
+        <p id="hubNotice" role="status"></p><div id="hubBody"></div>
+      </dialog>
+      <dialog id="myGym" aria-label="ملفي الرياضي">
+        <div class="proTop"><button id="proBack">→ الريلز</button><strong>حسابي</strong><button id="proSettings">الإعدادات</button></div>
+        <div class="proHero"><img id="proPhoto" src="logo-192.png" alt="صورتي"><h2 id="proName"></h2><div id="proHandle" dir="ltr"></div></div>
+        <div class="proRow"><button id="proFollowing"><b></b>أتابعهم</button><button id="proFans"><b></b>المتابعون</button><button id="proPosts"><b></b>منشوراتي</button></div>
+        <p id="proBio"></p>
+        <button id="proEdit">تعديل الملف</button> <button id="proJoin">المجتمع</button>
+        <form id="proForm" hidden>
+          <label>اسم العرض<input maxlength="32" id="proDisplay"></label>
+          <label>نبذة عني<input maxlength="130" id="proAbout"></label>
+          <label>صورة الحساب<input type="file" accept="image/*" id="proPic"></label>
+          <small>الصورة واسم العرض والنبذة تظهر لأعضاء المجتمع.</small><br>
+          <button>حفظ التغييرات</button>
+        </form>
+        <p id="proMessage" role="status"></p>
+        <div class="proRow" id="proTabs"><button>▦ فيديوهاتي</button><button>♥ أعجبني</button><button>◆ المحفوظات</button></div>
+        <div id="proGrid"></div>
+      </dialog>
+      <dialog id="sportViewer" aria-label="فيديوهات الرياضة">
+        <div id="sportScreen">
+          <div id="feedHead"><button id="exitSport" aria-label="العودة للموقع">✕</button><button id="quickLive">● لايف</button><button id="feedSaved">المحفوظات</button><button id="feedAll" class="active">لك</button><button id="findClip" aria-label="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-6-6 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0"/></svg></button></div>
+          <div id="sportGesture"></div>
+          <div id="feedCaption"><strong id="feedAuthor" dir="ltr">@Jimawi</strong><br><span id="sportCount"></span> <a id="sportSource" target="_blank" rel="noopener">فتح الأصل ↗</a><br><button style="pointer-events:auto" id="sportMode">تحكّم</button></div>
+          <div id="reelActions"><button id="reelLike"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L3 12C-3 4 7 0 12 6C17 0 27 4 21 12Z"/></svg>إعجاب</button><button id="reelSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21L12 16L5 21Z"/></svg>حفظ</button><button id="repostNow"><span style="font-size:27px">↻</span><br>ريبوست</button><button id="reelShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20Q4 9 13 8V3L22 11L13 19V14Q7 14 3 20Z"/></svg>مشاركة</button></div>
+          <div id="feedProgress"><b></b></div>
+        </div>
+        <div id="feedArrows"><button id="sportBack" aria-label="السابق">↑</button><button id="sportNext" aria-label="التالي">↓</button></div>
+        <div id="sportSwipe"><button id="feedHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>الرئيسية</button><button id="gymNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10V14M5 7V17M5 12H19M19 7V17M22 10V14"/></svg>التمارين</button><button id="publishNav" aria-label="نشر فيديو">+</button><button id="inboxNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4H21V17H10L5 21V17H3ZM8 10H16"/></svg>الوارد</button><button id="profileNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21C4 11 20 11 20 21"/></svg>حسابي</button></div>
+      </dialog>
+      <script>
+      (()=>{
+        const el=id=>document.getElementById(id);
+        const viewer=el('sportViewer'), screen=el('sportScreen');
+        const key='jimawi.sportLinks';
+        const saved=JSON.parse(localStorage.getItem(key)||'[]');
+        function parse(link){
+          if(/^\/media\/[a-f0-9-]{36}\.mp4$/.test(link))return ['فيديو المجتمع',link,null];
+          try {
+            const url=new URL(link), host=url.hostname.replace(/^(www|m)\./,''), path=url.pathname;
+            if(url.protocol!=='https:') return;
+            const tt=path.match(/^\/@[^/]+\/video\/(\d+)/);
+            if(host==='tiktok.com' && tt) return ['TikTok',`https://www.tiktok.com/player/v1/${tt[1]}?autoplay=1&muted=1`,url.href];
+            const ig=path.match(/^\/(reel|p)\/([\w-]+)/);
+            if(host==='instagram.com' && ig) return ['Instagram',`https://www.instagram.com/${ig[1]}/${ig[2]}/embed/`,url.href];
+          } catch {return;}
+        }
+        const originals=['قفز النجمة','سكوات','رفع الركبتين','ضغط الكتف','قفز في المكان','تمدد جانبي'].map((title,n)=>[title,`videos/move${n}.mp4`,null]);
+        originals.unshift(['قفز • AI','videos/athlete.mp4',null],['بلانك • AI','videos/core.mp4',null],['جلوس الحائط • AI','videos/wall.mp4',null]);
+        const lessons=[["سكوات بالبار", "videos/ar5.mp4", null], ["العقلة", "videos/ar8.mp4", null], ["ضغط الصدر", "videos/ar9.mp4", null], ["بايسبس بالبار", "videos/ar11.mp4", null], ["ضغط الكتف", "videos/ar2.mp4", null], ["السحب العلوي", "videos/ar10.mp4", null], ["بايسبس بالتبادل", "videos/ar12.mp4", null], ["ترايسبس بالكابل", "videos/ar20.mp4", null], ["ترايسبس بالحبل", "videos/ar21.mp4", null], ["ثني الرجل جالسًا", "videos/ar31.mp4", null], ["دفع الرجل", "videos/ar32.mp4", null], ["بايسبس المطرقة", "videos/ar33.mp4", null], ["رفرفة جانبية", "videos/ar34.mp4", null], ["التجديف بالكابل", "videos/ar39.mp4", null], ["سحب الحبل للوجه", "videos/ar40.mp4", null], ["سمانة واقف", "videos/ar43.mp4", null], ["رفع الكتفين", "videos/ar46.mp4", null], ["سكوات بالدمبل", "videos/ar47.mp4", null], ["تجميع الصدر", "videos/ar48.mp4", null], ["سحب الذراع المستقيمة", "videos/ar50.mp4", null]];
+        const base=[["حبال المقاومة","videos/ropes.mp4",null],...lessons,...originals,...saved.map(parse).filter(Boolean)];
+        let i=0;
+        let items=base;
+        let mode='all',state;
+        function renderCommunity(){
+          const {users,me,posts}=state;
+          const following=users.find(u=>u.name===me)?.follows||[];
+          const fans=users.filter(u=>u.follows.includes(me));
+          el('profileGym').textContent=me?`@${me} • ${fans.length} متابع • تتابع ${following.length}`:'';
+          el('joinGym').hidden=!!me;el('postGym').hidden=!me;
+          const people=el('gymPeople'),wall=el('gymPosts');people.replaceChildren();wall.replaceChildren();
+          function button(parent,label,click){const b=document.createElement('button');b.textContent=label;b.onclick=click;parent.append(b);}
+          const group=mode==='fans'?fans:mode==='following'?users.filter(u=>following.includes(u.name)):users;
+          for(const {name} of group){
+            const row=document.createElement('div');const details=users.find(u=>u.name===name)?.profile;
+            if(details?.photo){const photo=new Image(40,40);photo.style.borderRadius='50%';photo.src=details.photo;row.append(photo);}
+            row.append((details?.name||'')+' @'+name+' '+(details?.bio||''));
+            if(me&&name!==me)button(row,following.includes(name)?'إلغاء المتابعة':'متابعة',()=>sync('toggle',{target:name}));
+            people.append(row);
+          }
+          if(!group.length)people.textContent='القائمة فارغة';
+          const names=new Set(group.map(u=>u.name));
+          const feed=posts.filter(p=>names.has(p.author)).map(p=>({...p,item:parse(p.url)})).filter(p=>p.item);
+          items=[...base,...feed.map(p=>p.item)];
+          wall.textContent=`الفيديوهات المنشورة: ${feed.length}`;
+          feed.forEach(({author,url},index)=>{
+            const row=document.createElement('div');wall.append(row);
+            button(row,'▶ '+author+' · '+(index+1),()=>{i=base.length+index;open()});
+            if(author===me)button(row,'حذف',()=>sync('remove',{url}));
+          });
+        }
+        async function sync(action='read',fields={}){
+          const notice=el('gymNotice');
+          try{
+
+            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})});
+            const data=await res.json();if(!res.ok){notice.textContent=data.message;return;}
+            notice.textContent=action==='publish'?'تم النشر للجميع':'';
+            state=data;if(action!=='read')mode='all';i=0;renderCommunity();return true;
+          }catch{notice.textContent='المجتمع يحتاج إلى خادم Node متصل.';}
+        }
+        el('community').ontoggle=()=>{if(el('community').open)sync()};
+        el('refreshGym').onclick=()=>sync();
+        for(const [id,filter] of [['followingGym','following'],['fansGym','fans']])el(id).onclick=()=>{if(state){mode=mode===filter?'all':filter;renderCommunity();i=0;}};
+        const member=el('memberBox'),regForm=el('memberForm'),handle=el('memberName'),secret=el('memberPass'),repeat=el('memberConfirm');
+        let registering=true,step=0;
+        function reveal(show){
+          secret.type=repeat.type=show?'text':'password';
+          el('regReveal').textContent=show?'إخفاء كلمة المرور':'إظهار كلمة المرور';
+        }
+        function renderStep(){
+          reveal(false);
+          ['regIdentity','regUsername','regPassword'].forEach((id,n)=>{
+            const part=el(id);part.disabled=part.hidden=registering?n!==step:n===0;
+          });
+          repeat.disabled=el('regRepeat').hidden=!registering;
+          secret.autocomplete=registering?'new-password':'current-password';
+          el('regProgress').hidden=!registering;el('regProgress').value=step+1;
+          el('regCount').textContent=registering?`الخطوة ${step+1} من 3`:'';
+          el('memberTitle').textContent=registering?['تحب نناديك بإيه؟','اختار اسم المستخدم','أنشئ كلمة مرور'][step]:'أهلًا بعودتك';
+          el('regHint').textContent=registering?['اسم العرض هيظهر على ملفك وتقدر تغيّره بعدين.','من ٢ إلى ٢٤ حرف أو رقم. المسافات والنقط هتتحول إلى _ تلقائيًا.','هتسجّل دخول باسم المستخدم @'+handle.value.trim()][step]:'سجّل دخولك لحساب جيمّاوي';
+          el('memberSwitch').textContent=registering?'عندي حساب · تسجيل الدخول':'جديد هنا؟ إنشاء حساب';
+          el('memberSubmit').textContent=registering?(step===2?'إنشاء الحساب':'التالي'):'تسجيل الدخول';
+          el('memberStatus').textContent='';handle.oninput();
+          if(member.open)regForm.querySelector('fieldset:not([hidden]) input').focus();
+        }
+        function cleanHandle(){
+          return handle.value.trim().replace(/^@+/, '').replace(/[\u200b-\u200f\u061c]/g,'').replace(/[\u064b-\u0652]/g,'').replace(/[\s.-]+/gu,'_');
+        }
+        handle.oninput=()=>{
+          const name=cleanHandle();
+          el('regPreview').textContent=name?'@'+name:'';
+          el('memberStatus').textContent='';
+        };
+        function authMode(signup){regForm.reset();registering=signup;step=0;renderStep()}
+        function accountDialog(){authMode(true);member.showModal()}
+        el('regReveal').onclick=()=>reveal(secret.type==='password');
+        el('memberSwitch').onclick=()=>authMode(!registering);
+        el('memberBack').onclick=()=>{if(registering&&step){step--;renderStep()}else member.close()};
+        el('memberClose').onclick=()=>member.close();
+        member.onclose=()=>regForm.reset();
+        el('joinGym').onclick=accountDialog;
+        el('authHeaderBtn').onclick=()=>state?.me?el('sec-account').scrollIntoView():(accountDialog(),authMode(false));
+        async function memberRequest(payload){
+          const response=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+          if(!response.headers.get('content-type')?.includes('application/json'))throw Error('هذه النسخة غير متصلة بخادم الحسابات. افتح معاينة جيمّاوي الموحدة بدل الموقع الثابت.');
+          const result=await response.json();if(!response.ok)throw Error(result.message);return result;
+        }
+        el('memberForm').onsubmit=async e=>{
+          e.preventDefault();const password=secret.value;
+          const display=el('regNickname').value.trim(),name=cleanHandle(),status=el('memberStatus');
+          if(registering&&step===0){if(!display){status.textContent='اكتب اسم العرض';return;}step++;renderStep();return;}
+          if(!/^[\p{L}\p{N}_]{2,24}$/u.test(name)){status.textContent='اكتب من ٢ إلى ٢٤ حرف عربي أو إنجليزي أو رقم أو _، زي أحمد_23';return;}
+          if(registering&&step===1){
+            handle.value=name;
+            if(state?.users.some(u=>u.name.toLowerCase()===name.toLowerCase())){status.textContent='الاسم مستخدم، جرّب '+name.slice(0,20)+'_27';return;}
+            step++;renderStep();return;
+          }
+          if(registering&&password!==el('memberConfirm').value){el('memberStatus').textContent='كلمتا المرور مختلفتان';return;}
+          el('memberSubmit').disabled=true;
+          try{
+            await memberRequest({action:registering?'register':'login',name,display,password});
+            if(!(await memberRequest({action:'read'})).me)throw Error('افتح المعاينة في نافذة مستقلة للسماح بملفات تعريف الارتباط');
+            location.reload();
+          }catch(err){if(registering&&err.message.includes('مستخدم بالفعل')){step=1;renderStep()}status.textContent=err.message}finally{el('memberSubmit').disabled=false}
+        };
+        window.accountAction=async()=>{
+          if(!state?.me)return accountDialog();
+          try{await memberRequest({action:'logout'});location.reload()}catch{alert('تعذر تسجيل الخروج')}
+        };
+        window.restoreMember=async()=>{
+          try{
+            const data=await memberRequest({action:'read'});state=data;
+            el('authHeaderBtn').textContent=data.me?'@'+data.me:'تسجيل الدخول';
+            el('accountBtn').textContent=data.me?'تسجيل الخروج · @'+data.me:'دخول أو إنشاء حساب';
+            if(!fullFeed&&i===0)items=[...base,...data.posts.map(p=>parse(p.url)).filter(Boolean)];
+          }catch{el('accountStatus').textContent='خادم الحسابات غير متصل'}
+        };
+        const cast=el('broadcast'),player=el('castVideo');
+        async function startLive(target){
+          if(!target&&!confirm('بث عام بالصوت والصورة لأعضاء جيمّاوي. تبدأ الآن؟'))return;
+          const connections=new Map(),status=el('castStatus');let socket,stream,closed=false;
+          cast.showModal();status.textContent='جارٍ الاتصال…';player.muted=!target;el('muteCast').hidden=!!target;
+          function stop(){closed=true;socket?.close();for(const pc of connections.values())pc.close();stream?.getTracks().forEach(t=>t.stop());player.srcObject=null;}
+          cast.onclose=()=>{stop();social()};
+          try{
+            if(!target){
+              stream=await navigator.mediaDevices.getUserMedia({audio:true,video:{width:{ideal:640},height:{ideal:480}}});
+              if(closed){stop();return;}
+              player.srcObject=stream;
+              el('muteCast').textContent='كتم الميكروفون';
+              el('muteCast').onclick=()=>{const audio=stream.getAudioTracks()[0];audio.enabled=!audio.enabled;el('muteCast').textContent=audio.enabled?'كتم الميكروفون':'تشغيل الميكروفون'};
+            }
+            socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/live');
+            const send=payload=>socket.send(JSON.stringify(payload));
+            socket.onopen=()=>send({action:target?'watch':'start',target});
+            socket.onclose=e=>{if(!closed){status.textContent=e.code===4401?'سجّل دخولك من جديد':e.code===4403?'افتح المعاينة في نافذة مستقلة':'انتهى البث أو تعذّر اتصال اللايف';stop()}};
+            socket.onmessage=async e=>{
+              try{
+                const {from,action,data}=JSON.parse(e.data);
+                if(action==='ready'){status.textContent='● مباشر الآن';return;}
+                if(action==='leave'){connections.get(from)?.close();connections.delete(from);status.textContent='● مباشر · '+connections.size+' مشاهد';return;}
+                let pc=connections.get(from);
+                if(!pc){
+                  pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});connections.set(from,pc);
+                  pc.ontrack=ev=>{player.srcObject=ev.streams[0];status.textContent='● بث '+from};
+                  pc.onicecandidate=ev=>{if(ev.candidate&&!closed)send({action:'signal',target:from,data:{candidate:ev.candidate}})};
+                  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')status.textContent='تعذر الاتصال المباشر على هذه الشبكة'};
+                  if(stream)stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+                }
+                if(action==='join'){status.textContent='● مباشر · '+connections.size+' مشاهد';await pc.setLocalDescription(await pc.createOffer());}
+                else if(data.candidate){await pc.addIceCandidate(data.candidate);return;}
+                else {await pc.setRemoteDescription(data);if(data.type!=='offer')return;await pc.setLocalDescription(await pc.createAnswer());}
+                send({action:'signal',target:from,data:pc.localDescription});
+              }catch{status.textContent='تعذر توصيل أحد المشاهدين'}
+            };
+          }catch{stop();status.textContent='افتح الموقع في نافذة آمنة واسمح بالكاميرا والميكروفون'}
+        }
+
+        el('postGym').onsubmit=async e=>{
+          e.preventDefault();const field=e.target.elements[0],item=parse(field.value);
+          if(!item){el('gymNotice').textContent='استخدم رابط فيديو كامل من إنستجرام أو تيك توك';return;}
+          const u=new URL(item[2]);
+          const url='https://www.'+u.hostname.replace(/^(www|m)\./,'')+u.pathname.replace(/\/$/,'');
+          if(await sync('publish',{url}))field.value='';
+        };
+        function reactions(){
+          for(const id of ['reelLike','reelSave']){
+            const active=!!localStorage.getItem(id+items[i][1]);
+            el(id).setAttribute('aria-pressed',String(active));
+
+            el(id).onclick=()=>{
+              const key=id+items[i][1];
+              if(active)localStorage.removeItem(key);else localStorage.setItem(key,'1');
+              if(id==='reelLike')social('like',null,items[i][2]||items[i][1]);
+              reactions();
+            };
+          }
+        }
+        el('reelShare').onclick=async()=>{
+          const [title,src,link]=items[i],url=link||new URL(src,location.href).href;
+          try{if(navigator.share)await navigator.share({title,url});else prompt('انسخ رابط الفيديو',url)}catch{}
+        };
+        let fullFeed;
+        el('savedReels').onclick=()=>{
+          const list=items.filter(item=>localStorage.getItem('reelSave'+item[1]));
+          if(!list.length)return alert('اضغط حفظ على أي فيديو ليظهر هنا');
+          fullFeed=items;items=list;i=0;open();
+        };
+        function show(step=0){
+          i=(i+step+items.length)%items.length;
+          const [name,src,href]=items[i];
+          reactions();
+          el('feedSaved').classList.toggle('active',!!fullFeed);
+          el('feedAll').classList.toggle('active',!fullFeed);
+          el('feedAuthor').textContent='@'+(state?.posts.find(p=>p.url===(href||src))?.author||(href?name:'Jimawi'));
+          el('sportCount').textContent=`${name} · ${i+1}/${items.length}`;
+          el('sportSource').hidden=!href;
+          const frame=document.createElement(href?'iframe':'video');
+          const progress=el('feedProgress').firstElementChild;
+          progress.style.width='0';
+          frame.ontimeupdate=()=>{if(frame.isConnected&&frame.duration)progress.style.width=100*frame.currentTime/frame.duration+'%'};
+          frame.title=name;
+          if(src==="videos/ropes.mp4")frame.style.objectFit="cover";
+          if(href){
+            el('sportSource').href=href;
+            frame.allow='autoplay; fullscreen';
+          }else{
+            frame.muted=true;
+            frame.loop=true;frame.playsInline=true;frame.autoplay=localStorage.stopAuto!=='1';
+          }
+          frame.src=src;
+          screen.querySelector('iframe,video')?.remove();
+          screen.prepend(frame);
+          if(!href){
+            frame.onpause=()=>{if(frame.isConnected)el('sportMode').textContent='▶ تشغيل'};
+            frame.onplaying=()=>el('sportMode').textContent='Ⅱ إيقاف';
+            if(frame.autoplay)frame.play().catch(()=>{if(frame.isConnected)el('sportMode').textContent='▶ تشغيل'});
+          }
+          controls(false);
+          if(step && !reduced()) frame.animate([{transform:`translateY(${step*100}%)`},{transform:'translateY(0)'}],{duration:240,easing:'ease-out'});
+        }
+        function open(){if(!viewer.open)viewer.showModal();show();}
+        el("openSport").onclick=()=>{i=0;open()};
+        el('exitSport').onclick=()=>viewer.close();
+        viewer.onclose=()=>{screen.querySelector('iframe,video')?.remove();if(fullFeed){items=fullFeed;fullFeed=null;i=0;}};
+        el('sportNext').onclick=()=>show(1);
+        el('sportBack').onclick=()=>show(-1);
+        const pad=el('sportGesture');
+        const reduced=()=>localStorage.lessMotion==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let drag=null, wheelTime=0;
+        function controls(active){
+          screen.classList.toggle('controls',active);
+          el('sportMode').textContent=screen.querySelector('video')?(screen.querySelector('video').paused?'▶ تشغيل':'Ⅱ إيقاف'):active?'↕ السحب':'تحكّم';
+        }
+        el('sportMode').onclick=()=>{
+          const video=screen.querySelector('video');
+          if(!video)controls(!screen.classList.contains('controls'));
+          else if(video.paused)video.play().catch(()=>{});
+          else video.pause();
+        };
+        pad.onpointerdown=e=>{
+          if(!e.isPrimary || e.button!==0)return;
+          pad.setPointerCapture(e.pointerId);
+          drag={id:e.pointerId,y:e.clientY,frame:screen.querySelector('iframe,video')};
+        };
+        pad.onpointermove=e=>{
+          if(drag?.id!==e.pointerId || reduced())return;
+          drag.frame.style.transform=`translateY(${e.clientY-drag.y}px)`;
+        };
+        pad.onpointerup=e=>{
+          if(drag?.id!==e.pointerId)return;
+          const dy=e.clientY-drag.y;
+          drag.frame.style.transform='';drag=null;
+          if(Math.abs(dy)>45)show(dy<0?1:-1);
+          else if(Math.abs(dy)<8)tapVideo();
+        };
+        pad.onlostpointercapture=()=>{if(drag)drag.frame.style.transform='';drag=null;};
+        pad.onwheel=e=>{
+          e.preventDefault();
+          if(Math.abs(e.deltaY)<4 || Date.now()-wheelTime<550)return;
+          wheelTime=Date.now();show(Math.sign(e.deltaY));
+        };
+        viewer.onkeydown=e=>{
+          if(['ArrowUp','ArrowDown'].includes(e.key)){
+            e.preventDefault();show(e.key==='ArrowDown'?1:-1);
+          }
+        };
+        el('sportForm').onsubmit=e=>{
+          e.preventDefault();const input=e.target.querySelector('input'),item=parse(input.value.trim());
+          if(!item)return alert('استخدم رابط الفيديو الكامل من المنصات المدعومة');
+          i=items.findIndex(x=>x[2]===item[2]);
+          if(i<0){saved.unshift(item[2]);localStorage.setItem(key,JSON.stringify(saved));base.push(item);if(items!==base)items.push(item);i=items.length-1;}
+          input.value='';open();
+        };
+        function leaveFor(id){viewer.close();el(id).scrollIntoView({block:'start'});}
+        el('gymNav').onclick=()=>leaveFor('sec-workout');
+
+        const profile=el('myGym'),tabs=[...el('proTabs').children];
+        let tab=0;
+        function paintProfile(){
+          const me=state?.me,users=state?.users||[];
+          const mine=(state?.posts||[]).filter(p=>me&&p.author===me).map(p=>parse(p.url)).filter(Boolean);
+          const prefs=(state?.users.find(u=>u.name===state.me)?.profile||{});
+          el('proName').textContent=prefs.name||me||'رياضي جيمّاوي';
+          el('proHandle').textContent=me?'@'+me:'ملف محلي';
+          el('proPhoto').src=prefs.photo||'logo-192.png';
+          el('proBio').textContent=prefs.bio||'كل يوم أقوى من أمس';
+          el('proJoin').textContent=me?'مجتمع جيمّاوي':'دخول أو إنشاء حساب';
+          el('proFans').firstElementChild.textContent=users.filter(u=>u.follows.includes(me)).length;
+          el('proFollowing').firstElementChild.textContent=users.find(u=>u.name===me)?.follows.length||0;
+          el('proPosts').firstElementChild.textContent=mine.length;
+          tabs.forEach((b,n)=>b.setAttribute('aria-pressed',tab===n));
+          const grid=el('proGrid');grid.replaceChildren();
+          const pool=[...base,...(state?.posts||[]).map(p=>parse(p.url)).filter(Boolean)];
+          const entries=tab===0?mine:pool.filter((item,n)=>pool.findIndex(x=>x[1]===item[1])===n&&localStorage.getItem((tab===1?'reelLike':'reelSave')+item[1]));
+          if(!entries.length){const p=document.createElement('p');p.textContent=['لسه ما نشرتش فيديو. اضغط على المجتمع للبدء.','الفيديوهات اللي تعجبك هتظهر هنا','احفظ فيديو من الريلز علشان ترجعلُه هنا'][tab];grid.append(p);}
+          entries.forEach(([name,src,link],n)=>{
+            const b=document.createElement('button');
+            if(!link){const video=document.createElement('video');video.muted=true;video.playsInline=true;video.preload='metadata';video.src=src+'#t=0.2';b.append(video);}
+            const label=document.createElement('span');label.textContent='▶ '+name;b.append(label);
+            b.onclick=()=>{profile.close();fullFeed=null;items=pool;i=pool.findIndex(x=>x[1]===src);show()};grid.append(b);
+          });
+        }
+        tabs.forEach((b,n)=>b.onclick=()=>{tab=n;paintProfile()});
+        el('proPosts').onclick=()=>tabs[0].click();
+        function closeProfile(){profile.close();const v=screen.querySelector('video');if(v&&localStorage.stopAuto!=='1')v.play().catch(()=>{});}
+        el('proBack').onclick=closeProfile;
+        profile.oncancel=e=>{e.preventDefault();closeProfile()};
+        el('proSettings').onclick=()=>{profile.close();openHub(6)};
+        function communityPage(filter){profile.close();mode=filter;el('community').open=true;leaveFor('community');if(state)renderCommunity();}
+        el('proJoin').onclick=()=>state?.me?communityPage('all'):accountDialog();
+        el('proFans').onclick=()=>communityPage('fans');
+        el('proFollowing').onclick=()=>communityPage('following');
+        el('proEdit').onclick=()=>{if(!state?.me)return accountDialog();
+          const prefs=(state?.users.find(u=>u.name===state.me)?.profile||{});
+          el('proForm').hidden=!el('proForm').hidden;
+          el('proDisplay').value=prefs.name||'';el('proAbout').value=prefs.bio||'';el('proPic').value='';
+        };
+        el('proForm').onsubmit=async e=>{
+          e.preventDefault();const file=el('proPic').files[0];
+          try{
+            let photo=(state?.users.find(u=>u.name===state.me)?.profile||{}).photo;
+            if(file){const img=await createImageBitmap(file),size=Math.min(img.width,img.height),canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+              canvas.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,256,256);img.close();photo=canvas.toDataURL('image/jpeg',.85);}
+            state=await memberRequest({action:'profile',display:el('proDisplay').value.trim(),bio:el('proAbout').value.trim(),photo:photo||''});
+            el('proForm').hidden=true;paintProfile();
+          }catch{el('proMessage').textContent='تعذّر الحفظ. جرّب صورة أصغر وتأكد من مساحة المتصفح.'}
+        };
+        el('profileNav').onclick=async()=>{
+          screen.querySelector('video')?.pause();tab=0;paintProfile();profile.showModal();profile.scrollTop=0;
+          try{
+
+            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'read'})});
+            if(!res.ok)throw Error();state=await res.json();el('proMessage').textContent='';if(profile.open)paintProfile();
+          }catch{el('proMessage').textContent='بيانات المجتمع غير متاحة حاليًا'}
+        };
+
+        const hub=el('socialHub'),body=el('hubBody'),notice=el('hubNotice');
+        const sections=['الوارد','الأصدقاء','نشر فيديو','لايف','ريبوستات','إعجابات','الإعدادات'];
+        let current=0;
+        function btn(parent,title,run){const b=document.createElement('button');b.textContent=title;b.onclick=run;parent.append(b);return b;}
+        function line(text){const row=document.createElement('div');row.textContent=text;body.append(row);return row;}
+        async function social(action='read',target,url,file){
+          try{
+
+            const res=await fetch(file?'/api/upload':'/api/community',{method:'POST',headers:file?{'Content-Type':'video/mp4'}:{'Content-Type':'application/json'},body:file||JSON.stringify({action,target,url})});
+            const data=await res.json();if(!res.ok){notice.textContent=data.message;return false;}
+            state=data;notice.textContent=action==='read'?'':'تم التحديث';
+            if(hub.open)drawHub();return true;
+          }catch{notice.textContent='تعذر الاتصال بخادم المجتمع';return false;}
+        }
+        const chat=el('directChat'),log=el('directLog'),draft=el('directText');
+        let peer='',poller,signature='';
+        function paintChat(data){
+          const entries=data.messages.filter(m=>m.from===peer||m.to===peer);
+          const sig=JSON.stringify(entries);if(signature===sig)return;
+          signature=sig;log.replaceChildren();
+          for(const m of entries){
+            const bubble=document.createElement('p');bubble.className=m.from===peer?'received':'sent';bubble.textContent=m.text;
+            const time=document.createElement('small');time.textContent=new Date(m.time).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});bubble.append(time);log.append(bubble);
+          }
+          if(!entries.length)log.textContent='ابدأ المحادثة برسالة 👋';
+          log.scrollTop=log.scrollHeight;
+        }
+        async function chatRequest(text){
+          const target=peer;
+          try{
+            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:text?'message':'read',target,url:text})});
+            const data=await res.json();if(!chat.open||target!==peer)return;
+            if(!res.ok)throw Error(data.message);
+            state=data;paintChat(data);el('directStatus').textContent='';
+            if(text)draft.value='';
+          }catch(err){el('directStatus').textContent=err.message||'تعذر الاتصال'}
+        }
+        function openChat(name){
+          peer=name;signature='';draft.value='';el('directPeer').textContent='@'+name;
+          chat.showModal();paintChat(state);poller=setInterval(()=>{if(!document.hidden&&!draft.disabled)chatRequest()},3500);
+        }
+        chat.onclose=()=>{clearInterval(poller);drawHub()};
+        el('directForm').onsubmit=async e=>{e.preventDefault();if(!draft.value.trim())return;draft.disabled=true;await chatRequest(draft.value.trim());draft.disabled=false;draft.focus()};
+        for(const icon of ['🔥','💪','❤️','👏','😂'])btn(el('directEmoji'),icon,()=>{if(draft.value.length+icon.length<=300)draft.value+=icon;draft.focus()});
+        function settings(){
+          line('العرض وتشغيل الفيديو');
+          btn(body,'تبديل مظهر صفحات التدريب',()=>el('themeBtn').click());
+          function option(label,checked,run){
+            const row=line(''),l=document.createElement('label'),box=document.createElement('input');
+            box.type='checkbox';box.checked=checked;box.onchange=()=>run(box.checked);l.append(box,' '+label);row.append(l);
+          }
+          option('إيقاف التشغيل التلقائي للريلز المحلية',localStorage.stopAuto==='1',on=>{localStorage.stopAuto=on?'1':'0';if(on)screen.querySelector('video')?.pause()});
+          option('تقليل حركة الانتقالات',localStorage.lessMotion==='1',on=>localStorage.lessMotion=on?'1':'0');
+          line('الخصوصية والرسائل');
+          if(state?.me){
+            for(const [key,title] of [['noDM','منع الرسائل الجديدة'],['noRequests','إيقاف طلبات الصداقة'],['hideLikes','إخفاء إعجاباتي عن الآخرين']])option(title,state.prefs[key],()=>social('preference',key));
+          }else line('أنشئ ملف مجتمع لضبط الخصوصية.');
+          btn(body,'الحساب وتسجيل الدخول',()=>{hub.close();leaveFor('sec-account')});
+          btn(body,'جدول تماريني',()=>{hub.close();el('customWorkout').open=true;leaveFor('customWorkout')});
+        }
+        function drawHub(){
+          body.replaceChildren();
+          [...el('hubMenu').children].forEach((b,n)=>b.classList.toggle('active',n===current));
+          if(current===6){settings();return;}
+          const user=state.users.find(u=>u.name===state.me);
+          if(!user){line('أنشئ ملف مجتمع لاستخدام المميزات الاجتماعية.');btn(body,'إنشاء حساب أو دخول',accountDialog);return;}
+          if(current===0){
+            btn(body,'تحديث',()=>social());btn(body,'غرفة الفريق والتحديات',()=>el('teamOpen').click());
+            for(const name of state.requests){const row=line('طلب صداقة من '+name);btn(row,'قبول',()=>social('accept',name));btn(row,'رفض',()=>social('decline',name));}
+            line('المحادثات');
+            for(const friend of state.friends){
+              const last=state.messages.filter(m=>m.from===friend||m.to===friend).at(-1);
+              const row=line('');btn(row,'@'+friend+'  ·  '+(last?.text.slice(0,35)||'ابدأ محادثة'),()=>openChat(friend));
+            }
+            if(!state.friends.length)line('أضف صديقًا لبدء المحادثة');
+            line('الإشعارات');state.inbox.forEach(line);
+          }else if(current===1){
+            for(const u of state.users.filter(u=>u!==user)){
+              const row=line('@'+u.name);
+              if(state.friends.includes(u.name))btn(row,'صديق · إرسال رسالة',()=>openChat(u.name));
+              else if(state.requests.includes(u.name))btn(row,'قبول الطلب',()=>social('accept',u.name));
+              else btn(row,'إضافة صديق',()=>social('request',u.name));
+            }
+            if(!body.children.length)line('لا يوجد أعضاء آخرون بعد');
+          }else if(current===2){
+            line('انشر فيديو MP4 عامًا تملك حق نشره، بحد أقصى ٥ دقائق و١٥٠ ميجابايت.');
+            const input=document.createElement('input');input.type='file';input.accept='video/mp4';body.append(input);
+            const send=btn(body,'رفع ونشر للجميع',async()=>{
+              const file=input.files[0];if(!file||file.size>157286400){notice.textContent='اختر فيديو حتى ٥ دقائق و١٥٠ ميجابايت';return;}
+              send.disabled=true;notice.textContent='جارٍ الرفع…';
+              if(await social('upload',null,null,file))notice.textContent='تم نشر الفيديو';send.disabled=false;
+            });
+            btn(body,'النشر برابط وإدارة المنشورات',()=>{hub.close();el('community').open=true;leaveFor('community')});
+            for(const post of state.posts){const row=line('فيديو · '+post.author);watch(row,post.url);}
+          }else if(current===3){
+            if(window.top!==window.self){const a=document.createElement('a');a.href=location.href;a.target='_blank';a.rel='noopener';a.textContent='فتح في نافذة مستقلة للكاميرا والميكروفون ↗';line('').append(a)}
+            line('بث عام مباشر داخل جيمّاوي · حتى ٨ مشاهدين. استخدم شبكة مستقرة واسمح بالكاميرا والميكروفون.');
+            btn(body,'● ابدأ لايف',()=>startLive());btn(body,'تحديث',()=>social());
+            for(const u of state.users.filter(u=>u.live&&u!==user))btn(body,'مشاهدة @'+u.name,()=>startLive(u.name));
+          }else{
+            for(const u of state.users)for(const url of current===4?u.reposts:u.likes){const row=line('@'+u.name);watch(row,url);if(u===user)btn(row,'إلغاء',()=>social(current===4?'repost':'like',null,url));}
+            if(!body.children.length)line('لا توجد تفاعلات بعد');
+          }
+        }
+        function watch(row,url){
+          const item=base.find(x=>x[1]===url)||parse(url);if(!item)return;
+          btn(row,'▶ '+item[0],()=>{hub.close();fullFeed=null;items=[item,...base.filter(x=>x[1]!==item[1])];i=0;show()});
+        }
+        sections.forEach((title,n)=>btn(el('hubMenu'),title,()=>{current=n;if(n===6){body.replaceChildren();settings()}social()}));
+        function openHub(n){current=n;screen.querySelector('video')?.pause();body.replaceChildren();notice.textContent='جارٍ التحميل…';hub.showModal();if(current===6)settings();social();}
+        el('hubBack').onclick=()=>hub.close();
+        hub.onclose=()=>{if(viewer.open&&localStorage.stopAuto!=='1')screen.querySelector('video')?.play().catch(()=>{})};
+        el('quickLive').onclick=()=>openHub(3);
+        el('inboxNav').onclick=()=>openHub(0);el('publishNav').onclick=()=>openHub(2);
+        el('repostNow').onclick=async()=>{
+          const url=items[i][2]||items[i][1];
+          if(await social('repost',null,url))openHub(4);else {const error=notice.textContent;openHub(4);alert(error);}
+        };
+        el('backFeed').onclick=()=>{i=0;open()};
+
+        el('feedSaved').onclick=()=>{if(!fullFeed)el('savedReels').click()};
+        el('feedHome').onclick=el('feedAll').onclick=()=>{items=fullFeed||items;fullFeed=null;i=0;show()};
+        el('findClip').onclick=()=>{
+          const query=prompt('ابحث عن تمرين مثل سكوات أو بايسبس')?.trim();
+          if(!query)return;
+          const index=items.findIndex(([name])=>name.includes(query));
+          if(index<0)return alert('لا يوجد تمرين بهذا الاسم في القائمة');
+          i=index;show();
+        };
+        let tap;
+        function tapVideo(){
+          if(tap){clearTimeout(tap);tap=null;
+            if(el('reelLike').getAttribute('aria-pressed')!=='true')el('reelLike').click();
+            const heart=document.createElement('b');heart.textContent='♥';heart.style='position:absolute;top:38%;left:40%;color:#ffba56;font-size:96px;pointer-events:none';
+            pad.append(heart);setTimeout(()=>heart.remove(),550);
+          }else tap=setTimeout(()=>{tap=null;if(viewer.open)el('sportMode').click()},260);
+        }
+        if(!location.hash&&!document.querySelector('dialog[open]'))open();
+      })();
+      </script>
+      <p>اسحب لأعلى للفيديو التالي · اضغط للإيقاف أو التشغيل</p>
+      <div id="clips" tabindex="0" aria-label="فيديوهات التمارين القصيرة"></div>
+      <button id="clipPrev">↑ السابق</button>
+      <button id="clipNext">التالي ↓</button>
+    </section>
+    <script>
+    (() => {
+      const feed = document.getElementById('clips');
+      const list = [
+        [5,'سكوات بالبار','ثبّت كعبيك وخلي ركبتيك في اتجاه أصابع القدم.'],
+        [8,'العقلة','ارفع جسمك من غير تأرجح وانزل بتحكم.'],
+        [9,'بنش برس','ثبّت رجليك على الأرض وانزل بالبار ببطء.'],
+        [11,'بايسبس بالبار','ثبّت كوعك جنب جسمك من غير ما تميل للخلف.'],
+        [2,'ضغط الكتف','شد عضلات البطن وتجنب تقويس أسفل الظهر.'],
+        [1,'المتوازي','انزل لحد مريح لكتفك واطلع من غير اندفاع.']
+      ];
+      const observer = new IntersectionObserver(entries => {
+        for(const {target,intersectionRatio} of entries){
+          if(intersectionRatio >= .55 && !target.dataset.stopped) target.play().catch(()=>{});
+          else target.pause();
+        }
+      }, {threshold:[0,.55]});
+      list.forEach(([id,title,tip],index)=>{
+        const item = document.createElement('article');
+        item.innerHTML = `<video muted playsinline loop preload="none" src="videos/fit${id}.mp4" aria-label="${title}" tabindex="0"></video>
+          <span>${index+1} / ${list.length} · شرح مصوّر</span><b>▶</b>
+          <footer><strong>${title}</strong><br>${tip}</footer>`;
+        feed.append(item);
+        const video = item.querySelector('video');
+        video.onplaying = () => item.classList.add('playing');
+        video.onpause = () => item.classList.remove('playing');
+        video.onclick = () => {
+          if(video.paused){ delete video.dataset.stopped; video.play().catch(()=>{}); }
+          else {video.dataset.stopped='1'; video.pause();}
+        };
+        video.onkeydown = e => {
+          if(['Enter',' '].includes(e.key)){e.preventDefault();video.click();}
+        };
+        observer.observe(video);
+      });
+      function move(step){
+        const height=feed.clientHeight;
+        const index=(Math.round(feed.scrollTop/height)+step+list.length)%list.length;
+        feed.scrollTo({top:index*height,behavior:'smooth'});
+      }
+      document.getElementById('clipPrev').onclick=()=>move(-1);
+      document.getElementById('clipNext').onclick=()=>move(1);
+    })();
+    </script>
     <h2 class="section-title" id="sec-diet">قسم التغذية والسعرات</h2>
+    <section class="card" id="hydration">
+      <h2>شرب المياه اليوم</h2>
+      <div class="drink-row">
+        <strong id="drinkTotal" aria-live="polite"></strong>
+        <label>الهدف اليومي <select id="drinkGoal"></select></label>
+      </div>
+      <progress id="drinkProgress" aria-label="نسبة تحقيق هدف المياه" style="width:100%;accent-color:var(--sky);margin:14px 0"></progress>
+      <div class="drink-row">
+        <button class="btn-accent" id="drinkAdd">إضافة كوب (250 مل)</button>
+        <button id="drinkUndo">حذف كوب</button>
+      </div>
+      <details style="margin-top:16px"><summary style="cursor:pointer">آخر 7 أيام · بالملليلتر</summary><div id="drinkWeek"></div></details>
+    </section>
+    <script>
+    (() => {
+      const get = id => document.getElementById('drink' + id);
+      const goal = get('Goal');
+      for (let i=1; i<=20; i++) goal.add(new Option(`${i*250} مل`, i));
+      const date = new Intl.DateTimeFormat('en-CA');
+      const weekday = new Intl.DateTimeFormat('ar-EG', {weekday:'short'});
+      function refresh(delta=0) {
+        const now = new Date();
+        const key = 'jimawi.water.' + date.format(now);
+        const cups = Math.max(0, Number(localStorage.getItem(key)) + delta);
+        if (delta) localStorage.setItem(key, cups);
+        goal.value = localStorage.getItem('jimawi.waterGoal') || '8';
+        get('Total').textContent = `${cups*250} من ${goal.value*250} مل` + (cups>=Number(goal.value) ? ' · حققت هدفك ✓' : '');
+        get('Undo').disabled = !cups;
+        get('Progress').max = goal.value;
+        get('Progress').value = cups;
+        const week = get('Week');
+        week.replaceChildren();
+        for(let i=0;i<7;i++) {
+          const day = new Date(now);
+          day.setDate(now.getDate()-i);
+          const amount = localStorage.getItem('jimawi.water.' + date.format(day));
+          const row = document.createElement('div');
+          row.textContent = `${i ? weekday.format(day) : 'اليوم'}: ${amount===null ? '—' : amount*250}`;
+          week.append(row);
+        }
+      }
+      goal.onchange = () => { localStorage.setItem('jimawi.waterGoal',goal.value); refresh(); };
+      get('Add').onclick = () => refresh(1);
+      get('Undo').onclick = () => refresh(-1);
+      window.addEventListener('storage', () => refresh());
+      window.addEventListener('focus', () => refresh());
+      setInterval(() => refresh(),60000);
+      refresh();
+    })();
+    </script>
     <section class="card">
       <h2>النظام الغذائي اليومي</h2>
       <div class="tabs" id="dietGoalTabs">
@@ -940,34 +1861,7 @@
 
     <!-- ===== قسم الحساب (تسجيل الدخول) ===== -->
     <h2 class="section-title" id="sec-account">قسم الحساب</h2>
-    <section class="card">
-      <h2>تسجيل الدخول</h2>
-      <div id="authGuest">
-        <div class="auth-tabs">
-          <button id="authTabLogin" class="active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
-          <button id="authTabRegister" onclick="switchAuthTab('register')">حساب جديد</button>
-        </div>
-        <div class="auth-form">
-          <input id="authName" type="text" placeholder="اسم المستخدم" autocomplete="username" />
-          <input id="authPass" type="password" placeholder="كلمة المرور" autocomplete="current-password" />
-          <input id="authPass2" type="password" placeholder="تأكيد كلمة المرور (لحساب جديد)" style="display:none;" />
-          <button class="btn-accent" id="authSubmitBtn" onclick="submitAuth()">دخول</button>
-        </div>
-        <div class="status-msg" id="authStatus"></div>
-        <p class="auth-note">هذا ملف محلي على الجهاز وليس نظام حماية أو تسجيل دخول حقيقيًا. البيانات لا تُشفّر ولا تُفصل بين المستخدمين؛ لا تستخدم كلمة مرور تستعملها في مواقع أخرى.</p>
-      </div>
-      <div id="authLoggedIn" style="display:none;">
-        <div class="auth-user-box">
-          <div>
-            <div class="who">أهلاً، <span id="authUserName"></span></div>
-            <div style="font-size:12px; color:var(--text-soft);" id="authSince"></div>
-          </div>
-          <div class="controls" style="margin:0;">
-            <button class="btn-muted" onclick="logoutUser()">تسجيل الخروج</button>
-          </div>
-        </div>
-        <p class="auth-note">الملف لا يحمي بيانات التمرين أو الوجبات بكلمة المرور؛ أي شخص يستخدم هذا المتصفح قد يستطيع الوصول إليها.</p>
-      </div>
+    <section class="card"><button id="accountBtn" onclick="accountAction()">دخول أو إنشاء حساب</button><p id="accountStatus"></p>
     </section>
   </div>
 
@@ -2401,111 +3295,6 @@
       }
     })();
 
-    /* ============================================================
-       تسجيل الدخول — حسابات محلية على الجهاز (localStorage)
-       ============================================================ */
-    const AUTH_USERS_KEY = "gymAuthUsers_v1";
-    const AUTH_SESSION_KEY = "gymAuthSession_v1";
-    let authMode = "login"; // login | register
-
-    function loadUsers() {
-      try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || "{}"); }
-      catch { return {}; }
-    }
-    function saveUsers(u) { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(u)); }
-
-    // تجزئة بسيطة + ملح (محلية بالكامل — لا خادم)
-    function hashPass(pass, salt) {
-      let h1 = 5381, h2 = 52711;
-      const s = salt + "::" + pass;
-      for (let i = 0; i < s.length; i++) {
-        h1 = ((h1 << 5) + h1 + s.charCodeAt(i)) >>> 0;
-        h2 = ((h2 << 5) + h2 ^ s.charCodeAt(i)) >>> 0;
-      }
-      return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
-    }
-    function makeSalt() {
-      return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-    }
-
-    function switchAuthTab(mode) {
-      authMode = mode;
-      document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
-      document.getElementById("authTabRegister").classList.toggle("active", mode === "register");
-      document.getElementById("authPass2").style.display = mode === "register" ? "" : "none";
-      document.getElementById("authSubmitBtn").textContent = mode === "register" ? "إنشاء الحساب" : "دخول";
-      document.getElementById("authStatus").textContent = "";
-    }
-
-    function setAuthStatus(msg, ok) {
-      const el = document.getElementById("authStatus");
-      el.textContent = msg;
-      el.className = "status-msg " + (ok ? "ok" : "err");
-    }
-
-    function submitAuth() {
-      const name = document.getElementById("authName").value.trim();
-      const pass = document.getElementById("authPass").value;
-      const pass2 = document.getElementById("authPass2").value;
-      const users = loadUsers();
-
-      if (name.length < 2) return setAuthStatus("اكتب اسم مستخدم صحيح (حرفين على الأقل).", false);
-      if (pass.length < 4) return setAuthStatus("كلمة المرور 4 أحرف على الأقل.", false);
-
-      if (authMode === "register") {
-        if (pass !== pass2) return setAuthStatus("كلمتا المرور غير متطابقتين.", false);
-        if (users[name]) return setAuthStatus("هذا الاسم مستخدم بالفعل — سجّل الدخول.", false);
-        const salt = makeSalt();
-        users[name] = { salt, hash: hashPass(pass, salt), since: Date.now() };
-        saveUsers(users);
-        startSession(name);
-        setAuthStatus("تم إنشاء الحساب.", true);
-        return;
-      }
-
-      const u = users[name];
-      if (!u) return setAuthStatus("لا يوجد حساب بهذا الاسم — أنشئ حسابًا جديدًا.", false);
-      if (hashPass(pass, u.salt) !== u.hash) return setAuthStatus("كلمة المرور غير صحيحة.", false);
-      startSession(name);
-      setAuthStatus("تم تسجيل الدخول.", true);
-    }
-
-    function startSession(name) {
-      localStorage.setItem(AUTH_SESSION_KEY, name);
-      showLoggedIn(name);
-    }
-
-    function showLoggedIn(name) {
-      document.getElementById("authGuest").style.display = "none";
-      document.getElementById("authLoggedIn").style.display = "";
-      document.getElementById("authUserName").textContent = name;
-      const u = loadUsers()[name];
-      if (u && u.since) {
-        document.getElementById("authSince").textContent =
-          "عضو منذ " + new Date(u.since).toLocaleDateString("ar-EG");
-      }
-      // تحديث زر الهيدر
-      const hdr = document.getElementById("authHeaderBtn");
-      if (hdr) hdr.textContent = "حسابي";
-    }
-
-    function logoutUser() {
-      localStorage.removeItem(AUTH_SESSION_KEY);
-      document.getElementById("authGuest").style.display = "";
-      document.getElementById("authLoggedIn").style.display = "none";
-      document.getElementById("authName").value = "";
-      document.getElementById("authPass").value = "";
-      document.getElementById("authPass2").value = "";
-      setAuthStatus("", true);
-      const hdr = document.getElementById("authHeaderBtn");
-      if (hdr) hdr.textContent = "تسجيل الدخول";
-    }
-
-    function restoreSession() {
-      const name = localStorage.getItem(AUTH_SESSION_KEY);
-      if (name && loadUsers()[name]) showLoggedIn(name);
-    }
-
     loadChatCfg();
     renderChatMessages();
 
@@ -2517,7 +3306,7 @@
     renderDietMeals();
     renderFoodLog();
     updateTimerText();
-    restoreSession();
+    restoreMember();
   </script>
 </body>
 </html>

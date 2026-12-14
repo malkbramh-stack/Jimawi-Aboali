@@ -39,9 +39,10 @@ const CSP = [
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://cdn.pixabay.com",
-  "media-src 'self' https://cdn.pixabay.com",
+  "media-src 'self' blob: https://cdn.pixabay.com",
   "font-src 'self' data:",
-  "connect-src 'self' https:",
+  "frame-src https://www.instagram.com https://www.tiktok.com",
+  "connect-src 'self' wss: https:",
   "manifest-src 'self'",
   "worker-src 'self'",
   "object-src 'none'",
@@ -51,11 +52,11 @@ const CSP = [
 ].join("; ");
 
 function securityHeaders(res) {
-  res.setHeader("Content-Security-Policy", CSP);
+  res.setHeader("Content-Security-Policy", process.env.ARENA_PREVIEW ? CSP.replace("frame-ancestors 'none'", "") : CSP);
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
+  if (!process.env.ARENA_PREVIEW) res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=(), payment=()");
+  res.setHeader("Permissions-Policy", "geolocation=(), microphone=(self), camera=(self), payment=()");
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
   // يُحترم فقط عند التحميل عبر HTTPS.
   res.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
@@ -77,6 +78,7 @@ function resolvePublicPath(requestUrl) {
   if (segments.some((segment) => segment.startsWith("."))) return null;
   if (["key.pem", "cert.pem"].includes(path.basename(pathname).toLowerCase())) return null;
 
+  if(!/^(?:\/(?:index\.html|sw\.js|exercise-media\.js|manifest\.webmanifest|logo(?:-192)?\.png|robots\.txt|sitemap\.xml)|\/(?:videos|ex-img)\/[\w.-]+\.(?:jpg|png|webp|mp4))$/.test(pathname))return null;
   const candidate = path.resolve(ROOT, `.${pathname}`);
   const relative = path.relative(ROOT, candidate);
   if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return null;
@@ -95,8 +97,47 @@ function sendFile(req, res, filePath) {
   stream.pipe(res);
 }
 
+// Temporary invitation rooms. Only the latest 60 events are retained.
+const rooms = new Map();
+setInterval(()=>{
+  for(const [key,r] of rooms) if(Date.now()-r.updated>86400000) rooms.delete(key);
+},600000).unref();
+async function team(req,res){
+  res.setHeader('Cache-Control','no-store');
+  res.setHeader('Content-Type','application/json');
+  const fail=code=>{res.statusCode=code;res.end('{}')};
+  if(req.headers['content-type']!=='application/json')return fail(400);
+  try {
+    let body='';req.setEncoding('utf8');
+    for await(const part of req){body+=part;if(body.length>2048)return fail(413);}
+    const {room,name,text,action,goal}=JSON.parse(body);
+    if(typeof room!=='string'||! /^[a-f0-9-]{36}$/.test(room))return fail(400);
+    const r=rooms.get(room)||{events:[],goal:'',scores:[]};
+    if(action!=='read'){
+      if(typeof name!=='string'||!name.trim()||name.length>24)return fail(400);
+      if(!rooms.has(room)&&rooms.size>=500)return fail(503);
+      let message=text;
+      if(action==='challenge' && ['ضغط','سكوات','عقلة'].includes(goal)){
+        r.goal=goal;r.scores=[];message='🔥 تحدي جديد: أكبر عدد عدات '+goal;
+      }else if(action==='score' && r.goal && goal===r.goal && Number.isInteger(text)&&text>0&&text<=999){
+        r.scores=r.scores.filter(s=>s.name!==name).slice(0,49);
+        r.scores.push({name,value:text});r.scores.sort((a,b)=>b.value-a.value);
+        message=`سجّل ${text} عدة ${goal}`;
+      }else if(action!=='chat'||typeof text!=='string'||!text.trim()||text.length>300)return fail(400);
+      r.events.push({name,message});r.events=r.events.slice(-60);r.updated=Date.now();rooms.set(room,r);
+    }
+    res.end(JSON.stringify(r));
+  }catch{fail(400)}
+}
 function handleRequest(req, res) {
   securityHeaders(res);
+  if(req.url==='/healthz' && req.method==='GET'){
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    return res.end('{"ok":true}');
+  }
+  if((req.url==="/api/upload" && req.method==="POST")||(req.method==="GET" && /^\/media\/[a-f0-9-]{36}\.mp4$/.test(req.url))) return require("./community")(req,res);
+  if(req.url==="/api/community" && req.method==="POST") return require("./community")(req,res);
+  if(req.url==="/api/team" && req.method==="POST") return team(req,res);
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" });
     return res.end("Method Not Allowed");
@@ -153,6 +194,7 @@ const server = USE_HTTPS
   ? https.createServer(ensureCert(), handleRequest)
   : http.createServer(handleRequest);
 
+require("./community").attach(server);
 server.listen(PORT, HOST, () => {
   console.log(`${USE_HTTPS ? "🔒 HTTPS" : "✅ HTTP"} يعمل على المنفذ ${PORT}`);
   if (!USE_HTTPS) console.log("   (المعاينة تُقدَّم عبر اتصال آمن HTTPS تلقائيًا)");
