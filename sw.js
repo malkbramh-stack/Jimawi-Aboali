@@ -12,6 +12,7 @@ const ASSETS = [
   "./exercise-media.js",
   "./logo.png",
   "./logo-192.png",
+  "./videos/squat.mp4",
 ];
 
 self.addEventListener("install", (event) => {
