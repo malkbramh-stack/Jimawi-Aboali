@@ -2,7 +2,7 @@ services:
   - type: web
     name: jimawi-aboali
     runtime: node
-    plan: starter
+    plan: free
     region: frankfurt
     branch: main
     buildCommand: npm ci --omit=dev
@@ -13,9 +13,3 @@ services:
         value: "22"
       - key: NODE_ENV
         value: production
-      - key: JIMAWI_DATA_DIR
-        value: /var/data
-    disk:
-      name: jimawi-data
-      mountPath: /var/data
-      sizeGB: 10
