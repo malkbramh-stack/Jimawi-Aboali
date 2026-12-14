@@ -43,7 +43,8 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://cdn.pixabay.com",
+  "media-src 'self' https://cdn.pixabay.com",
   "font-src 'self' data:",
   // يسمح بالاتصال بمزوّدي الذكاء الاصطناعي السحابيين (OpenAI-compatible)
   "connect-src 'self' https:",

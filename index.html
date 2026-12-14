@@ -667,12 +667,12 @@
     body { background: var(--bg); }
     .site-background-video {
       position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      z-index: 0; opacity: .48; pointer-events: none; filter: saturate(.7) contrast(1.12);
+      z-index: 0; opacity: .72; pointer-events: none; filter: saturate(.82) contrast(1.08);
     }
     .site-video-shade {
       position: fixed; inset: 0; z-index: 1; pointer-events: none;
-      background: linear-gradient(110deg, rgba(0,0,0,.82), rgba(7,7,7,.52) 48%, rgba(0,0,0,.82)),
-                  linear-gradient(0deg, rgba(0,0,0,.54), transparent 48%, rgba(0,0,0,.44));
+      background: linear-gradient(110deg, rgba(0,0,0,.65), rgba(7,7,7,.24) 48%, rgba(0,0,0,.65)),
+                  linear-gradient(0deg, rgba(0,0,0,.4), transparent 48%, rgba(0,0,0,.32));
     }
     :root[data-theme="light"] .site-background-video { opacity: .27; }
     :root[data-theme="light"] .site-video-shade {
@@ -696,7 +696,8 @@
   </style>
 </head>
 <body>
-  <video class="site-background-video" autoplay muted loop playsinline aria-hidden="true" tabindex="-1" poster="logo.png">
+  <video class="site-background-video" autoplay muted loop playsinline aria-hidden="true" tabindex="-1" poster="https://cdn.pixabay.com/video/2025/01/23/254197_tiny.jpg">
+    <source src="https://cdn.pixabay.com/video/2025/01/23/254197_large.mp4" type="video/mp4" />
     <source src="videos/squat.mp4" type="video/mp4" />
   </video>
   <div class="site-video-shade" aria-hidden="true"></div>
