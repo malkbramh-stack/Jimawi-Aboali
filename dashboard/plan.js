@@ -110,7 +110,7 @@ function promptVip(reason, action){
   fit('relock').hidden=managed||!active;
   fit('tokenValue').value='';
   fit('tokenError').textContent='';
-  fit('tokenReason').textContent=active?'كل الشهور وأدوات التخصيص متاحة على هذا الجهاز.':reason||'الشهر الأول مجاني. افتح باقي الشهور وأضف تمارينك الخاصة.';
+  fit('tokenReason').textContent=active?'كل الشهور وأدوات التخصيص متاحة على هذا الجهاز.':reason||'افتح جميع الشهور وأضف تمارينك الخاصة.';
   const until=managed?null:active?Number(localStorage.getItem(expiryKey)):nextMonth();
   if(!managed)fit('expiryDate').textContent=(active?'ينتهي اشتراكك في ':'لو فعّلت كودًا جديدًا الآن، ينتهي اشتراكك في ')+new Date(until).toLocaleString('ar-EG',{dateStyle:'long',timeStyle:'short'});
   fit('notifyVip').hidden=managed||!window.Notification||!navigator.serviceWorker||Notification.permission==='granted';
@@ -122,12 +122,9 @@ function requireVip(action){
 }
 function refreshAccess(){
   if(!hasVip()){
-    if(activeMonthObj!==monthConfig[0]){
-      activeMonthObj=monthConfig[0];activeDay=Object.keys(activeMonthObj.data)[0];
-    }
     fit('liftDialog').close();fit('customWorkout').open=false;
   }
-  updateBadge();renderMonthTabs();renderDayTabs();renderExercises();
+  updateBadge();renderMonthTabs();renderDayTabs();renderExercises();renderDietMeals();
 }
 fit('tokenBadge').onclick=()=>promptVip();
 fit('tokenForm').onsubmit=async e=>{

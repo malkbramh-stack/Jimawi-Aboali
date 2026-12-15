@@ -163,3 +163,5 @@ body.gymWide .sessionHero:before{background:none}
 body.gymWide .gymBackdrop{background-size:cover;background-position:19% center}
 body.gymWide .gymBackdrop #gymFilm{object-fit:contain;object-position:center top;mask-image:none;background:transparent}
 }
+.training.vipLocked > :not(.planBar,#workoutList){display:none}
+.vipLocked #workoutList button{width:100%;margin-top:18px;background:#bafa4a;color:#161f0b}
