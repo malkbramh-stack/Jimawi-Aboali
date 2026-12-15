@@ -3,7 +3,7 @@
  * يوفر العمل أوفلاين (Offline-First) للتطبيق.
  * يتطلب سياقًا آمنًا (HTTPS أو http://localhost) ليعمل.
  */
-const CACHE_NAME = "jimawi-aboali-offline-v36";
+const CACHE_NAME = "jimawi-aboali-offline-v37";
 const CACHE_PREFIX = "jimawi-aboali-offline-";
 const ASSETS = [
   "./",
