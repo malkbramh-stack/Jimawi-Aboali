@@ -111,9 +111,11 @@ async function team(req,res){
   try {
     let body='';req.setEncoding('utf8');
     for await(const part of req){body+=part;if(body.length>2048)return fail(413);}
-    const {room,text,action,goal}=JSON.parse(body);
+    const params=JSON.parse(body);
+    if(!require('./policy.cjs').validInput('team',params))return fail(400);
+    const {room,text,action,goal}=params;
     const name=require('./community').account(req);
-    if(action!=='read'&&!name)return fail(401);
+    if(!name)return fail(401);
     if(typeof room!=='string'||! /^[a-f0-9-]{36}$/.test(room))return fail(400);
     const r=rooms.get(room)||{events:[],goal:'',scores:[]};
     if(action!=='read'){
@@ -134,6 +136,16 @@ async function team(req,res){
 }
 function handleRequest(req, res) {
   securityHeaders(res);
+  if(req.url!=='/healthz'&&process.env.NODE_ENV==='production'&&!req.socket.encrypted&&
+    !(process.env.RENDER==='true'&&req.headers['x-forwarded-proto']==='https')){
+    return res.writeHead(403).end('HTTPS required');
+  }
+  if(req.method!=='GET'&&req.method!=='HEAD'&&req.headers.origin){
+    const hosts=[req.headers.host];
+    if(process.env.ARENA_PREVIEW)hosts.push(req.headers['x-forwarded-host']?.split(',')[0].trim());
+    if(!hosts.some(h=>h&&(req.headers.origin==='https://'+h||
+      (process.env.NODE_ENV!=='production'&&req.headers.origin==='http://'+h))))return res.writeHead(403).end();
+  }
   if(/^\/api\/music(?:\/[a-f0-9-]{36})?$/.test(req.url))return require("./community").music(req,res);
   if(req.url==='/healthz' && req.method==='GET'){
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});

@@ -4,6 +4,7 @@ module.exports=function(server,account,rooms){
   const wss=new WebSocketServer({server,path:'/live',maxPayload:65536});
   wss.on('connection',(socket,req)=>{
     const name=account(req);
+    if(process.env.NODE_ENV==="production"&&!req.socket.encrypted&&!(process.env.RENDER==="true"&&req.headers["x-forwarded-proto"]==="https"))return socket.close(4403);
     const hosts=[req.headers.host];
     if(process.env.ARENA_PREVIEW&&req.headers['x-forwarded-host'])hosts.push(req.headers['x-forwarded-host'].split(',')[0].trim());
     if(!name)return socket.close(4401,'Login required');

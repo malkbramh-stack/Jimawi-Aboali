@@ -1,3 +1,4 @@
+const policy=require('./policy.cjs');
 const identity=require('./identity.cjs');
 const fs=require('node:fs');
 const file=require('node:path').join(process.env.JIMAWI_DATA_DIR||require('node:os').homedir(),'.jimawi-community.json');
@@ -11,7 +12,7 @@ function account(req){
 }
 setInterval(()=>{
   for(const [k,v] of sessions)if(v.until<Date.now())sessions.delete(k);
-  attempts.clear();
+  policy.clean(attempts);
 },60000).unref();
 function save(next){fs.writeFileSync(file+'.tmp',JSON.stringify(next),{mode:0o600});fs.renameSync(file+'.tmp',file);db=next;}
 async function authenticate(req,res,params,fail){
@@ -22,9 +23,9 @@ async function authenticate(req,res,params,fail){
   if(action==='logout'){
     sessions.delete(req.headers.cookie?.match(/(?:^|; *)jimawi=([a-f0-9]{64})/)?.[1]);cookie('');return res.end('{}');
   }
-  const ip=req.socket.remoteAddress;attempts.set(ip,(attempts.get(ip)||0)+1);
-  if(attempts.get(ip)>20)return fail('انتظر دقيقة قبل المحاولة مجددًا');
-  if(typeof name!=='string'||! /^[\p{L}\p{N}_]{2,24}$/u.test(name)||typeof password!=='string'||password.length<8||password.length>128)return fail('اسم من ٢ إلى ٢٤ حرفًا أو رقمًا بدون مسافات وكلمة مرور من ٨ إلى ١٢٨ حرفًا');
+  const ip=process.env.RENDER==='true'?req.headers['x-forwarded-for']?.split(',').at(-1).trim()||req.socket.remoteAddress:req.socket.remoteAddress;
+  if(!policy.permit(attempts,ip))return fail('انتظر دقيقة قبل المحاولة مجددًا',429);
+  if(typeof name!=='string'||! /^[\p{L}\p{N}_]{2,24}$/u.test(name)||!policy.passwordOK(action,password))return fail('اسم من ٢ إلى ٢٤ حرفًا أو رقمًا بدون مسافات وكلمة مرور جديدة من ١٢ إلى ١٢٨ حرفًا');
   const lookup=()=>db.users.find(u=>u.name.toLowerCase()===name.toLowerCase());
   let user=lookup();
   const salt=user?.salt||crypto.randomBytes(16).toString('hex');
@@ -61,10 +62,11 @@ module.exports=async function community(req,res){
   }
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Type','application/json');
-  function fail(message){res.statusCode=400;res.end(JSON.stringify({message}));}
+  function fail(message,status=400){res.statusCode=status;res.end(JSON.stringify({message}));}
   try{
     let video,params;
     if(req.url==='/api/upload'){
+      if(!account(req))return fail('سجّل الدخول',401);
       const chunks=[];let size=0;
       for await(const part of req){size+=part.length;if(size>150*1024*1024)return fail('الحد ١٥٠ ميجابايت');chunks.push(part)}
       video=Buffer.concat(chunks);params={device:req.headers['x-device'],action:'upload'};
@@ -73,9 +75,11 @@ module.exports=async function community(req,res){
       let body='';req.setEncoding('utf8');
       for await(const chunk of req){body+=chunk;if(body.length>150000)return fail('الطلب طويل');}
       params=JSON.parse(body);
+      if(!policy.validInput('community',params))return fail('تحقق من البيانات');
     }
     const {action,target,url}=params;
     if(['register','login','logout'].includes(action))return await authenticate(req,res,params,fail);
+    if(!account(req))return action==='read'?res.end(JSON.stringify({users:[],posts:[],messages:[],friends:[],requests:[],inbox:[]})):fail('سجّل الدخول',401);
     const next=action==='read'?db:structuredClone(db);
     const {users,posts}=next;
     const me=users.find(u=>u.name===account(req));
@@ -96,7 +100,7 @@ module.exports=async function community(req,res){
       }
     }
     if(next!==db)save(next);
-    res.end(JSON.stringify({me:me?.name,messages:me?.messages||[],prefs:{noDM:!!me?.noDM,hideLikes:!!me?.hideLikes,noRequests:!!me?.noRequests},requests:me?.requests||[],friends:me?.friends||[],inbox:me?.inbox||[],users:users.map(u=>({name:u.name,follows:u.follows,profile:u.profile,live:broadcasts.has(u.name),reposts:u.repost||[],likes:u.hideLikes&&u!==me?[]:u.like||[]})),posts}));
+    res.end(JSON.stringify(policy.communityView(me,users,posts,name=>broadcasts.has(name))));
   }catch{fail('تعذر تحديث المجتمع');}
 };
 

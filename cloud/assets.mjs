@@ -1,7 +1,15 @@
-import {cpSync,mkdirSync} from 'node:fs';
+import {cpSync,mkdirSync,rmSync,lstatSync} from 'node:fs';
+import {basename} from 'node:path';
+// Rebuild only the generated public directory. Never carry stale files forward.
+rmSync('dist',{recursive:true,force:true});
 mkdirSync('dist',{recursive:true});
-for (const name of ['index.html','dashboard','sw.js','exercise-media.js','ex-img','videos','logo.png','logo-192.png','manifest.webmanifest','_headers','sitemap.xml','robots.txt']) {
-  cpSync(name,'dist/'+name,{recursive:true});
+for (const name of ['dashboard/plan.js','dashboard/style.css','dashboard/cairo.woff2','dashboard/hero.jpg','dashboard/OFL.txt','sw.js','exercise-media.js','ex-img','videos','logo.png','logo-192.png','manifest.webmanifest','_headers','sitemap.xml','robots.txt']) {
+  cpSync(name,'dist/'+name,{recursive:true,filter:src=>{
+    const stat=lstatSync(src);
+    if(stat.isSymbolicLink())return false;
+    if(src===name)return true;
+    return stat.isFile()&&/^[\w-]+\.(jpg|png|webp|mp4)$/i.test(basename(src));
+  }});
 }
 import {readFileSync,writeFileSync} from 'node:fs';
 const html=readFileSync('index.html','utf8').replace('<html ','<html data-worker ')
