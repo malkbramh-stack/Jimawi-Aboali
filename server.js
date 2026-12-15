@@ -137,6 +137,7 @@ function handleRequest(req, res) {
   }
   if((req.url==="/api/upload" && req.method==="POST")||(req.method==="GET" && /^\/media\/[a-f0-9-]{36}\.mp4$/.test(req.url))) return require("./community")(req,res);
   if(req.url==="/api/community" && req.method==="POST") return require("./community")(req,res);
+  if(req.url==="/api/coach" && req.method==="POST") return require("./deepseek")(req,res);
   if(req.url==="/api/team" && req.method==="POST") return team(req,res);
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" });

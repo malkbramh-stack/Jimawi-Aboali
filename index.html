@@ -1891,7 +1891,7 @@
         <select id="chatProvider" onchange="onChatProviderChange()">
           <option value="local">بدون سحابة (رد محلي فوري)</option>
           <option value="openai">OpenAI</option>
-          <option value="deepseek">DeepSeek</option>
+          <option value="deepseek">DeepSeek · مدرب جيمّاوي (الخادم)</option>
           <option value="groq">Groq</option>
           <option value="openrouter">OpenRouter</option>
           <option value="custom">مخصص (OpenAI-compatible)</option>
@@ -1909,7 +1909,7 @@
       <button class="btn-accent" onclick="saveChatSettings()">حفظ الإعدادات</button>
       <button class="btn-muted" onclick="clearChatHistory()">مسح سجل المحادثة</button>
       <div class="chat-note">
-        يُحفظ المفتاح في متصفحك فقط (localStorage) ولا يُرسَل لأي جهة غير المزوّد الذي تختاره.
+        مدرب DeepSeek يرسل سؤالك الحالي فقط عبر الخادم ويحتاج تسجيل دخول. لا تدخل مفتاحًا له هنا. للمزوّدين الآخرين، يُحفظ المفتاح في متصفحك فقط (localStorage) ولا يُرسَل لأي جهة غير المزوّد الذي تختاره.
         بدون مفتاح يعمل المساعد محليًا بالإجابات المضمّنة في التطبيق (التمارين + الأنظمة الغذائية + السعرات).
       </div>
     </div>
@@ -3044,7 +3044,7 @@
     const CHAT_PROVIDERS = {
       local:   { baseUrl: "", model: "" },
       openai:  { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
-      deepseek:{ baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
+      deepseek:{},
       groq:    { baseUrl: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
       openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "deepseek/deepseek-chat" },
       custom:  { baseUrl: "", model: "" }
@@ -3104,11 +3104,20 @@
         document.getElementById("chatBaseUrl").value = chatCfg.baseUrl || "";
         document.getElementById("chatApiKey").value = chatCfg.apiKey || "";
         document.getElementById("chatModel").value = chatCfg.model || "";
+        updateCoachFields();
       }
     }
 
+    function updateCoachFields(){
+      const managed=document.getElementById('chatProvider').value==='deepseek';
+      for(const id of ['chatBaseUrl','chatApiKey','chatModel']){
+        const input=document.getElementById(id);input.closest('label').hidden=managed;
+        if(managed)input.value='';
+      }
+    }
     function onChatProviderChange() {
       const p = document.getElementById("chatProvider").value;
+      updateCoachFields();
       const preset = CHAT_PROVIDERS[p] || {};
       document.getElementById("chatBaseUrl").value = preset.baseUrl || "";
       document.getElementById("chatModel").value = preset.model || "";
@@ -3236,6 +3245,15 @@
       box.appendChild(typing);
       box.scrollTop = box.scrollHeight;
 
+      if(chatCfg.provider==='deepseek'){
+        try{
+          const res=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+          const result=await res.json();if(!res.ok)throw Error(result.message||'الخدمة غير متاحة');
+          pushChat('bot',result.answer);
+        }catch(err){pushChat('error',`${err.message} · الرد التالي محلي`);pushChat('bot',localAnswer(q))}
+        finally{typing.remove()}
+        return false;
+      }
       if (chatCfg.provider && chatCfg.provider !== "local" && chatCfg.apiKey && chatCfg.baseUrl) {
         try {
           const answer = await cloudAnswer(q);
