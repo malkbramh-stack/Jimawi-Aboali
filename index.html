@@ -2018,13 +2018,16 @@
     })();
     </script>
     <section class="card">
-      <h2>النظام الغذائي اليومي</h2>
+      <h2>النظام الغذائي اليومي · VIP</h2>
+      <button id="unlockDiet" class="primaryFit" onclick="promptVip('خطط التغذية اليومية متاحة لمشتركي VIP فقط.')">🔒 تفعيل الاشتراك لفتح النظام الغذائي</button>
+      <div id="dietContent" hidden>
       <div class="tabs" id="dietGoalTabs">
         <button class="active" data-diet="bulk" onclick="setDietGoal('bulk', this)">تضخيم عضلي</button>
         <button data-diet="cut" onclick="setDietGoal('cut', this)">تنشيف وحرق دهون</button>
         <button data-diet="maintain" onclick="setDietGoal('maintain', this)">ثبات ولياقة</button>
       </div>
       <div id="dietMealsList"></div>
+      </div>
     </section>
 
     <section class="card">
@@ -2505,7 +2508,7 @@
       el.innerHTML = "";
       monthConfig.forEach(m => {
         const btn = document.createElement("button");
-        const locked=m!==monthConfig[0]&&!hasVip();
+        const locked=!hasVip();
         btn.textContent=m.label;
         if(locked){btn.classList.add('locked');btn.setAttribute('aria-label',m.label+' · مقفل');}
         btn.classList.toggle('active',m===activeMonthObj);
@@ -2519,7 +2522,7 @@
           renderDayTabs();
           renderExercises();
         };
-        btn.onclick=()=>m===monthConfig[0]||hasVip()?selectPhase():promptVip(`${m.label} متاح لمشتركي VIP. الشهر الأول مجاني بالكامل.`,selectPhase);
+        btn.onclick=()=>hasVip()?selectPhase():promptVip(`${m.label} متاح لمشتركي VIP.`,selectPhase);
         el.appendChild(btn);
       });
       document.getElementById("monthNotes").value = notesMap[activeMonthObj.key] || "";
@@ -2558,6 +2561,15 @@
     }
 
     function renderExercises() {
+      const locked=!hasVip();
+      document.querySelector('.training').classList.toggle('vipLocked',locked);
+      if(locked){
+        fit('monthBadge').textContent='جميع شهور التدريب للمشتركين فقط';
+        fit('dayProgress').textContent='فعّل اشتراكك لعرض جدولك';
+        fit('percentDone').textContent='';fit('workoutProgress').value=0;
+        fit('workoutList').replaceChildren(actionButton('فتح جدول التمارين · VIP',()=>promptVip()));
+        return;
+      }
       checkDay();
       localStorage.setItem('jimawi.activeDay',JSON.stringify([activeMonthObj.key,activeDay]));
       const listEl = document.getElementById("workoutList");
@@ -3105,6 +3117,10 @@
     function renderDietMeals() {
       const list = document.getElementById("dietMealsList");
       list.innerHTML = "";
+      const active=hasVip();
+      fit('unlockDiet').hidden=active;
+      fit('dietContent').hidden=!active;
+      if(!active)return;
       (dietPlans[activeDietGoal] || []).forEach(m => {
         const key = `${activeDietGoal}-${m.id}`;
         const isDone = mealsDoneSet.has(key);
@@ -3449,6 +3465,7 @@
 
       // 2) تمرين اليوم
       if (/(تمرين|جدول|اليوم|النهاردة)/.test(text)) {
+        if(!hasVip())return 'جدول التمارين متاح لمشتركي VIP فقط.';
         const day = activeDay || "";
         const groups = (activeMonthObj && activeMonthObj.data && activeMonthObj.data[day]) || [];
         if (groups.length) {
@@ -3458,6 +3475,7 @@
 
       // 3) سعرات / حساب
       if (/(سعرات|سعر|كالوريز|احسب|حساب|وزن|طول|عمر|بروتين|دايت|خطة أكل|أكل|غذائ|وجبة|تنشيف|تضخيم|ثبات)/.test(text)) {
+        if(!hasVip())return 'النظام الغذائي اليومي متاح لمشتركي VIP فقط.';
         const goalNames = { bulk: "تضخيم عضلي", cut: "تنشيف وحرق دهون", maintain: "ثبات ولياقة" };
         const plan = dietPlans[activeDietGoal] || dietPlans.maintain;
         const goalName = goalNames[activeDietGoal] || "ثبات ولياقة";
