@@ -1,8 +1,9 @@
+import policy from '../policy.cjs';
 import {monthConfig,dietPlans} from './catalog.generated.mjs';
 import identity from '../identity.cjs';
 import {DurableObject} from 'cloudflare:workers';
 import change from '../social.cjs';
-const json=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...headers}});
+const json=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store','Strict-Transport-Security':'max-age=31536000','X-Content-Type-Options':'nosniff',...headers}});
 const fail=(message,status=400)=>json({message},status);
 const enc=new TextEncoder();
 const hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
@@ -99,7 +100,7 @@ async function login(db,params,token,club,ip){
     await db.prepare('DELETE FROM sessions WHERE digest=?').bind(await hash(token)).run();
     return json({},200,cookie());
   }
-  if(typeof name!=='string'||!/^[_\p{L}\p{N}]{2,24}$/u.test(name)||typeof password!=='string'||password.length<8||password.length>128)return fail('تحقق من الاسم وكلمة المرور');
+  if(typeof name!=='string'||!/^[_\p{L}\p{N}]{2,24}$/u.test(name)||!policy.passwordOK(action,password))return fail('تحقق من الاسم وكلمة المرور');
   if(!await club.allow(await hash(ip)))return fail('حاول بعد دقيقة',429);
   const id=name.toLowerCase();
   if(action==='register'&&(!identity.validHandle(name)||identity.key(name)===owner))return fail('اسم محجوز');
@@ -125,7 +126,10 @@ async function login(db,params,token,club,ip){
 }
 export default {
   async fetch(req,env){
+    const redirect=policy.transport(req.url,req.method);
+    if(redirect)return redirect;
     const {pathname,origin}=new URL(req.url);
+    if(!pathname.startsWith('/api/')&&!['/live','/healthz'].includes(pathname))return env.ASSETS.fetch(req);
     try{
       if(req.headers.has('Origin')&&req.headers.get('Origin')!==origin)return fail('غير مسموح',403);
       if(pathname==='/api/music'&&req.method==='GET')return json({songs:[]});
@@ -142,19 +146,30 @@ export default {
         return club.fetch('https://club.internal/live',{headers:{Upgrade:'websocket',identity:encodeURIComponent(account.name),expires:String(account.expires)}});
       }
       if(req.method!=='POST'||req.headers.get('Content-Type')!=='application/json'||Number(req.headers.get('Content-Length'))>150000)return fail('طلب غير صالح');
-      const params=await req.json();
+      const reader=req.body?.getReader();
+      if(!reader)return fail('طلب غير صالح');
+      const decoder=new TextDecoder();let raw='',bytes=0,params;
+      for(;;){
+        const {done,value}=await reader.read();if(done)break;
+        bytes+=value.byteLength;
+        if(bytes>150000){await reader.cancel();return fail('الطلب طويل',413)}
+        raw+=decoder.decode(value,{stream:true});
+      }
+      try{params=JSON.parse(raw+decoder.decode())}catch{return fail('طلب غير صالح')}
+      if(!policy.validInput(pathname.slice(5),params))return fail('تحقق من البيانات');
       if(pathname==='/api/vip')return await subscriptions(db,account,params,club);
       if(account){delete account.untilMs;delete account.sinceMs;}
       if(pathname==='/api/team'){
-        if(params.action!=='read'&&!account)return fail('سجّل الدخول',401);
+        if(!account)return fail('سجّل الدخول',401);
         return json(await club.team({...params,name:account?.name}));
       }
       if(params.action==='profile'&&account&&typeof params.display==='string'&&
         await db.prepare('SELECT 1 FROM handles WHERE canonical=? AND id<>?').bind(identity.key(params.display),account.name.toLowerCase()).first())return fail('اسم العرض يطابق معرّف شخص آخر');
       if(['register','login','logout'].includes(params.action))return await login(db,params,token,club,req.headers.get('CF-Connecting-IP')||'local');
+      if(!account)return params.action==='read'?json({users:[],posts:[],messages:[],friends:[],requests:[],inbox:[]}):fail('سجّل الدخول',401);
       const result=await club.community(account,params);
       return json(result,result.message?400:200);
-    }catch(error){console.error(error.name);return fail('تعذر تنفيذ الطلب. حاول لاحقًا.',503)}
+    }catch{return fail('تعذر تنفيذ الطلب. حاول لاحقًا.',503)}
   }
 };
 
@@ -167,8 +182,8 @@ export class Club extends DurableObject {
   }
   allow(ip){
     const minute=Math.floor(Date.now()/60000);
-    if(this.minute!==minute){this.minute=minute;this.attempts.clear()}
-    const count=(this.attempts.get(ip)||0)+1;this.attempts.set(ip,count);return count<=20;
+    if(this.minute!==minute){this.minute=minute;policy.clean(this.attempts)}
+    return policy.permit(this.attempts,ip);
   }
   // Chat refreshes need only the caller's record. Sending touches two rows.
   direct(account,params){
@@ -207,7 +222,7 @@ export class Club extends DurableObject {
       if(['publish','remove'].includes(params.action))this.ctx.storage.kv.put('posts',posts);
     });
     const live=new Set(this.ctx.getWebSockets().map(ws=>ws.deserializeAttachment()).filter(a=>a.room===a.name).map(a=>a.name));
-    return {me:me?.name,messages:me?.messages||[],prefs:{noDM:!!me?.noDM,hideLikes:!!me?.hideLikes,noRequests:!!me?.noRequests},requests:me?.requests||[],friends:me?.friends||[],inbox:me?.inbox||[],users:users.map(u=>({name:u.name,follows:u.follows,profile:u.profile,live:live.has(u.name),reposts:u.repost||[],likes:u.hideLikes&&u!==me?[]:u.like||[]})),posts};
+    return policy.communityView(me,users,posts,name=>live.has(name));
   }
   async fetch(req){
     const [client,ws]=Object.values(new WebSocketPair());
@@ -221,7 +236,9 @@ export class Club extends DurableObject {
   webSocketMessage(ws,raw){
     const a=ws.deserializeAttachment();
     if(typeof raw!=='string'||raw.length>65536||a.expires<=Date.now())return ws.close(1008);
-    const {action,target,data}=JSON.parse(raw);
+    let event;try{event=JSON.parse(raw)}catch{return ws.close(1008)}
+    if(!event||typeof event.action!=="string"||(event.target!=null&&(typeof event.target!=="string"||event.target.length>24)))return ws.close(1008);
+    const {action,target,data}=event;
     const sockets=this.ctx.getWebSockets().filter(s=>s.readyState===1);
     const find=(room,name)=>sockets.find(s=>{const b=s.deserializeAttachment();return b.room===room&&b.name===name});
     if(!a.room){

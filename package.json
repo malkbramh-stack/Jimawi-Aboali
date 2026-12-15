@@ -8,10 +8,11 @@
     "https": "HTTPS=1 node server.js",
     "assist": "node deepseek.js",
     "cf:dev": "wrangler dev --local",
-    "cf:deploy": "wrangler deploy"
+    "cf:deploy": "wrangler deploy",
+    "test": "node --test tests/*.test.cjs"
   },
   "engines": {
-    "node": ">=20.8.1"
+    "node": ">=22.19.0"
   },
   "dependencies": {
     "mp4box": "^2.3.0",
@@ -19,6 +20,6 @@
     "ws": "^8.23.2"
   },
   "devDependencies": {
-    "wrangler": "^4.65.0"
+    "wrangler": "^4.173.1"
   }
 }

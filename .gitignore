@@ -11,3 +11,10 @@ dist/
 .dev.vars
 .env
 /cloud/catalog.generated.mjs
+
+.env.*
+.dev.vars.*
+*.pem
+*.key
+*.sqlite*
+*.log

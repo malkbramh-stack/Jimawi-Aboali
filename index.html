@@ -1350,6 +1350,7 @@
             const part=el(id);part.disabled=part.hidden=registering?n!==step:n===0;
           });
           repeat.disabled=el('regRepeat').hidden=!registering;
+          secret.minLength=registering?12:8;secret.placeholder=registering?'١٢ حرفًا على الأقل':'كلمة المرور';
           secret.autocomplete=registering?'new-password':'current-password';
           el('regProgress').hidden=!registering;el('regProgress').value=step+1;
           el('regCount').textContent=registering?`الخطوة ${step+1} من 3`:'';
