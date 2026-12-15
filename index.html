@@ -961,6 +961,7 @@
     <dialog class="fitDialog" id="ownerPanel" aria-label="إدارة الاشتراكات">
       <button class="xClose" onclick="this.closest('dialog').close()">إغلاق</button>
       <h2>إدارة المشتركين</h2>
+      <p>اختر جدولًا ونظامًا للكود الجديد بعد تأكيد الدفع يدويًا.</p><div id="passChoice"></div>
       <button id="issuePass">إنشاء كود لشهر واحد</button>
       <input readonly id="issuedPass" dir="ltr" placeholder="انسخ الكود قبل إغلاق الصفحة" onclick="this.select()">
       <p id="vipExpired" role="status"></p><div id="vipUsers"></div>
@@ -2508,7 +2509,7 @@
       el.innerHTML = "";
       monthConfig.forEach(m => {
         const btn = document.createElement("button");
-        const locked=!hasVip();
+        const locked=!canOpenMonth(m);
         btn.textContent=m.label;
         if(locked){btn.classList.add('locked');btn.setAttribute('aria-label',m.label+' · مقفل');}
         btn.classList.toggle('active',m===activeMonthObj);
@@ -2522,7 +2523,11 @@
           renderDayTabs();
           renderExercises();
         };
-        btn.onclick=()=>hasVip()?selectPhase():promptVip(`${m.label} متاح لمشتركي VIP.`,selectPhase);
+        btn.onclick=()=>{
+          if(canOpenMonth(m))selectPhase();
+          else if(hasVip())alert('هذا الجدول غير مخصص لك. تواصل مع المدير لتغييره.');
+          else promptVip('فعّل اشتراكك لفتح الجدول المحدد لك.');
+        };
         el.appendChild(btn);
       });
       document.getElementById("monthNotes").value = notesMap[activeMonthObj.key] || "";
@@ -3108,6 +3113,7 @@
     }
 
     function setDietGoal(goalKey, btnEl) {
+      if(!hasVip()||!dietPlans[goalKey])return;
       activeDietGoal = goalKey;
       document.querySelectorAll("#dietGoalTabs button").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
@@ -3120,6 +3126,10 @@
       const active=hasVip();
       fit('unlockDiet').hidden=active;
       fit('dietContent').hidden=!active;
+      for(const button of document.querySelectorAll('#dietGoalTabs button')){
+        button.hidden=!dietPlans[button.dataset.diet];
+        button.classList.toggle('active',button.dataset.diet===activeDietGoal);
+      }
       if(!active)return;
       (dietPlans[activeDietGoal] || []).forEach(m => {
         const key = `${activeDietGoal}-${m.id}`;

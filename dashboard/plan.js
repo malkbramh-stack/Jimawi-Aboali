@@ -8,6 +8,36 @@ async function vipRequest(action,fields={}){
   if(!res.ok)throw Error(data.message||'تعذر الاتصال');
   return data;
 }
+const allowedMonths=new Set();
+const canOpenMonth=m=>hasVip()&&(!managed||allowedMonths.has(m.key));
+function packagePicker(parent,selected={}){
+  const select=(label,entries,value)=>{
+    const field=document.createElement('select');field.setAttribute('aria-label',label);
+    for(const [key,text] of entries)field.add(new Option(text,key));
+    if(value)field.value=value;
+    parent.append(field);return field;
+  };
+  const phase=select('جدول التدريب',monthConfig.map(m=>[m.key,m.label]),selected.phase);
+  const diet=select('النظام الغذائي',[['bulk','تضخيم عضلي'],['cut','تنشيف وحرق دهون'],['maintain','ثبات ولياقة']],selected.diet);
+  return ()=>({phase:phase.value,diet:diet.value});
+}
+const passChoice=packagePicker(fit('passChoice'));
+function applyCatalog(months,meals){
+  allowedMonths.clear();
+  for(const m of monthConfig){
+    const source=months.find(x=>x.key===m.key);
+    if(source)allowedMonths.add(m.key);
+    m.data=source?.data||Object.fromEntries(Object.keys(m.data).map(day=>[day,[]]));
+  }
+  for(const goal of Object.keys(dietPlans))delete dietPlans[goal];
+  Object.assign(dietPlans,meals);
+  if(!dietPlans[activeDietGoal])activeDietGoal=Object.keys(meals)[0]||'bulk';
+  if(months.length&&!allowedMonths.has(activeMonthObj.key)){
+    activeMonthObj=monthConfig.find(m=>allowedMonths.has(m.key));
+    activeDay=Object.keys(activeMonthObj.data)[0];
+    fit('liftDialog').close();
+  }
+}
 function ownerList({users,now}){
   const list=fit('vipUsers');list.replaceChildren();
   const date=t=>new Date(t).toLocaleString('ar-EG');
@@ -19,11 +49,13 @@ function ownerList({users,now}){
     info.textContent=u.untilMs?`${date(u.sinceMs)} — ${date(u.untilMs)} · `+(active?`متبقي ${Math.ceil((u.untilMs-now)/86400000)} يوم`:'منتهي'):'بدون اشتراك';
     if(u.untilMs&&!active)expired.push(u.name);
     row.append(title,info);
+    const choice=packagePicker(row,u);
     const control=(text,action)=>actionButton(text,async()=>{
       if(!confirm(`${text} — @${u.name}؟`))return;
-      try{ownerList(await vipRequest(action,{target:u.id}))}catch(e){alert(e.message)}
+      try{ownerList(await vipRequest(action,{target:u.id,...choice()}))}catch(e){alert(e.message)}
     });
     if(!u.blocked)row.append(control(active?'تمديد شهر':'تفعيل شهر','grant'));
+    if(active&&!u.blocked)row.append(control('حفظ الاختيار بدون تمديد','assign'));
     if(active)row.append(control('إيقاف الاشتراك','stop'));
     row.append(control(u.blocked?'فك الحظر':'حظر الحساب',u.blocked?'allow':'block'));
     list.append(row);
@@ -35,23 +67,24 @@ function ownerList({users,now}){
     alert(sessionStorage.vipAlert);
   }
 }
-fit('ownerBtn').onclick=()=>{fit('ownerPanel').showModal();syncVip()};
+fit('ownerBtn').onclick=()=>{fit('ownerPanel').showModal();vipRequest('list').then(ownerList).catch(e=>alert(e.message))};
 fit('issuePass').onclick=async()=>{
-  try{fit('issuedPass').value=(await vipRequest('issue')).code}catch(e){alert(e.message)}
+  try{fit('issuedPass').value=(await vipRequest('issue',passChoice())).code}catch(e){alert(e.message)}
 };
 async function syncVip(){
   if(!managed)return;
-  const previous=cloudActive;
+  const previous=cloudActive,oldChoice=[...allowedMonths].join()+Object.keys(dietPlans).join();
   try{
     const status=await vipRequest('status');
     showDates(status.sinceMs,status.untilMs);cloudActive=status.active;isOwner=status.admin;
-    if(isOwner)ownerList(await vipRequest('list'));
-  }catch{showDates();cloudActive=false;isOwner=false}
+    applyCatalog(status.months||[],status.meals||{});
+    if(isOwner&&!fit('ownerPanel').open)ownerList(await vipRequest('list'));
+  }catch{applyCatalog([],{});showDates();cloudActive=false;isOwner=false}
   fit('ownerBtn').hidden=!isOwner;
   if(!isOwner){fit('ownerPanel').close();fit('vipUsers').replaceChildren();fit('issuedPass').value='';fit('vipExpired').textContent=''}
-  if(previous!==cloudActive){
+  if(previous!==cloudActive||oldChoice!==[...allowedMonths].join()+Object.keys(dietPlans).join()){
     refreshAccess();
-    if(previous)promptVip('الاشتراك غير متاح. تحقق من الاتصال وتسجيل الدخول أو تواصل مع المدير.');
+    if(previous&&!cloudActive)promptVip('الاشتراك غير متاح. تحقق من الاتصال وتسجيل الدخول أو تواصل مع المدير.');
   }
 }
 if(managed){
@@ -110,7 +143,7 @@ function promptVip(reason, action){
   fit('relock').hidden=managed||!active;
   fit('tokenValue').value='';
   fit('tokenError').textContent='';
-  fit('tokenReason').textContent=active?'كل الشهور وأدوات التخصيص متاحة على هذا الجهاز.':reason||'افتح جميع الشهور وأضف تمارينك الخاصة.';
+  fit('tokenReason').textContent=active?'اشتراكك مفعّل. لتغيير جدولك أو نظامك الغذائي تواصل مع المدير.':reason||'افتح جدولك ونظامك الغذائي وأضف تمارينك الخاصة.';
   const until=managed?null:active?Number(localStorage.getItem(expiryKey)):nextMonth();
   if(!managed)fit('expiryDate').textContent=(active?'ينتهي اشتراكك في ':'لو فعّلت كودًا جديدًا الآن، ينتهي اشتراكك في ')+new Date(until).toLocaleString('ar-EG',{dateStyle:'long',timeStyle:'short'});
   fit('notifyVip').hidden=managed||!window.Notification||!navigator.serviceWorker||Notification.permission==='granted';

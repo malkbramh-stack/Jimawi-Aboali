@@ -165,3 +165,5 @@ body.gymWide .gymBackdrop #gymFilm{object-fit:contain;object-position:center top
 }
 .training.vipLocked > :not(.planBar,#workoutList){display:none}
 .vipLocked #workoutList button{width:100%;margin-top:18px;background:#bafa4a;color:#161f0b}
+#ownerPanel select{width:48%;margin:5px 1%;padding:9px;border-radius:9px;background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
+#dietGoalTabs button[hidden]{display:none}
