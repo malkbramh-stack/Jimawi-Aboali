@@ -129,3 +129,5 @@ module.exports=async function community(req,res){
 };
 
 module.exports.attach=server=>require('./live')(server,account,broadcasts);
+
+module.exports.signedIn=req=>Boolean(account(req));

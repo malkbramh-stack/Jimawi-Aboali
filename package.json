@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "https": "HTTPS=1 node server.js"
+    "https": "HTTPS=1 node server.js",
+    "assist": "node deepseek.js"
   },
   "engines": {
     "node": ">=20.8.1"

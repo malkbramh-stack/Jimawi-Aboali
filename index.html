@@ -900,6 +900,12 @@
     #memberForm #memberSubmit{min-height:48px;border-radius:14px;font-size:17px;font-weight:bold}
     #memberBox #memberSwitch{width:100%;padding:18px;border-radius:0;border-top:1px solid #ffffff24}
     @media(max-width:520px){#memberBox{height:100dvh;border-radius:0}}
+    #clipFinder{height:min(86dvh,720px);text-align:right}
+    #clipFinder h2{color:#ffda97}
+    #clipFinder input{width:100%;padding:14px;background:#282540;color:white;border:1px solid #8373bd;border-radius:14px}
+    #clipFinder button{background:#342953;color:#fff;border:none;margin:4px;padding:10px;border-radius:14px}
+    #clipFinder #clipResults button{display:block;width:100%;margin:6px 0;text-align:right;padding:14px;background:#242338}
+    #clipTotal{color:#ffd38a}
   </style>
 </head>
 <body>
@@ -1140,6 +1146,12 @@
         <p id="proMessage" role="status"></p>
         <div class="proRow" id="proTabs"><button>▦ فيديوهاتي</button><button>♥ أعجبني</button><button>◆ المحفوظات</button></div>
         <div id="proGrid"></div>
+      </dialog>
+      <dialog class="studio" id="clipFinder" aria-label="اكتشف التمارين">
+        <button onclick="this.closest('dialog').close()">→ رجوع</button>
+        <h2>اكتشف التمارين</h2>
+        <input type="search" id="clipQuery" placeholder="اسم التمرين أو @الناشر" aria-label="بحث في الريلز">
+        <div id="clipTopics"></div><p id="clipTotal" aria-live="polite"></p><div id="clipResults"></div>
       </dialog>
       <dialog id="sportViewer" aria-label="فيديوهات الرياضة">
         <div id="sportScreen">
@@ -1632,12 +1644,25 @@
 
         el('feedSaved').onclick=()=>{if(!fullFeed)el('savedReels').click()};
         el('feedHome').onclick=el('feedAll').onclick=()=>{items=fullFeed||items;fullFeed=null;i=0;show()};
+        const finder=el('clipFinder'),queryBox=el('clipQuery');
+        const normalizeSearch=text=>text.toLowerCase().normalize('NFKC').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/[ً-ْـ@]/g,'').trim();
+        let resumeVideo;
+        function listClips(){
+          const results=el('clipResults'),query=normalizeSearch(queryBox.value);
+          results.replaceChildren();
+          items.forEach(([name,src,url],index)=>{
+            const author=state?.posts.find(p=>p.url===(url||src))?.author||(url?name:'Jimawi');
+            if(!normalizeSearch(name+' '+author).includes(query))return;
+            btn(results,`▶ ${name}  ·  @${author}`,()=>{resumeVideo=null;finder.close();i=index;show()});
+          });
+          el('clipTotal').textContent=results.childElementCount?`عدد النتائج: ${results.childElementCount}`:'مفيش نتائج، جرّب كلمة تانية';
+        }
+        for(const topic of ['الكل','سكوات','صدر','كتف','بايسبس','سحب'])btn(el('clipTopics'),topic,()=>{queryBox.value=topic==='الكل'?'':topic;listClips()});
+        queryBox.oninput=listClips;
+        finder.onclose=()=>{if(resumeVideo?.isConnected)resumeVideo.play().catch(()=>{})};
         el('findClip').onclick=()=>{
-          const query=prompt('ابحث عن تمرين مثل سكوات أو بايسبس')?.trim();
-          if(!query)return;
-          const index=items.findIndex(([name])=>name.includes(query));
-          if(index<0)return alert('لا يوجد تمرين بهذا الاسم في القائمة');
-          i=index;show();
+          const active=screen.querySelector('video');resumeVideo=active&&!active.paused?active:null;active?.pause();
+          queryBox.value='';listClips();finder.showModal();queryBox.focus();
         };
         let tap;
         function tapVideo(){
@@ -1882,37 +1907,14 @@
     <div class="chat-head">
         <strong>مساعد Jimawi-AboAli</strong>
       <span>
-        <button class="btn-muted" onclick="toggleChatSettings()" title="إعدادات السحابة">⚙️</button>
+        <button class="btn-muted" onclick="toggleChatSettings()" title="إعدادات المحادثة">⚙️</button>
         <button class="btn-muted" onclick="toggleChat()">✕</button>
       </span>
     </div>
     <div class="chat-settings" id="chatSettings" hidden>
-      <label>المزوّد
-        <select id="chatProvider" onchange="onChatProviderChange()">
-          <option value="local">بدون سحابة (رد محلي فوري)</option>
-          <option value="openai">OpenAI</option>
-          <option value="deepseek">DeepSeek</option>
-          <option value="groq">Groq</option>
-          <option value="openrouter">OpenRouter</option>
-          <option value="custom">مخصص (OpenAI-compatible)</option>
-        </select>
-      </label>
-      <label>العنوان الأساسي (Base URL)
-        <input id="chatBaseUrl" placeholder="https://api.openai.com/v1" autocomplete="off" />
-      </label>
-      <label>مفتاح API
-        <input id="chatApiKey" type="password" placeholder="sk-..." autocomplete="off" />
-      </label>
-      <label>النموذج
-        <input id="chatModel" placeholder="gpt-4o-mini" autocomplete="off" />
-      </label>
-      <button class="btn-accent" onclick="saveChatSettings()">حفظ الإعدادات</button>
       <button class="btn-muted" onclick="clearChatHistory()">مسح سجل المحادثة</button>
-      <div class="chat-note">
-        يُحفظ المفتاح في متصفحك فقط (localStorage) ولا يُرسَل لأي جهة غير المزوّد الذي تختاره.
-        بدون مفتاح يعمل المساعد محليًا بالإجابات المضمّنة في التطبيق (التمارين + الأنظمة الغذائية + السعرات).
-      </div>
     </div>
+    <label class="chat-note"><input type="checkbox" id="useCoach" style="width:auto"> استخدم DeepSeek عبر الخادم (للمسجلين). يُرسل السؤال الحالي فقط.</label>
     <div class="chat-messages" id="chatMessages"></div>
     <div class="chat-sugs" id="chatSugs">
       <button onclick="quickAsk(this)">ما تمرين اليوم؟</button>
@@ -1921,7 +1923,7 @@
       <button onclick="quickAsk(this)">اشرح تمرين سحب عالي</button>
     </div>
     <form class="chat-input-row" onsubmit="return sendChat(event)">
-      <input id="chatInput" placeholder="اكتب سؤالك..." autocomplete="off" />
+      <input id="chatInput" maxlength="1500" placeholder="اكتب سؤالك..." autocomplete="off" />
       <button class="btn-accent" type="submit">إرسال</button>
     </form>
   </div>
@@ -3041,30 +3043,16 @@
     /* ================= المساعد الذكي (محلي + سحابي) ================= */
     const CHAT_STORE_KEY = "jimawiChatCfg_v1";
     const CHAT_HISTORY_KEY = "jimawiChatHistory_v1";
-    const CHAT_PROVIDERS = {
-      local:   { baseUrl: "", model: "" },
-      openai:  { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
-      deepseek:{ baseUrl: "https://api.deepseek.com/v1", model: "deepseek-chat" },
-      groq:    { baseUrl: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
-      openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "deepseek/deepseek-chat" },
-      custom:  { baseUrl: "", model: "" }
-    };
-    let chatCfg = { provider: "local", baseUrl: "", apiKey: "", model: "" };
     let chatHistory = [];
 
     function loadChatCfg() {
       try {
-        const raw = localStorage.getItem(CHAT_STORE_KEY);
-        if (raw) chatCfg = Object.assign(chatCfg, JSON.parse(raw));
+        localStorage.removeItem(CHAT_STORE_KEY);
       } catch (_) {}
       try {
         const h = localStorage.getItem(CHAT_HISTORY_KEY);
         if (h) chatHistory = JSON.parse(h) || [];
       } catch (_) {}
-    }
-
-    function saveChatCfgToDisk() {
-      localStorage.setItem(CHAT_STORE_KEY, JSON.stringify(chatCfg));
     }
 
     function escHtml(s) {
@@ -3091,7 +3079,7 @@
       const p = document.getElementById("chatPanel");
       p.classList.toggle("open");
       if (p.classList.contains("open") && chatHistory.length === 0) {
-        pushChat("sys", "أهلاً، أنا مساعد Jimawi-AboAli.\nاسأل عن أي تمرين، نظام غذائي، أو حساب سعرات — أرد فورًا محليًا، ويمكنك تفعيل الردود السحابية من الإعدادات.");
+        pushChat("sys", "أهلاً، أنا مساعد Jimawi-AboAli.\nاسأل عن أي تمرين، نظام غذائي، أو حساب سعرات — أرد فورًا محليًا، ويمكنك اختيار المدرب السحابي أعلى المحادثة.");
         document.getElementById("chatInput").focus();
       }
     }
@@ -3099,29 +3087,6 @@
     function toggleChatSettings() {
       const s = document.getElementById("chatSettings");
       s.hidden = !s.hidden;
-      if (!s.hidden) {
-        document.getElementById("chatProvider").value = chatCfg.provider || "local";
-        document.getElementById("chatBaseUrl").value = chatCfg.baseUrl || "";
-        document.getElementById("chatApiKey").value = chatCfg.apiKey || "";
-        document.getElementById("chatModel").value = chatCfg.model || "";
-      }
-    }
-
-    function onChatProviderChange() {
-      const p = document.getElementById("chatProvider").value;
-      const preset = CHAT_PROVIDERS[p] || {};
-      document.getElementById("chatBaseUrl").value = preset.baseUrl || "";
-      document.getElementById("chatModel").value = preset.model || "";
-    }
-
-    function saveChatSettings() {
-      chatCfg.provider = document.getElementById("chatProvider").value;
-      chatCfg.baseUrl = document.getElementById("chatBaseUrl").value.trim();
-      chatCfg.apiKey = document.getElementById("chatApiKey").value.trim();
-      chatCfg.model = document.getElementById("chatModel").value.trim();
-      saveChatCfgToDisk();
-      const note = document.getElementById("chatSettings").querySelector(".chat-note");
-      note.textContent = "تم حفظ الإعدادات. " + (chatCfg.provider === "local" ? "الوضع: رد محلي." : `المزوّد: ${chatCfg.provider} — النموذج: ${chatCfg.model}.`);
     }
 
     function clearChatHistory() {
@@ -3135,20 +3100,6 @@
       const q = btn.textContent.trim();
       document.getElementById("chatInput").value = q;
       sendChat(new Event("submit"));
-    }
-
-    function buildSystemPrompt() {
-      // سياق التطبيق الحالي للمزوّد السحابي
-      const day = activeDay || "";
-      const groups = (activeMonthObj && activeMonthObj.data && activeMonthObj.data[day]) || [];
-      const exercises = groups.flatMap(g => g.items || []);
-      return [
-        "أنت مساعد تطبيق Jimawi-AboAli للتمارين والتغذية، تتحدث العربية الفصحى المبسطة.",
-        "أجب بإيجاز ووضوح وبخطوات عملية. أنت لا تقدم تشخيصًا طبيًا، وانصح باستشارة مختص عند الحاجة.",
-        `جدول اليوم (${day}): ${exercises.join("، ") || "غير متاح"}.`,
-        `النظام الغذائي الحالي: ${(dietPlans[activeDietGoal] || []).map(m => m.meal + ": " + m.desc).join(" | ")}.`,
-        "استخدم قاعدة بيانات التمارين المضمّنة (EXERCISE_GUIDES) لشرح أي تمرين بدقّة إن سُئلت عنه."
-      ].join("\n");
     }
 
     function localAnswer(q) {
@@ -3193,31 +3144,11 @@
 
       // 4) تثبيت/أوفلاين/مواضيع التطبيق
       if (/(أوفلاين|اوفلاين|بدون نت|تثبيت|ثيم|وضع|داكن|فاتح)/.test(text)) {
-        return "التطبيق يعمل أوفلاين بعد أول زيارة، ويدعم الوضع الداكن/الفاتح، ويمكن تثبيته على هاتفك من زر «تثبيت التطبيق». الاتصال بالسحابة يحتاج إنترنت وتفعيل مفتاح API من الإعدادات.";
+        return "التطبيق يعمل أوفلاين بعد أول زيارة، ويدعم الوضع الداكن/الفاتح، ويمكن تثبيته على هاتفك من زر «تثبيت التطبيق». الاتصال بالسحابة يحتاج إنترنت وتسجيل الدخول.";
       }
 
       // 5) افتراضي
-      return "أنا مساعد التطبيق محليًا. أستطيع أن:\n• اشرح أي تمرين في جدولك خطوة بخطوة (اكتب: «اشرح تمرين سحب عالي»)\n• أعطيك نظامك الغذائي الحالي وسعراتك\n• أذكر تمارين يومك\n\nلمحادثة أقوى فعّل الردود السحابية من الإعدادات وأضف مفتاح API.";
-    }
-
-    async function cloudAnswer(userText) {
-      const base = (chatCfg.baseUrl || "").replace(/\/+$/, "");
-      if (!base || !chatCfg.apiKey) throw new Error("missing-config");
-      const messages = [
-        { role: "system", content: buildSystemPrompt() },
-        ...chatHistory.filter(m => m.role === "user" || m.role === "bot").slice(-10).map(m => ({ role: m.role === "bot" ? "assistant" : "user", content: m.content })),
-        { role: "user", content: userText }
-      ];
-      const res = await fetch(`${base}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${chatCfg.apiKey}` },
-        body: JSON.stringify({ model: chatCfg.model || "gpt-4o-mini", messages, temperature: 0.6 })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const out = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-      if (!out) throw new Error("empty-response");
-      return out;
+      return "أنا مساعد التطبيق محليًا. أستطيع أن:\n• اشرح أي تمرين في جدولك خطوة بخطوة (اكتب: «اشرح تمرين سحب عالي»)\n• أعطيك نظامك الغذائي الحالي وسعراتك\n• أذكر تمارين يومك\n\nللرد السحابي اختار المدرب أعلى المحادثة.";
     }
 
     async function sendChat(e) {
@@ -3236,22 +3167,14 @@
       box.appendChild(typing);
       box.scrollTop = box.scrollHeight;
 
-      if (chatCfg.provider && chatCfg.provider !== "local" && chatCfg.apiKey && chatCfg.baseUrl) {
-        try {
-          const answer = await cloudAnswer(q);
-          typing.remove();
-          pushChat("bot", answer);
-          return false;
-        } catch (err) {
-          typing.remove();
-          if (err.message === "missing-config") {
-            pushChat("error", "لم يتم ضبط المفتاح بعد. أكمل الإعدادات (المزوّد + Base URL + مفتاح API).");
-          } else {
-            pushChat("error", `تعذّر الاتصال السحابي (${err.message}). سأجيب محليًا:`);
-            pushChat("bot", localAnswer(q));
-          }
-          return false;
-        }
+      if(document.getElementById('useCoach').checked){
+        try{
+          const res=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+          const result=await res.json();if(!res.ok)throw Error(result.message||'الخدمة غير متاحة');
+          pushChat('bot',result.answer);
+        }catch(err){pushChat('error',`${err.message} · الرد التالي محلي`);pushChat('bot',localAnswer(q))}
+        finally{typing.remove()}
+        return false;
       }
 
       typing.remove();
