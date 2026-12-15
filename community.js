@@ -131,3 +131,53 @@ module.exports=async function community(req,res){
 module.exports.attach=server=>require('./live')(server,account,broadcasts);
 
 module.exports.signedIn=req=>Boolean(account(req));
+
+// Public library is opt-in and independent of the browser's private tracks.
+module.exports.music=async function music(req,res){
+  const author=account(req);
+  res.setHeader('Cache-Control','no-store');
+  const reply=(status,message)=>{
+    res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});
+    res.end(JSON.stringify(message?{message}:{songs:(db.songs||[]).map(({id,title,owner})=>({id,title,owner,mine:owner===author}))}));
+  };
+  try{
+    const id=req.url.split('/')[3];
+    const track=(db.songs||[]).find(s=>s.id===id);
+    if(req.method==='GET'&&!id)return reply(200);
+    if(id&&!track)return reply(404,'الأغنية غير متاحة');
+    const path=require('node:path');
+    if(track&&req.method==='GET'){
+      const filename=path.join(media,track.id),size=fs.statSync(filename).size;
+      let start=0,end=size-1;
+      const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'');
+      if(range){
+        start=Number(range[1]);if(range[2])end=Math.min(end,Number(range[2]));
+        if(start>end)return res.writeHead(416,{'Content-Range':`bytes */${size}`}).end();
+        res.setHeader('Content-Range',`bytes ${start}-${end}/${size}`);
+      }
+      res.writeHead(range?206:200,{'Content-Type':track.mime,'Content-Length':end-start+1,'Accept-Ranges':'bytes'});
+      return fs.createReadStream(filename,{start,end}).on('error',()=>res.destroy()).pipe(res);
+    }
+    if(!author)return reply(401,'سجّل الدخول أولًا لنشر الأغاني');
+    if(track&&req.method==='DELETE'&&track.owner===author){
+      save({...db,songs:db.songs.filter(s=>s.id!==id)});
+      fs.rmSync(path.join(media,id),{force:true});return reply(200);
+    }
+    if(id||req.method!=='POST'||req.headers['x-publish']!=='public')return reply(403,'غير مسموح');
+    const title=decodeURIComponent(req.headers['x-title']||'').trim();
+    if(!title||title.length>100)return reply(400,'اختر عنوانًا حتى ١٠٠ حرف');
+    const chunks=[];let size=0;
+    for await(const chunk of req){size+=chunk.length;if(size>20*1024*1024)return reply(413,'الحد الأقصى ٢٠ ميجابايت');chunks.push(chunk)}
+    const data=Buffer.concat(chunks);
+    const {parseBuffer}=await import('music-metadata');
+    const {format}=await parseBuffer(data,undefined,{skipCovers:true,skipPostHeaders:true});
+    const mime=new Map([['MPEG','audio/mpeg'],['FLAC','audio/flac'],['WAVE','audio/wav'],['Ogg','audio/ogg']]).get(format.container);
+    if(!mime||!format.sampleRate)return reply(400,'صيغة غير مدعومة للنشر. جرّب MP3');
+    const songs=db.songs||[],hash=crypto.createHash('sha256').update(data).digest('hex');
+    if(songs.some(s=>s.hash===hash))return reply(409,'الأغنية منشورة بالفعل');
+    if(songs.length>=100||songs.filter(s=>s.owner===author).length>=20)return reply(409,'اكتمل حد الأغاني التجريبي');
+    const song={id:crypto.randomUUID(),title,owner:author,mime,hash};
+    fs.mkdirSync(media,{recursive:true});fs.writeFileSync(path.join(media,song.id),data);
+    save({...db,songs:[song,...songs]});return reply(201);
+  }catch{return reply(400,'تعذر الوصول للملف. تأكد من صيغة الصوت والمساحة المتاحة')}
+};
