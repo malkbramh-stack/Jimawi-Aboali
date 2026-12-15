@@ -148,18 +148,36 @@ export class Club extends DurableObject {
     if(this.minute!==minute){this.minute=minute;this.attempts.clear()}
     const count=(this.attempts.get(ip)||0)+1;this.attempts.set(ip,count);return count<=20;
   }
+  // Chat refreshes need only the caller's record. Sending touches two rows.
+  direct(account,params){
+    if(!account||typeof params.target!=='string'||params.target.length>24)return {message:'تحقق من الحساب'};
+    const send=params.action==='message';
+    const users=this.sql.exec('SELECT body FROM members WHERE name IN (?,?)',account.name,send?params.target:account.name).toArray().map(row=>JSON.parse(row.body));
+    const me=users.find(u=>u.name===account.name);
+    if(!me)return {message:'سجل الدخول أولًا'};
+    if(send){
+      const error=change({users,posts:[]},me,params,()=>false,()=>{});
+      if(error)return {message:error};
+      this.ctx.storage.transactionSync(()=>{
+        for(const user of users)this.sql.exec('UPDATE members SET body=? WHERE name=?',JSON.stringify(user),user.name);
+      });
+    }
+    return {messages:(me.messages||[]).filter(m=>m.from===params.target||m.to===params.target)};
+  }
   community(account,params){
+    if(params.direct===true&&['read','message'].includes(params.action))return this.direct(account,params);
     const rows=this.sql.exec('SELECT body FROM members').toArray();
     const users=rows.map(r=>JSON.parse(r.body));
     let me=account&&users.find(u=>u.name===account.name);
-    if(account&&!me){me={name:account.name,profile:{name:account.display,bio:'',photo:''},follows:[]};users.push(me)}
+    const newMember=account&&!me;
+    if(newMember){me={name:account.name,profile:{name:account.display,bio:'',photo:''},follows:[]};users.push(me)}
     const posts=this.ctx.storage.kv.get('posts')||[];
     if(params.action!=='read'){
       if(!me)return {message:'سجل الدخول أولًا'};
       const error=change({users,posts},me,params,()=>true,()=>{});
       if(error)return {message:error};
     }
-    this.ctx.storage.transactionSync(()=>{
+    if(newMember||params.action!=='read')this.ctx.storage.transactionSync(()=>{
       users.forEach((u,i)=>{
         const body=JSON.stringify(u);
         if(body!==rows[i]?.body)this.sql.exec('INSERT OR REPLACE INTO members VALUES(?,?)',u.name,body);

@@ -2,6 +2,11 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    if (location.hostname === 'malkbramh-stack.github.io' && navigator.onLine) {
+      location.replace('https://jimawi-aboali.yybhhhvv7777.workers.dev/' + location.search + location.hash);
+    }
+  </script>
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src https://www.instagram.com https://www.tiktok.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' wss: https:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080b12" />
@@ -19,21 +24,21 @@
   <meta name="keywords" content="Jimawi-AboAli, جيماوي, تمارين, تغذية, شرح التمارين, حاسبة السعرات, نظام غذائي, جدول تمارين, لياقة, تمرين منزلي, بروتين" />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="Jimawi-AboAli" />
-  <link rel="canonical" href="https://malkbramh-stack.github.io/Jimawi-Aboali/" />
+  <link rel="canonical" href="https://jimawi-aboali.yybhhhvv7777.workers.dev/" />
   <meta name="google-site-verification" content="LAlZDusZDYPhlHnSyCrAHS4D9A23IktU5PhvS9ICGuw" />
   <meta name="google-site-verification" content="yeEKILsYLg9tqjupXFyqWSL-MqZ0v8rdkH2BaXjh2Sk" />
   <meta name="google-site-verification" content="0tGYeN_wmWEsmR-SKlaG7ilkgVY_FQ9ge2I-i26NN90" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://malkbramh-stack.github.io/Jimawi-Aboali/" />
+  <meta property="og:url" content="https://jimawi-aboali.yybhhhvv7777.workers.dev/" />
   <meta property="og:site_name" content="Jimawi-AboAli" />
   <meta property="og:title" content="Jimawi-AboAli | تمارين وتغذية" />
   <meta property="og:description" content="خطة تدريب 3 أشهر بثلاثة جداول، شرح مصوّر وخطوات واضحة لكل تمرين، حاسبة سعرات، وأنظمة غذائية — تعمل بدون إنترنت." />
-  <meta property="og:image" content="https://malkbramh-stack.github.io/Jimawi-Aboali/logo.png" />
+  <meta property="og:image" content="https://jimawi-aboali.yybhhhvv7777.workers.dev/logo.png" />
   <meta property="og:locale" content="ar_AR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Jimawi-AboAli | تمارين وتغذية" />
   <meta name="twitter:description" content="خطة تدريب 3 أشهر بثلاثة جداول مع شرح مصوّر وخطوات للتمارين وحاسبة السعرات." />
-  <meta name="twitter:image" content="https://malkbramh-stack.github.io/Jimawi-Aboali/logo.png" />
+  <meta name="twitter:image" content="https://jimawi-aboali.yybhhhvv7777.workers.dev/logo.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -44,8 +49,8 @@
     "applicationCategory": "HealthApplication",
     "operatingSystem": "Any",
     "inLanguage": "ar",
-    "url": "https://malkbramh-stack.github.io/Jimawi-Aboali/",
-    "icon": "https://malkbramh-stack.github.io/Jimawi-Aboali/logo.png",
+    "url": "https://jimawi-aboali.yybhhhvv7777.workers.dev/",
+    "icon": "https://jimawi-aboali.yybhhhvv7777.workers.dev/logo.png",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EGP" }
   }
   </script>
@@ -1093,10 +1098,13 @@
         const invited=location.hash.match(/^#team=([a-f0-9-]{36})$/)?.[1];
         const room=invited||localStorage.teamRoom||crypto.randomUUID();
         localStorage.teamRoom=room;user.readOnly=true;user.placeholder='المشاركة باسم حسابك المسجّل';
-        let goal='',last='',timer;
+        let goal='',last='',timer,teamSeq=0,teamPending=false;
         async function update(action='read',text){
+          if(action==='read'&&(teamPending||document.hidden||!navigator.onLine))return;
+          const seq=++teamSeq;teamPending=true;
           try{
             const res=await fetch('/api/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,action,text,goal:action==='challenge'?$('teamGoal').value:goal})});
+            if(seq!==teamSeq)return;
             if(res.status===401){status.textContent='سجّل الدخول للمشاركة باسم حسابك';return false}
             if(!res.ok)throw Error();
             const data=await res.json();
@@ -1108,7 +1116,7 @@
             const log=$('teamLog'),messages=data.events.map(e=>`${e.name}: ${e.message}`).join('\n');
             if(messages!==last){log.textContent=last=messages;log.scrollTop=log.scrollHeight;}
             return true;
-          }catch{status.dataset.error='1';status.textContent='تعذّر الاتصال بغرفة الفريق. تأكد من تشغيل خادم Node.';return false;}
+          }catch{status.dataset.error='1';status.textContent='تعذّر الاتصال بغرفة الفريق. تحقق من اتصالك.';return false;}finally{if(seq===teamSeq)teamPending=false}
         }
         function openTeam(){box.showModal();update();timer=setInterval(()=>update(),3000);}
         box.onclose=()=>clearInterval(timer);
@@ -1650,7 +1658,7 @@
           }catch{notice.textContent='تعذر الاتصال بخادم المجتمع';return false;}
         }
         const chat=el('directChat'),log=el('directLog'),draft=el('directText');
-        let peer='',poller,signature='';
+        let peer='',poller,signature='',chatSeq=0,chatPending=false;
         function paintChat(data){
           const entries=data.messages.filter(m=>m.from===peer||m.to===peer);
           const sig=JSON.stringify(entries);if(signature===sig)return;
@@ -1663,20 +1671,24 @@
           log.scrollTop=log.scrollHeight;
         }
         async function chatRequest(text){
-          const target=peer;
+          if(!text&&(chatPending||!navigator.onLine))return;
+          const target=peer,seq=++chatSeq;
+          chatPending=true;
           try{
-            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:text?'message':'read',target,url:text})});
-            const data=await res.json();if(!chat.open||target!==peer)return;
+            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:text?'message':'read',target,url:text,direct:true})});
+            const data=await res.json();if(seq!==chatSeq||!chat.open||target!==peer)return;
             if(!res.ok)throw Error(data.message);
-            state=data;paintChat(data);el('directStatus').textContent='';
+            if(data.users)state=data;
+            else state.messages=[...state.messages.filter(m=>m.from!==peer&&m.to!==peer),...data.messages].sort((a,b)=>a.time-b.time).slice(-500);
+            paintChat(data);el('directStatus').textContent='';
             if(text)draft.value='';
-          }catch(err){el('directStatus').textContent=err.message||'تعذر الاتصال'}
+          }catch(err){if(seq===chatSeq)el('directStatus').textContent=err.message||'تعذر الاتصال'}finally{if(seq===chatSeq)chatPending=false}
         }
         function openChat(name){
           peer=name;signature='';draft.value='';el('directPeer').textContent='@'+name;
           chat.showModal();paintChat(state);poller=setInterval(()=>{if(!document.hidden&&!draft.disabled)chatRequest()},3500);
         }
-        chat.onclose=()=>{clearInterval(poller);drawHub()};
+        chat.onclose=()=>{chatSeq++;chatPending=false;clearInterval(poller);drawHub()};
         el('directForm').onsubmit=async e=>{e.preventDefault();if(!draft.value.trim())return;draft.disabled=true;await chatRequest(draft.value.trim());draft.disabled=false;draft.focus()};
         for(const icon of ['🔥','💪','❤️','👏','😂'])btn(el('directEmoji'),icon,()=>{if(draft.value.length+icon.length<=300)draft.value+=icon;draft.focus()});
         function settings(){
