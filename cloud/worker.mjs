@@ -1,3 +1,4 @@
+import {monthConfig,dietPlans} from './catalog.generated.mjs';
 import identity from '../identity.cjs';
 import {DurableObject} from 'cloudflare:workers';
 import change from '../social.cjs';
@@ -21,6 +22,13 @@ async function init(db){
     db.prepare(`CREATE TRIGGER IF NOT EXISTS apply_pass AFTER UPDATE OF usedBy ON passes BEGIN
       INSERT INTO plans(id,sinceMs,untilMs) VALUES(NEW.usedBy,NEW.started,NEW.ends)
       ON CONFLICT(id) DO UPDATE SET sinceMs=excluded.sinceMs,untilMs=excluded.untilMs; END`),
+    db.prepare('CREATE TABLE IF NOT EXISTS assignments(id TEXT PRIMARY KEY,phase TEXT,diet TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS packages(digest TEXT PRIMARY KEY,phase TEXT,diet TEXT)'),
+    db.prepare(`CREATE TRIGGER IF NOT EXISTS assign_pass AFTER UPDATE OF usedBy ON passes BEGIN
+      INSERT INTO assignments(id,phase,diet) VALUES(NEW.usedBy,
+        COALESCE((SELECT phase FROM packages WHERE digest=NEW.digest),'m1'),
+        COALESCE((SELECT diet FROM packages WHERE digest=NEW.digest),'bulk'))
+      ON CONFLICT(id) DO UPDATE SET phase=excluded.phase,diet=excluded.diet; END`),
     db.prepare('CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)')
   ]);
   // Backfill legacy accounts without renaming or merging any existing users.
@@ -35,10 +43,17 @@ function monthAfter(ms){
   const d=new Date(ms),last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+2,0));
   return d.setUTCMonth(d.getUTCMonth()+1,Math.min(d.getUTCDate(),last.getUTCDate()));
 }
-async function subscriptions(db,account,{action,target,code},club){
+async function subscriptions(db,account,{action,target,code,phase,diet},club){
   if(!account)return fail('سجّل الدخول أولًا',401);
   const id=account.name.toLowerCase(),admin=id===owner,now=Date.now();
-  if(action==='status')return json({admin,active:admin||account.untilMs>now,sinceMs:account.sinceMs,untilMs:account.untilMs});
+  if(action==='status'){
+    const active=admin||account.untilMs>now;
+    const choice=active&&!admin?await db.prepare('SELECT phase,diet FROM assignments WHERE id=?').bind(id).first():null;
+    const selected=choice?.phase||'m1',goal=choice?.diet||'bulk';
+    return json({admin,active,sinceMs:account.sinceMs,untilMs:account.untilMs,
+      months:!active?[]:admin?monthConfig:monthConfig.filter(m=>m.key===selected),
+      meals:!active?{}:admin?dietPlans:{[goal]:dietPlans[goal]}});
+  }
   if(action==='redeem'){
     if(admin||typeof code!=='string'||!/^JIMAWI-[A-F0-9]{24}$/.test(code))return fail('كود غير صالح');
     const r=await db.prepare(`UPDATE passes SET usedBy=?,started=?,ends=? WHERE digest=? AND usedBy IS NULL
@@ -47,18 +62,25 @@ async function subscriptions(db,account,{action,target,code},club){
     return r.meta.changes?json({active:true}):fail('الكود غير صالح أو مستخدم أو الاشتراك ما زال ساريًا');
   }
   if(!admin)return fail('للمدير فقط',403);
+  if(['grant','assign','issue'].includes(action)&&(!monthConfig.some(m=>m.key===phase)||!['bulk','cut','maintain'].includes(diet)))return fail('اختر جدولًا ونظامًا غذائيًا');
   if(action==='issue'){
     const value='JIMAWI-'+random().slice(0,24).toUpperCase();
-    await db.prepare('INSERT INTO passes(digest) VALUES(?)').bind(await hash(value)).run();
+    const digest=await hash(value);
+    await db.batch([db.prepare('INSERT INTO passes(digest) VALUES(?)').bind(digest),
+      db.prepare('INSERT INTO packages VALUES(?,?,?)').bind(digest,phase,diet)]);
     return json({code:value});
   }
   if(action!=='list'){
-    if(typeof target!=='string'||target===owner||!['grant','stop','block','allow'].includes(action))return fail('طلب غير صالح');
+    if(typeof target!=='string'||target===owner||!['assign','grant','stop','block','allow'].includes(action))return fail('طلب غير صالح');
     const user=await db.prepare('SELECT name,untilMs FROM accounts LEFT JOIN plans USING(id) WHERE id=?').bind(target).first();
     if(!user)return fail('الحساب غير موجود');
-    if(action==='grant'){
+    const assign=()=>db.prepare('INSERT OR REPLACE INTO assignments VALUES(?,?,?)').bind(target,phase,diet);
+    if(action==='assign'){
+      if(!(user.untilMs>now))return fail('الاشتراك غير نشط');
+      await assign().run();
+    }else if(action==='grant'){
       const end=monthAfter(Math.max(now,user.untilMs||0));
-      await db.prepare(`INSERT INTO plans(id,sinceMs,untilMs) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET sinceMs=CASE WHEN untilMs>? THEN sinceMs ELSE excluded.sinceMs END,untilMs=excluded.untilMs`).bind(target,now,end,now).run();
+      await db.batch([db.prepare(`INSERT INTO plans(id,sinceMs,untilMs) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET sinceMs=CASE WHEN untilMs>? THEN sinceMs ELSE excluded.sinceMs END,untilMs=excluded.untilMs`).bind(target,now,end,now),assign()]);
     }else if(action==='stop')await db.prepare('UPDATE plans SET untilMs=0 WHERE id=?').bind(target).run();
     else{
       const block=action==='block';
@@ -68,7 +90,7 @@ async function subscriptions(db,account,{action,target,code},club){
       if(block)await club.disconnect(user.name);
     }
   }
-  const {results}=await db.prepare('SELECT id,name,sinceMs,untilMs,blocked FROM accounts LEFT JOIN plans USING(id) WHERE id<>? ORDER BY name').bind(owner).all();
+  const {results}=await db.prepare('SELECT id,name,sinceMs,untilMs,blocked,phase,diet FROM accounts LEFT JOIN plans USING(id) LEFT JOIN assignments USING(id) WHERE id<>? ORDER BY name').bind(owner).all();
   return json({users:results,now});
 }
 async function login(db,params,token,club,ip){
