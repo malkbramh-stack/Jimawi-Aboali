@@ -78,50 +78,19 @@ module.exports=async function community(req,res){
     const me=users.find(u=>u.name===account(req));
     if(action!=='read'){
       if(!me)return fail('أنشئ ملفك أولًا');
-      const other=users.find(u=>u.name===target&&u!==me);
-      const notify=(user,msg)=>{user.inbox=[`${me.name} · ${msg}`,...(user.inbox||[])].slice(0,60)};
-      if(action==='request'&&other){
-        if(other.noRequests)return fail('طلبات الصداقة مغلقة');
-        if(other.requests?.includes(me.name)||me.requests?.includes(target)||me.friends?.includes(target))return fail('يوجد طلب أو صداقة بالفعل');
-        (other.requests??=[]).push(me.name);notify(other,'طلب صداقة');
-      }else if(['accept','decline'].includes(action)&&other&&me.requests?.includes(target)){
-        me.requests=me.requests.filter(n=>n!==target);
-        if(action==='accept'){(me.friends??=[]).push(target);(other.friends??=[]).push(me.name);notify(other,'وافق على طلب الصداقة')}
-      }else if(action==='message'&&other&&me.friends?.includes(target)){
-        if(typeof url!=='string'||!url.trim()||url.length>300)return fail('اكتب رسالة حتى ٣٠٠ حرف');
-        if(other.noDM)return fail('الصديق أغلق استقبال الرسائل');
-        const entry={from:me.name,to:target,text:url.trim(),time:Date.now()};
-        for(const person of [me,other])person.messages=[...(person.messages||[]),entry].slice(-500);
-      }else if(action==='preference'&&['noDM','hideLikes','noRequests'].includes(target)){
-        me[target]=!me[target];
-      }else if(action==='profile'){
-        const {display,bio,photo}=params;
-        if(typeof display!=='string'||display.length>32||typeof bio!=='string'||bio.length>130||typeof photo!=='string'||(photo&&!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(photo)))return fail('تحقق من بيانات الملف');
-        me.profile={name:display,bio,photo};
-      }else if(['like','repost'].includes(action)){
-        const post=posts.find(p=>p.url===url);
-        if(typeof url!=='string'||(!post&&(!/^videos\/[\w-]+\.mp4$/.test(url)||!fs.existsSync(require('path').join(__dirname,url)))))return fail('هذا الفيديو غير منشور بالمجتمع');
-        const list=me[action]??=[];
-        if(list.includes(url))list.splice(list.indexOf(url),1);
-        else {list.unshift(url);if(post&&post.author!==me.name)notify(users.find(u=>u.name===post.author),action==='like'?'أعجب بفيديو لك':'أعاد نشر فيديو لك')}
-      }else if(action==='upload'){
+      if(action==='upload'){
         if(!video||video.toString('ascii',4,8)!=='ftyp')return fail('اختر ملف MP4 صالح');
         if(!validDuration(video))return fail('اختر فيديو MP4 غير مجزأ مدته ٥ دقائق أو أقل');
         if(posts.filter(p=>p.url.startsWith('/media/')).length>=50)return fail('اكتملت مساحة المعاينة');
         const id=require('crypto').randomUUID()+'.mp4';
         fs.mkdirSync(media,{recursive:true});fs.writeFileSync(require('path').join(media,id),video);
         posts.unshift({author:me.name,url:'/media/'+id});
-      }else if(action==='toggle'&&target!==me.name&&users.some(u=>u.name===target)){
-        me.follows=me.follows.includes(target)?me.follows.filter(n=>n!==target):[...me.follows,target];
-      }else if(action==='publish'){
-        if(typeof url!=='string'||url.length>400||!/^https:\/\/(?:www\.instagram\.com\/(?:reel|p)\/[\w-]+|www\.tiktok\.com\/@[\w.]+\/video\/\d+)$/.test(url))return fail('الرابط غير مدعوم');
-        if(posts.some(p=>p.url===url))return fail('الفيديو منشور بالفعل');
-        posts.unshift({author:me.name,url});
-      }else if(action==='remove'){
-        const i=posts.findIndex(p=>p.author===me.name&&p.url===url);if(i<0)return fail('غير متاح');posts.splice(i,1);
-        for(const user of users)for(const k of ['like','repost'])user[k]=user[k]?.filter(x=>x!==url);
-        if(url.startsWith('/media/'))fs.rmSync(require('path').join(media,url.slice(7)),{force:true});
-      }else return fail('حدّث القائمة');
+      }else{
+        const error=require('./social.cjs')(next,me,params,
+          url=>fs.existsSync(require('path').join(__dirname,url)),
+          url=>fs.rmSync(require('path').join(media,url.slice(7)),{force:true}));
+        if(error)return fail(error);
+      }
     }
     if(next!==db)save(next);
     res.end(JSON.stringify({me:me?.name,messages:me?.messages||[],prefs:{noDM:!!me?.noDM,hideLikes:!!me?.hideLikes,noRequests:!!me?.noRequests},requests:me?.requests||[],friends:me?.friends||[],inbox:me?.inbox||[],users:users.map(u=>({name:u.name,follows:u.follows,profile:u.profile,live:broadcasts.has(u.name),reposts:u.repost||[],likes:u.hideLikes&&u!==me?[]:u.like||[]})),posts}));

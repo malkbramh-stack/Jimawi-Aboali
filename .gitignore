@@ -5,3 +5,8 @@ cert.pem
 # تبعيات إن وجدت
 node_modules/
 __pycache__/
+
+.wrangler/
+dist/
+.dev.vars
+.env
