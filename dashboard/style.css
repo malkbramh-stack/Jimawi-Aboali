@@ -1,0 +1,127 @@
+@font-face{font-family:Cairo;src:url(cairo.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+:root[data-theme=dark]{--bg:#0c0e10;--surface:#15181b;--surface-2:#1c2024;--surface-3:#262b30;--border:#2a3036;--border-strong:#40474d;--text:#f6f8f9;--text-muted:#c8cdd4;--text-soft:#abb4bc;--accent:#c0fa50;--on-accent:#111707;--sky:#c0fa50;--line:var(--border);--panel:var(--surface);--panel-2:var(--surface-2)}
+:root[data-theme=light]{--bg:#f1f4f5;--surface:#fff;--surface-2:#f5f7f8;--surface-3:#e6ecef;--border:#d8dfe4;--border-strong:#aeb9bf;--text:#12191d;--text-muted:#404b55;--text-soft:#505e66;--accent:#426b05;--sky:#426b05;--on-accent:white;--accent-ink:white;--sky-ink:white;--line:var(--border);--panel:var(--surface);--panel-2:var(--surface-2)}
+body{padding:0 0 90px;background:var(--bg);font-family:Cairo,system-ui,sans-serif;line-height:1.6}
+body::before,body::after{display:none}
+button,input,textarea,select{font-family:inherit}
+button{transition:background .17s,color .17s,border-color .17s,transform .17s}
+button:active{transform:scale(.97)}
+.container,.barInner{width:min(1110px,93%);margin:auto;min-width:0}
+.container{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:24px}
+.container>*{min-width:0}
+#sec-workout,.section-title,#customWorkout{scroll-margin-top:95px}
+.topbar{display:block;position:sticky;top:0;z-index:100;padding:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(18px);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0}
+.barInner,.athleticLogo,.barActions,#tokenBadge,.planBar,#dayHeader,.heroProgress,.eyebrow,.liftIdentity{display:flex;align-items:center;gap:12px}
+.barInner{height:76px;justify-content:space-between}
+.athleticLogo{color:var(--text);gap:6px;text-decoration:none;font:italic 900 22px/.95 Arial;letter-spacing:-1px}
+.athleticLogo svg{color:var(--accent)}
+.athleticLogo small{display:block;font:700 9px/1 Arial;letter-spacing:4px;margin-top:5px;color:var(--text-soft)}
+#sectionNav{position:static;min-width:0;padding:0;margin:0;gap:4px;box-shadow:none;background:none;border:0;backdrop-filter:none;border-radius:0}
+#sectionNav button{padding:8px 12px;background:none;border:0;color:var(--text-muted);font-size:14px;border-radius:10px}
+#sectionNav button:is(.active,:hover){background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent)}
+.barActions{gap:8px;flex:none}
+#themeBtn,#tokenBadge{background:var(--surface);border:1px solid var(--border-strong);height:40px;min-width:40px;padding:0 12px;border-radius:12px}
+#themeBtn{font:24px/1 system-ui;padding:0}
+#tokenBadge{color:var(--text);gap:6px}
+#tokenBadge.vip{color:var(--accent);border-color:var(--accent)}
+#tokenBadge.vip svg{display:none}
+.sessionHero{position:relative;isolation:isolate;overflow:hidden;background:#0b1012 url(hero.jpg) left 31%/cover no-repeat;color:#fff;min-height:246px;padding:32px 4%;border:1px solid #ffffff20;border-radius:24px;display:flex;flex-direction:column;justify-content:center}
+.sessionHero:before{content:'';z-index:-1;position:absolute;inset:0;background:linear-gradient(90deg,transparent 27%,#0b0e1291 53%,#101519f7 86%)}
+.eyebrow{font-weight:700;color:#c0fa50;font-size:14px;gap:10px}
+.eyebrow i{width:23px;height:3px;background:currentColor;transform:skew(-25deg)}
+.eyebrow time{color:#e3e9eb;font-weight:500}
+.sessionHero h1{font:900 clamp(36px,4vw,55px)/1.35 Cairo,sans-serif;letter-spacing:-1px;color:white;margin:8px 0;text-shadow:none}
+.sessionHero em{font-style:normal;color:#c0fa50}
+#monthBadge{color:#e2e7e8;font-size:16px;font-weight:600}
+.heroProgress,#workoutProgress{width:min(44%,400px)}
+.heroProgress{justify-content:space-between;font-size:14px;margin:23px 0 9px;font-weight:600}
+#percentDone{color:#c0fa50;font:800 17px Arial}
+#workoutProgress{height:8px;appearance:none;border:0;border-radius:12px;overflow:hidden;background:#444b4e;accent-color:#c0fa50}
+#workoutProgress::-webkit-progress-bar{background:#444b4e}
+#workoutProgress::-webkit-progress-value{background:#c0fa50;border-radius:12px;transition:width .3s}
+.training{padding:22px 26px;background:var(--surface);border:1px solid var(--line);border-radius:23px}
+.planBar,.heroProgress{justify-content:space-between}
+.planBar h2,#sessionTitle{margin:0;color:var(--text);font-weight:800}
+.planBar h2{font-size:23px}
+#monthTabs,#dayTabs{margin:0;gap:6px;flex-wrap:nowrap}
+#monthTabs{background:var(--bg);padding:5px;border-radius:14px}
+.training .tabs button{font-size:14px;white-space:nowrap;padding:9px 17px;background:none;color:var(--text-soft);border:1px solid transparent;box-shadow:none}
+#monthTabs .active,#newLift,.primaryFit{background:#bafa4a;color:#161f0b}
+#monthTabs .locked:before{content:'';display:inline-block;vertical-align:middle;width:14px;height:14px;margin-left:6px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='5' y='10' width='14' height='11' rx='3'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3M12 14v3'/%3E%3C/svg%3E") center/contain no-repeat}
+#dayTabs{padding:18px 0;border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:thin}
+#dayTabs button{background:var(--surface-2);border-color:var(--line);flex:1 0 auto}
+#dayTabs button.active,.training .tabs button:hover{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+#dayHeader{margin:17px 0 13px;flex-wrap:wrap;gap:6px}
+#sessionTitle{font-size:17px;margin-inline-end:auto}
+#dayHeader button,#planTools button{font-size:13px;padding:8px 12px}
+.quiet{background:none;color:var(--text-soft)}
+#workoutList .exercise-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;min-height:88px;margin-bottom:10px;padding:14px 18px;border-radius:16px}
+.liftIdentity{cursor:pointer;gap:14px}
+.liftIdentity input{width:24px;height:24px;margin:0;accent-color:#aff13f;cursor:pointer}
+.liftIdentity span{font:italic 800 21px Arial;color:var(--text-soft)}
+.liftName{font-size:13px;color:var(--text-muted);overflow-wrap:anywhere}
+.liftName strong{display:block;font-size:17px;color:var(--text)}
+.liftName small{display:block;color:var(--text-soft);font-size:13px}
+.liftName a,.liftDetail,.done .liftIdentity span{color:var(--accent)}
+#workoutList .log-inputs{gap:7px}
+#workoutList .log-inputs>*{background:var(--surface);color:var(--text-muted);border:1px solid var(--border-strong);border-radius:10px;padding:7px 11px;font-size:13px;min-height:40px;text-align:center}
+#workoutList .log-inputs input{width:74px;color:var(--text)}
+#workoutList .log-inputs input::placeholder{color:var(--text-soft)}
+#workoutList .log-inputs .liftRest{color:var(--accent)}
+#workoutList .log-inputs button:hover{border-color:var(--accent)}
+.liftRest:before,.listenFit:before,.log-inputs .btn-guide:before{display:inline-block;content:'';vertical-align:middle;width:16px;height:16px;background:currentColor;mask:var(--icon) center/contain no-repeat;margin-left:5px}
+.liftRest{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='14' r='8'/%3E%3Cpath d='M12 9v5l3 2M9 2h6M12 2v4M20 5l-2 2'/%3E%3C/svg%3E")}
+.listenFit{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 4q8 8 0 16'/%3E%3C/svg%3E")}
+.log-inputs .btn-guide{--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath d='M5 3v18l15-9z'/%3E%3C/svg%3E")}
+#planTools,.liftNumbers,#restDock:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#planTools{margin:20px 0}
+#unlockTools{color:var(--accent)}
+.fitDialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:24px;width:min(94vw,490px);max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+.fitDialog::backdrop{background:#030609bd;backdrop-filter:blur(6px)}
+.xClose{float:left;font-size:22px;padding:3px 12px}
+.fitDialog h2{margin:0 0 12px;font-size:21px}
+.fitDialog p,.fitDialog small{color:var(--text-muted);font-size:14px;display:block}
+.fitDialog [role=alert],#planNotice{color:var(--accent);font-size:14px}
+.fitDialog input,.fitDialog textarea{display:block;width:100%;margin:6px 0 13px;border-radius:10px;padding:10px;background:var(--surface-2);border:1px solid var(--border-strong);color:var(--text);font-size:16px}
+.liftNumbers{flex-wrap:nowrap}.liftNumbers label{min-width:0;flex:1;font-size:13px}
+.primaryFit{width:100%;margin-bottom:10px}
+#restDock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:300;background:var(--surface);box-shadow:0 5px 32px #0006;padding:12px;border:1px solid var(--accent);border-radius:20px;width:max-content;max-width:96vw;justify-content:center}
+#restClock{color:var(--accent);font:800 24px monospace}
+#restLabel{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#restDock button{padding:8px;font-size:13px}
+#customWorkout summary{cursor:pointer;font-weight:bold}
+#chatFab{border-radius:24px;color:#132007;background:#bafa4a}
+@media(max-width:990px){
+.barInner{flex-wrap:wrap;height:auto;padding:10px 0 6px;gap:7px}
+#sectionNav{order:3;width:100%}#sectionNav button{min-height:36px;font-size:13px;flex-grow:1;padding:6px 11px}
+#sec-workout,.section-title,#customWorkout{scroll-margin-top:120px}
+#workoutList .exercise-item{grid-template-columns:auto minmax(0,1fr)}
+#workoutList .log-inputs{grid-column:1/-1;flex-wrap:wrap}
+#workoutList .log-inputs>*{flex:1 1 auto}
+}
+@media(max-width:700px){
+.container{gap:12px;padding-top:12px}.training{padding:15px 12px}
+.sessionHero{background-size:auto 100%;background-position:34% center;padding:18px;min-height:215px;border-radius:18px}
+.sessionHero:before{background:linear-gradient(90deg,#080c1020,#080c10ab 45%,#080c10ed 90%),linear-gradient(transparent 50%,#080c10cc)}
+.eyebrow{font-size:12px;gap:6px}.heroProgress,#workoutProgress{width:100%}.heroProgress{margin-top:25px}
+.planBar{display:block}.planBar h2{font-size:18px;margin:0 0 10px}
+#monthTabs button{flex:1;font-size:12px;padding:9px 2px}#monthTabs{gap:1px;overflow:auto}
+#dayTabs{padding:12px 0}#dayTabs button{font-size:13px;padding:8px 14px}
+#dayHeader{margin:10px 0}#sessionTitle{font-size:15px}
+#workoutList .exercise-item{padding:12px;gap:10px}#workoutList .log-inputs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr;gap:6px}
+#workoutList .log-inputs>*{grid-column:span 2;min-width:0;font-size:12px;padding:5px 2px}
+#workoutList .log-inputs input{grid-column:span 3;width:100%;font-size:16px}
+.liftIdentity span{font-size:17px}.liftIdentity{gap:8px}.liftName strong{font-size:16px}
+#restLabel{flex-basis:100%;max-width:100%;text-align:center}#restDock{bottom:calc(8px + env(safe-area-inset-bottom))}
+#chatFab{font-size:12px;padding:9px 14px}.athleticLogo{font-size:18px}.athleticLogo svg{width:32px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html[data-static] :is(#publicMusicPanel,label:has(#useCoach),#sec-account,#sec-account + section,[data-target="sec-account"],#teamOpen,#community,#inboxNav,#profileNav,#publishNav,#quickLive){display:none!important}
+@media(max-width:700px){
+#dayTabs button{font-size:0;min-height:42px;padding:6px 4px}
+#dayTabs button:after{content:attr(data-short);font-size:13px}
+.sessionHero{background-position:38% center}
+#chatFab{bottom:6px;left:6px;padding:6px 10px}
+}
+@media(max-width:370px){#monthTabs button{font-size:11px}#monthTabs .locked:before{margin-left:2px;width:12px}.eyebrow{font-size:11px}.sessionHero{padding:13px;background-position:42% center}.sessionHero h1{font-size:30px}}
+body:has(#restDock:not([hidden])) #chatFab,body:has(#guideModal.open) #chatFab{display:none}

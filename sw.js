@@ -3,11 +3,11 @@
  * يوفر العمل أوفلاين (Offline-First) للتطبيق.
  * يتطلب سياقًا آمنًا (HTTPS أو http://localhost) ليعمل.
  */
-const CACHE_NAME = "jimawi-aboali-offline-v46";
+const CACHE_NAME = "jimawi-aboali-offline-v47";
 const CACHE_PREFIX = "jimawi-aboali-offline-";
 const ASSETS = [
   "./",
-  "./index.html",
+  "./dashboard/plan.js", "./dashboard/style.css", "./dashboard/cairo.woff2", "./dashboard/hero.jpg",
   "./sw.js",
   "./manifest.webmanifest",
   "./exercise-media.js",
@@ -15,47 +15,194 @@ const ASSETS = [
   "./logo-192.png",
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS).catch(() => {}))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k))
-        )
-      )
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  if(new URL(event.request.url).pathname.startsWith("/media/")) return;
-  if(new URL(event.request.url).pathname.startsWith("/api/")) return;
-
-  // استراتيجية: الكاش أولًا، ثم الشبكة مع تحديث الكاش.
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((res) => {
-          if (res && res.ok && res.type === "basic") {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
-  );
+const MEDIA = [
+  "ex-img/10_0.jpg",
+  "ex-img/10_1.jpg",
+  "ex-img/11_0.jpg",
+  "ex-img/11_1.jpg",
+  "ex-img/12_0.jpg",
+  "ex-img/12_1.jpg",
+  "ex-img/13_0.jpg",
+  "ex-img/13_1.jpg",
+  "ex-img/14_0.jpg",
+  "ex-img/14_1.jpg",
+  "ex-img/15_0.jpg",
+  "ex-img/15_1.jpg",
+  "ex-img/16_0.jpg",
+  "ex-img/16_1.jpg",
+  "ex-img/17_0.jpg",
+  "ex-img/17_1.jpg",
+  "ex-img/18_0.jpg",
+  "ex-img/18_1.jpg",
+  "ex-img/19_0.jpg",
+  "ex-img/19_1.jpg",
+  "ex-img/1_0.jpg",
+  "ex-img/1_1.jpg",
+  "ex-img/20_0.jpg",
+  "ex-img/20_1.jpg",
+  "ex-img/21_0.jpg",
+  "ex-img/21_1.jpg",
+  "ex-img/22_0.jpg",
+  "ex-img/22_1.jpg",
+  "ex-img/23_0.jpg",
+  "ex-img/23_1.jpg",
+  "ex-img/24_0.jpg",
+  "ex-img/24_1.jpg",
+  "ex-img/25_0.jpg",
+  "ex-img/25_1.jpg",
+  "ex-img/26_0.jpg",
+  "ex-img/26_1.jpg",
+  "ex-img/27_0.jpg",
+  "ex-img/27_1.jpg",
+  "ex-img/28_0.jpg",
+  "ex-img/28_1.jpg",
+  "ex-img/29_0.jpg",
+  "ex-img/29_1.jpg",
+  "ex-img/2_0.jpg",
+  "ex-img/2_1.jpg",
+  "ex-img/30_0.jpg",
+  "ex-img/30_1.jpg",
+  "ex-img/31_0.jpg",
+  "ex-img/31_1.jpg",
+  "ex-img/32_0.jpg",
+  "ex-img/32_1.jpg",
+  "ex-img/33_0.jpg",
+  "ex-img/33_1.jpg",
+  "ex-img/34_0.jpg",
+  "ex-img/34_1.jpg",
+  "ex-img/35_0.jpg",
+  "ex-img/35_1.jpg",
+  "ex-img/36_0.jpg",
+  "ex-img/36_1.jpg",
+  "ex-img/37_0.jpg",
+  "ex-img/37_1.jpg",
+  "ex-img/38_0.jpg",
+  "ex-img/38_1.jpg",
+  "ex-img/39_0.jpg",
+  "ex-img/39_1.jpg",
+  "ex-img/3_0.jpg",
+  "ex-img/3_1.jpg",
+  "ex-img/40_0.jpg",
+  "ex-img/40_1.jpg",
+  "ex-img/41_0.jpg",
+  "ex-img/41_1.jpg",
+  "ex-img/42_0.jpg",
+  "ex-img/42_1.jpg",
+  "ex-img/43_0.jpg",
+  "ex-img/43_1.jpg",
+  "ex-img/44_0.jpg",
+  "ex-img/44_1.jpg",
+  "ex-img/45_0.jpg",
+  "ex-img/45_1.jpg",
+  "ex-img/46_0.jpg",
+  "ex-img/46_1.jpg",
+  "ex-img/47_0.jpg",
+  "ex-img/47_1.jpg",
+  "ex-img/48_0.jpg",
+  "ex-img/48_1.jpg",
+  "ex-img/49_0.jpg",
+  "ex-img/49_1.jpg",
+  "ex-img/4_0.jpg",
+  "ex-img/4_1.jpg",
+  "ex-img/50_0.jpg",
+  "ex-img/50_1.jpg",
+  "ex-img/51_0.jpg",
+  "ex-img/51_1.jpg",
+  "ex-img/5_0.jpg",
+  "ex-img/5_1.jpg",
+  "ex-img/6_0.jpg",
+  "ex-img/6_1.jpg",
+  "ex-img/7_0.jpg",
+  "ex-img/7_1.jpg",
+  "ex-img/8_0.jpg",
+  "ex-img/8_1.jpg",
+  "ex-img/9_0.jpg",
+  "ex-img/9_1.jpg",
+  "videos/ar10.mp4",
+  "videos/ar11.mp4",
+  "videos/ar12.mp4",
+  "videos/ar2.mp4",
+  "videos/ar20.mp4",
+  "videos/ar21.mp4",
+  "videos/ar31.mp4",
+  "videos/ar32.mp4",
+  "videos/ar33.mp4",
+  "videos/ar34.mp4",
+  "videos/ar39.mp4",
+  "videos/ar40.mp4",
+  "videos/ar43.mp4",
+  "videos/ar46.mp4",
+  "videos/ar47.mp4",
+  "videos/ar48.mp4",
+  "videos/ar5.mp4",
+  "videos/ar50.mp4",
+  "videos/ar8.mp4",
+  "videos/ar9.mp4",
+  "videos/athlete.mp4",
+  "videos/core.mp4",
+  "videos/fit1.mp4",
+  "videos/fit11.mp4",
+  "videos/fit2.mp4",
+  "videos/fit5.mp4",
+  "videos/fit8.mp4",
+  "videos/fit9.mp4",
+  "videos/football0.mp4",
+  "videos/football1.mp4",
+  "videos/football2.mp4",
+  "videos/football3.mp4",
+  "videos/football4.mp4",
+  "videos/football5.mp4",
+  "videos/football6.mp4",
+  "videos/football7.mp4",
+  "videos/football8.mp4",
+  "videos/football9.mp4",
+  "videos/gym-background.mp4",
+  "videos/move0.mp4",
+  "videos/move1.mp4",
+  "videos/move2.mp4",
+  "videos/move3.mp4",
+  "videos/move4.mp4",
+  "videos/move5.mp4",
+  "videos/ropes.mp4",
+  "videos/wall.mp4"
+];
+self.addEventListener('install', event => event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE_NAME);
+  await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));
+  // Small batches keep mobile connections responsive. Optional media failures
+  // must not prevent the core workout app from installing.
+  for(let i=0;i<MEDIA.length;i+=8){
+    await Promise.allSettled(MEDIA.slice(i,i+8).map(path=>cache.add(path)));
+  }
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const key of await caches.keys())if(key.startsWith(CACHE_PREFIX)&&key!==CACHE_NAME)await caches.delete(key);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',event=>{
+  const req=event.request,scope=self.registration.scope;
+  if(req.method!=='GET'||!req.url.startsWith(scope))return;
+  const path=new URL(req.url).pathname.slice(new URL(scope).pathname.length);
+  const home=path===''||path==='index.html';
+  if(!home&&!MEDIA.includes(path)&&!ASSETS.includes('./'+path))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE_NAME);
+    const key=new URL(home?'./':path,scope).href;
+    const hit=await cache.match(key);
+    if(!hit){
+      const res=await fetch(req);
+      if(res.status===200)await cache.put(key,res.clone()).catch(()=>{});
+      return res;
+    }
+    const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range')||'');
+    if(!range||!path.endsWith('.mp4'))return hit;
+    const blob=await hit.blob(),start=Number(range[1]);
+    const last=Math.min(blob.size-1,range[2]?Number(range[2]):blob.size-1);
+    if(last<start)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${blob.size}`}});
+    return new Response(blob.slice(start,last+1),{status:206,headers:{
+      'Content-Range':`bytes ${start}-${last}/${blob.size}`,'Accept-Ranges':'bytes',
+      'Content-Length':String(last-start+1),'Content-Type':'video/mp4'
+    }});
+  })());
 });
