@@ -176,3 +176,5 @@ body.gymWide .gymBackdrop #gymFilm{object-fit:contain;object-position:center top
 #accountHome strong,.friendResult span{flex:1;overflow-wrap:anywhere;min-width:100px}
 #accountHome button{width:auto;margin:0}
 #friendSearch{width:100%;padding:12px;border-radius:12px;background:#171922;color:white;border:1px solid #889198;font-size:16px;margin:10px 0 18px}
+#friendShortcut{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:12px;background:#bafa4a;color:#142009}
+@media(max-width:380px){.barActions{gap:4px}#tokenBadge{padding:0 6px;font-size:12px}.athleticLogo{font-size:16px;gap:3px}.athleticLogo svg{width:26px}}
