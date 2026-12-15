@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://malkbramh-stack.github.io/Jimawi-Aboali/sitemap.xml
+Sitemap: https://jimawi-aboali.yybhhhvv7777.workers.dev/sitemap.xml

@@ -3,7 +3,7 @@
  * يوفر العمل أوفلاين (Offline-First) للتطبيق.
  * يتطلب سياقًا آمنًا (HTTPS أو http://localhost) ليعمل.
  */
-const CACHE_NAME = "jimawi-aboali-offline-v58";
+const CACHE_NAME = "jimawi-aboali-offline-v59";
 const CACHE_PREFIX = "jimawi-aboali-offline-";
 const ASSETS = [
   "./",
@@ -175,6 +175,7 @@ self.addEventListener('install', event => event.waitUntil((async()=>{
   // Small batches keep mobile connections responsive. Optional media failures
   // must not prevent the core workout app from installing.
   // Reuse unchanged media across shell releases instead of downloading it again.
+  if(self.location.hostname==="malkbramh-stack.github.io"){await self.skipWaiting();return;}
   const mediaCache=await caches.open(MEDIA_CACHE);
   const previous=await caches.has(CACHE_PREFIX+'v57')?await caches.open(CACHE_PREFIX+'v57'):null;
   const saved=new Set((await mediaCache.keys()).map(req=>req.url));
