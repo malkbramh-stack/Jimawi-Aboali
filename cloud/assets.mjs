@@ -1,6 +1,6 @@
 import {cpSync,mkdirSync} from 'node:fs';
 mkdirSync('dist',{recursive:true});
-for (const name of ['index.html','sw.js','exercise-media.js','ex-img','videos','logo.png','logo-192.png','manifest.webmanifest','_headers','sitemap.xml','robots.txt']) {
+for (const name of ['index.html','dashboard','sw.js','exercise-media.js','ex-img','videos','logo.png','logo-192.png','manifest.webmanifest','_headers','sitemap.xml','robots.txt']) {
   cpSync(name,'dist/'+name,{recursive:true});
 }
 import {readFileSync,writeFileSync} from 'node:fs';

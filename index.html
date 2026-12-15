@@ -9,6 +9,10 @@
   <meta name="color-scheme" content="dark light" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="logo.png" />
+  <script>
+    const staticFitness = location.hostname.endsWith('.github.io') || location.protocol==='file:' || location.pathname.replace(/index\.html$/, '') !== '/';
+    if(staticFitness)document.documentElement.setAttribute('data-static','');
+  </script>
   <script src="exercise-media.js"></script>
   <title>Jimawi-AboAli | تمارين وتغذية - شرح التمارين والأنظمة الغذائية</title>
   <meta name="description" content="Jimawi-AboAli — تطبيق تمارين وتغذية عربي: خطة تدريب 3 أشهر بثلاثة جداول، شرح مصوّر وخطوات واضحة لكل تمرين، حاسبة سعرات، وأنظمة غذائية. يعمل بدون إنترنت." />
@@ -920,58 +924,78 @@
     #sportViewer #voiceToggle:not([hidden]){background:#171326db;color:#ffda97;border-radius:16px;padding:8px 10px}
     html[data-worker] #publicMusicPanel,html[data-worker] label:has(#useCoach){display:none}
   </style>
+  <link rel="stylesheet" href="dashboard/style.css">
 </head>
-<body>
-  <div class="ambient-video" aria-hidden="true">
-    <video autoplay muted loop playsinline preload="metadata" poster="videos/gym-background-poster.jpg" tabindex="-1">
-      <source src="videos/gym-background.mp4" type="video/mp4" />
-    </video>
-  </div>
+<body id="top">
+  <header class="topbar">
+    <div class="barInner">
+      <a class="athleticLogo" href="#top" dir="ltr" aria-label="Jimawi AboAli">
+        <svg viewBox="0 0 44 36" width="40" height="34" aria-hidden="true"><path fill="currentColor" d="M13 2h10L11 25H1zm14 0h15L27 30q-2 4-7 4H5l5-8h9L28 9h-5z"/></svg>
+        <b>JIMAWI<small>ABOALI</small></b>
+      </a>
+      <nav class="section-nav" id="sectionNav" aria-label="أقسام الموقع">
+        <button data-target="sec-workout" class="active">التمارين</button>
+        <button data-target="sec-football">كرة القدم</button>
+        <button data-target="sec-clips">الفيديوهات</button>
+        <button data-target="sec-diet">التغذية</button>
+        <button data-target="sec-tools">الأدوات</button>
+        <button data-target="sec-music">الموسيقى</button>
+        <button data-target="sec-account">الحساب</button>
+      </nav>
+      <div class="barActions">
+        <button id="tokenBadge" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>مجاني</span></button>
+        <button id="themeBtn" onclick="toggleTheme()" aria-label="تغيير المظهر"></button>
+      </div>
+    </div>
+  </header>
   <div class="container">
-    <button id="backFeed">→ رجوع للريلز</button>
-    <header class="site-hero">
-      <div class="brand-box">
-        <img class="site-logo" src="logo.png" alt="شعار Jimawi-AboAli" width="80" height="80" />
-
-        <div>
-          <div class="hero-kicker">خطتك. التزامك. نتيجتك.</div>
-          <h1>Jimawi-AboAli</h1>
-          <p class="hero-copy">مساحة واحدة لتمارينك وتغذيتك — خطط واضحة، متابعة يومية، وشرح مصوّر لكل حركة. بياناتك الأساسية تظل على جهازك.</p>
-          <span class="badge" id="monthBadge">المرحلة الحالية: الشهر الأول (الجدول الأول)</span>
-          <span class="net-pill" id="netStatusBadge">جاهز للعمل بدون نت</span>
-          <div><a class="hero-cta" href="#sec-workout">ابدأ تمرينك اليوم <span aria-hidden="true">←</span></a></div>
-        </div>
-      </div>
-
-      <div class="controls" style="margin:0;">
-        <button id="authHeaderBtn" onclick="document.getElementById('sec-account').scrollIntoView({behavior:'smooth'})">تسجيل الدخول</button>
-        <button id="themeBtn" onclick="toggleTheme()">الوضع الفاتح ☀️</button>
-        <button class="btn-accent" id="installBtn" onclick="installApp()">تثبيت التطبيق</button>
-      </div>
-    </header>
-
-    <!-- شريط تنقّل سريع بين أقسام الموقع -->
-    <nav class="section-nav" id="sectionNav" aria-label="أقسام الموقع">
-      <button data-target="sec-football">⚽ كرة القدم</button>
-      <button data-target="sec-workout" class="active">التمارين</button>
-      <button data-target="sec-clips">فيديوهات</button>
-      <button data-target="sec-music">♫ الموسيقى</button>
-      <button data-target="sec-diet">التغذية</button>
-      <button data-target="sec-tools">الأدوات</button>
-      <button data-target="sec-account">الحساب</button>
-    </nav>
-
-    <!-- ===== قسم التمارين ===== -->
-    <h2 class="section-title" id="sec-football">⚽ أكاديمية كرة القدم</h2>
-    <section class="card">
-      <p>ابدأ بإحماء خفيف ٥–١٠ دقائق في ملعب آمن. الأصفر فريقك، الأحمر المنافس، والأبيض الكرة. اختار شدة مناسبة وخد راحة بين الجولات.</p>
-      <h3>خطط اللعب حسب عدد اللاعبين</h3>
-      <p>اتجاه الهجوم في الفيديوهات من أسفل لأعلى. جرّبوا الخطة الأول بالمشي، وبعدها زوّدوا السرعة.</p>
-      <div id="pitchChoices" role="group" aria-label="نوع الملعب"></div>
-      <p id="pitchAdvice" aria-live="polite"></p>
-      <div id="soccerDrills"></div>
+    <section class="sessionHero" id="sec-workout">
+      <div class="eyebrow"><i></i> برنامج التدريب <span> / </span> <time id="sessionDate"></time></div>
+      <h1>تمرين <em>اليوم</em></h1>
+      <div id="monthBadge"></div>
+      <div class="heroProgress"><span id="dayProgress" aria-live="polite"></span><b id="percentDone" dir="ltr"></b></div>
+      <progress id="workoutProgress" value="0" max="1" aria-label="إنجاز التمرين"></progress>
     </section>
-    <h2 class="section-title" id="sec-workout">قسم التمارين والأوزان</h2>
+    <section class="training" aria-label="خطة التدريب">
+      <div class="planBar"><h2>خطة التدريب</h2><div class="tabs" id="monthTabs" aria-label="مراحل التدريب"></div></div>
+      <div class="tabs" id="dayTabs" aria-label="أيام التدريب"></div>
+      <div id="dayHeader"><h3 id="sessionTitle"></h3><button class="quiet" onclick="resetCurrentDayDone()">↻ تصفير الإنجاز</button><button id="newLift" hidden>＋ إضافة تمرين جديد</button></div>
+      <div id="workoutList"></div>
+      <div id="planTools"><button id="unlockTools">فتح أدوات التمارين المخصصة · VIP</button><button id="exportLifts">تصدير JSON ↓</button><button id="importLifts">استيراد JSON ↑</button><input type="file" id="liftFile" accept=".json,application/json" hidden></div>
+      <p id="planNotice" role="status"></p>
+      <label for="monthNotes">ملاحظات الشهر</label>
+      <textarea id="monthNotes" rows="2" placeholder="اكتب ملاحظاتك أو تعديلاتك لهذا الشهر..." oninput="saveMonthNote(this.value)"></textarea>
+    </section>
+    <dialog class="fitDialog" id="tokenDialog" aria-labelledby="tokenTitle">
+      <button class="xClose" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button>
+      <h2 id="tokenTitle">تفعيل اشتراك VIP</h2>
+      <p id="tokenReason"></p>
+      <form id="tokenForm">
+        <label>رمز التفعيل<input id="tokenValue" dir="ltr" required autocomplete="off" placeholder="JIMAWI-XXXX" maxlength="40"></label>
+        <p>للتجربة: <bdi>ABOALI-VIP-2026</bdi> أو <bdi>JIMAWI-</bdi> متبوعًا بأربعة أحرف إنجليزية أو أرقام.</p>
+        <button class="primaryFit">تفعيل الاشتراك</button>
+      </form>
+      <p id="tokenError" role="alert"></p>
+      <button id="relock">إلغاء التفعيل على هذا الجهاز</button>
+      <small>تفعيل تجريبي محلي، لا يتضمن دفعًا أو تحققًا من اشتراك فعلي.</small>
+    </dialog>
+    <dialog id="liftDialog" class="fitDialog" aria-labelledby="liftTitle">
+      <button class="xClose" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button>
+      <h2 id="liftTitle">إضافة تمرين جديد</h2><p id="liftPlace"></p>
+      <form id="liftForm">
+        <label>اسم التمرين<input name="exercise" required maxlength="80" placeholder="مثال: ضغط دمبل"></label>
+        <label>العضلة المستهدفة<input name="muscle" required maxlength="60" placeholder="مثال: الصدر"></label>
+        <div class="liftNumbers">
+          <label>المجموعات<input name="sets" type="number" min="1" max="50" value="3" required></label>
+          <label>العدات<input name="reps" type="number" min="1" max="500" value="10" required></label>
+          <label>الراحة (ث)<input name="rest" type="number" min="1" max="3600" value="60" required></label>
+        </div>
+        <label>فيديو أو GIF أو YouTube (اختياري)<input type="url" dir="ltr" name="url" maxlength="1000" placeholder="https://"></label>
+        <label>ملاحظات<textarea name="notes" rows="2" maxlength="700"></textarea></label>
+        <p id="liftError" role="alert"></p><button class="primaryFit">حفظ التمرين</button>
+      </form>
+    </dialog>
+    <aside id="restDock" hidden><span id="restLabel"></span><b id="restClock" dir="ltr"></b><button id="pauseRest">إيقاف مؤقت</button><button id="moreRest">+15 ث</button><button id="endRest" aria-label="إنهاء الراحة">×</button></aside>
     <details class="card" id="customWorkout">
       <summary>＋ جدول تماريني الأسبوعي</summary>
       <p>جدول خاص على الجهاز ده، مستقل عن خطة الشهور.</p>
@@ -995,7 +1019,7 @@
       const plan=JSON.parse(localStorage.jimawiWeek||'[]');let editing=null;
       form.onreset=()=>{editing=null};
       form.onsubmit=e=>{
-        e.preventDefault();const name=get('weekExercise').value.trim();if(!name)return;
+        e.preventDefault();if(!hasVip())return promptVip();const name=get('weekExercise').value.trim();if(!name)return;
         const row={day:+day.value,name,sets:get('weekSets').value,reps:get('weekReps').value};
         if(editing)Object.assign(editing,row);else plan.push(row);
         form.reset();day.value=row.day;render();
@@ -1018,25 +1042,18 @@
       render();
     })();
     </script>
+    <h2 class="section-title" id="sec-football">⚽ أكاديمية كرة القدم</h2>
     <section class="card">
-      <h2>اختر الشهر</h2>
-      <div class="tabs" id="monthTabs"></div>
-
-      <h2>جدول التمارين</h2>
-      <div class="tabs" id="dayTabs"></div>
-      <div class="day-actions">
-        <span class="progress-text" id="dayProgress">الإنجاز: 0 / 0</span>
-        <button class="btn-muted" onclick="resetCurrentDayDone()">تصفير إتمام اليوم</button>
-      </div>
-      <div id="workoutList"></div>
-
-      <h2 style="margin-top:16px;">ملاحظات الشهر</h2>
-      <textarea id="monthNotes" rows="2" placeholder="اكتب ملاحظاتك أو تعديلاتك لهذا الشهر..." oninput="saveMonthNote(this.value)"></textarea>
+      <p>ابدأ بإحماء خفيف ٥–١٠ دقائق في ملعب آمن. الأصفر فريقك، الأحمر المنافس، والأبيض الكرة. اختار شدة مناسبة وخد راحة بين الجولات.</p>
+      <h3>خطط اللعب حسب عدد اللاعبين</h3>
+      <p>اتجاه الهجوم في الفيديوهات من أسفل لأعلى. جرّبوا الخطة الأول بالمشي، وبعدها زوّدوا السرعة.</p>
+      <div id="pitchChoices" role="group" aria-label="نوع الملعب"></div>
+      <p id="pitchAdvice" aria-live="polite"></p>
+      <div id="soccerDrills"></div>
     </section>
-
-    <!-- ===== قسم التغذية ===== -->
     <h2 class="section-title" id="sec-clips">فيديوهات التمارين</h2>
     <section class="card" style="text-align:center">
+
       <button id="teamOpen">الأصدقاء والتحديات 🏆</button>
       <dialog id="teamBox" dir="rtl">
         <button onclick="this.closest('dialog').close()">إغلاق ×</button>
@@ -1089,7 +1106,7 @@
           const link=location.href.split('#')[0]+'#team='+room;
           try{await navigator.clipboard.writeText(link);status.textContent='تم نسخ رابط الغرفة'}catch{prompt('انسخ رابط الدعوة',link)}
         };
-        if(invited)openTeam();
+        if(invited&&!staticFitness)openTeam();
       })();
       </script>
       <details id="community">
@@ -1217,6 +1234,7 @@
           card.innerHTML=`<strong>${name}</strong><p>${count}</p><p>${setup}. ${tip}.</p>`;
           btn(card,'▶ شاهد الشرح بالصوت',()=>{fullFeed=null;items=base;i=n+1;open()});
           btn(card,'＋ أضف للجدول',()=>{
+            if(!hasVip())return promptVip();
             el('weekForm').reset();el('customWorkout').open=true;
             el('weekExercise').value=name+' · '+count;
             el('weekSets').value=1;el('weekReps').value=1;
@@ -1323,7 +1341,6 @@
         el('memberClose').onclick=()=>member.close();
         member.onclose=()=>regForm.reset();
         el('joinGym').onclick=accountDialog;
-        el('authHeaderBtn').onclick=()=>state?.me?el('sec-account').scrollIntoView():(accountDialog(),authMode(false));
         async function memberRequest(payload){
           const response=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
           if(!response.headers.get('content-type')?.includes('application/json'))throw Error('هذه النسخة غير متصلة بخادم الحسابات. افتح معاينة جيمّاوي الموحدة بدل الموقع الثابت.');
@@ -1354,7 +1371,6 @@
         window.restoreMember=async()=>{
           try{
             const data=await memberRequest({action:'read'});state=data;
-            el('authHeaderBtn').textContent=data.me?'@'+data.me:'تسجيل الدخول';
             el('accountBtn').textContent=data.me?'تسجيل الخروج · @'+data.me:'دخول أو إنشاء حساب';
             if(!fullFeed&&i===0)items=[...base,...data.posts.map(p=>parse(p.url)).filter(Boolean)];
           }catch{el('accountStatus').textContent='خادم الحسابات غير متصل'}
@@ -1534,7 +1550,7 @@
           input.value='';open();
         };
         function leaveFor(id){viewer.close();el(id).scrollIntoView({block:'start'});}
-        el('gymNav').onclick=()=>leaveFor('sec-football');
+        el('gymNav').onclick=()=>leaveFor('sec-workout');
 
         const profile=el('myGym'),tabs=[...el('proTabs').children];
         let tab=0;
@@ -1654,7 +1670,7 @@
             for(const [key,title] of [['noDM','منع الرسائل الجديدة'],['noRequests','إيقاف طلبات الصداقة'],['hideLikes','إخفاء إعجاباتي عن الآخرين']])option(title,state.prefs[key],()=>social('preference',key));
           }else line('أنشئ ملف مجتمع لضبط الخصوصية.');
           btn(body,'الحساب وتسجيل الدخول',()=>{hub.close();leaveFor('sec-account')});
-          btn(body,'جدول تماريني',()=>{hub.close();el('customWorkout').open=true;leaveFor('customWorkout')});
+          btn(body,'جدول تماريني',()=>{hub.close();leaveFor('customWorkout');requireVip(()=>el('customWorkout').open=true)});
         }
         function drawHub(){
           body.replaceChildren();
@@ -1717,7 +1733,7 @@
           const url=items[i][2]||items[i][1];
           if(await social('repost',null,url))openHub(4);else {const error=notice.textContent;openHub(4);alert(error);}
         };
-        el('backFeed').onclick=()=>{i=0;open()};
+
 
         el('feedSaved').onclick=()=>{if(!fullFeed)el('savedReels').click()};
         el('feedHome').onclick=el('feedAll').onclick=()=>{items=fullFeed||items;fullFeed=null;i=0;show()};
@@ -1749,7 +1765,7 @@
             pad.append(heart);setTimeout(()=>heart.remove(),550);
           }else tap=setTimeout(()=>{tap=null;if(viewer.open)el('sportMode').click()},260);
         }
-        if(!location.hash&&!document.querySelector('dialog[open]'))open();
+
       })();
       </script>
       <p>اسحب لأعلى للفيديو التالي · اضغط للإيقاف أو التشغيل</p>
@@ -1873,7 +1889,7 @@
         }catch{publicNote.textContent='تعذرت قراءة الأغنية'}finally{publish.disabled=false}
       };
       player.onplay=()=>publicAudio.pause();publicAudio.onplay=()=>player.pause();
-      $('reloadMusic').onclick=()=>library();if(!document.documentElement.hasAttribute('data-worker'))library();
+      $('reloadMusic').onclick=()=>library();if(!staticFitness&&navigator.onLine&&!document.documentElement.hasAttribute('data-worker'))library();
       function query(method,...args){return new Promise((resolve,reject)=>{
         const tx=db.transaction('songs',['put','delete'].includes(method)?'readwrite':'readonly');
         const req=tx.objectStore('songs')[method](...args);
@@ -2024,6 +2040,7 @@
     </section>
 
     <!-- ===== قسم الأدوات ===== -->
+    <div class="controls"><span id="netStatusBadge"></span><button id="installBtn" onclick="installApp()">تثبيت التطبيق</button></div>
     <h2 class="section-title" id="sec-tools">قسم الأدوات والحسابات</h2>
     <section class="card">
       <h2>مؤقت الراحة بين الجولات</h2>
@@ -2032,7 +2049,7 @@
         <div class="controls" style="margin:0;">
           <button class="btn-accent" onclick="startTimer(60)">60 ثانية</button>
           <button class="btn-accent" onclick="startTimer(90)">90 ثانية</button>
-          <button onclick="stopTimer()">إيقاف</button>
+          <button onclick="fit('endRest').click()">إيقاف</button>
         </div>
       </div>
     </section>
@@ -2133,7 +2150,7 @@
       localStorage.setItem(THEME_KEY, theme);
       const btn = document.getElementById("themeBtn");
       if (btn) {
-        btn.textContent = theme === "dark" ? "الوضع الفاتح ☀️" : "الوضع الداكن 🌙";
+        btn.textContent=theme==='dark'?'☼':'☾';btn.title=theme==='dark'?'الوضع الفاتح':'الوضع الداكن';
       }
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#080b12" : "#f3f0e8");
@@ -2441,7 +2458,10 @@
 
     function updateBadge() {
       document.getElementById("monthBadge").textContent =
-        `المرحلة الحالية: ${activeMonthObj.label} (${activeMonthObj.tableLabel})`;
+        `${activeMonthObj.label}   /   ${activeDay}`;
+      fit('tokenBadge').querySelector('span').textContent=hasVip()?'مشترك VIP':'مجاني';
+      fit('tokenBadge').classList.toggle('vip',hasVip());
+      fit('newLift').hidden=!hasVip();fit('unlockTools').hidden=hasVip();
     }
 
     function renderMonthTabs() {
@@ -2449,9 +2469,12 @@
       el.innerHTML = "";
       monthConfig.forEach(m => {
         const btn = document.createElement("button");
-        btn.textContent = m.label;
-        btn.className = m.key === activeMonthObj.key ? "active" : "";
-        btn.onclick = () => {
+        const locked=m!==monthConfig[0]&&!hasVip();
+        btn.textContent=m.label;
+        if(locked){btn.classList.add('locked');btn.setAttribute('aria-label',m.label+' · مقفل');}
+        btn.classList.toggle('active',m===activeMonthObj);
+        btn.setAttribute('aria-pressed',m===activeMonthObj);
+        const selectPhase=()=>{
           activeMonthObj = m;
           activeDay = Object.keys(m.data)[0];
           updateBadge();
@@ -2460,6 +2483,7 @@
           renderDayTabs();
           renderExercises();
         };
+        btn.onclick=()=>m===monthConfig[0]||hasVip()?selectPhase():promptVip(`${m.label} متاح لمشتركي VIP. الشهر الأول مجاني بالكامل.`,selectPhase);
         el.appendChild(btn);
       });
       document.getElementById("monthNotes").value = notesMap[activeMonthObj.key] || "";
@@ -2476,12 +2500,17 @@
       Object.keys(activeMonthObj.data).forEach(day => {
         const btn = document.createElement("button");
         btn.textContent = day;
+        btn.dataset.short=day.replace('اليوم ','');
         btn.className = day === activeDay ? "active" : "";
         btn.onclick = () => {
           activeDay = day;
+          updateBadge();
+          const left=tabsEl.scrollLeft;
           renderDayTabs();
+          tabsEl.scrollLeft=left;
           renderExercises();
         };
+        btn.setAttribute('aria-pressed',day===activeDay);
         tabsEl.appendChild(btn);
       });
     }
@@ -2493,21 +2522,25 @@
     }
 
     function renderExercises() {
+      checkDay();
+      localStorage.setItem('jimawi.activeDay',JSON.stringify([activeMonthObj.key,activeDay]));
       const listEl = document.getElementById("workoutList");
       listEl.innerHTML = "";
 
       let totalCount = 0;
       let doneCount = 0;
 
-      activeMonthObj.data[activeDay].forEach((sec, secIdx) => {
+      dayGroups().forEach((sec, secIdx) => {
         const title = document.createElement("div");
         title.className = "group-title";
         title.textContent = sec.group;
-        listEl.appendChild(title);
+        if(!sec.group.includes("الجدول"))listEl.appendChild(title);
 
-        sec.items.forEach((exName, exIdx) => {
+        sec.items.forEach((entry, exIdx) => {
+          const custom=typeof entry==='object';
+          const exName=custom?entry.exercise:entry;
           totalCount++;
-          const id = `${activeMonthObj.key}-${activeDay}-${secIdx}-${exIdx}`;
+          const id = entry.id || `${activeMonthObj.key}-${activeDay}-${secIdx}-${exIdx}`;
           const isDone = doneSet.has(id);
           if (isDone) doneCount++;
 
@@ -2522,40 +2555,50 @@
 
           const controls = document.createElement("div");
           controls.className = "log-inputs";
-          const guideButton = document.createElement("button");
-          guideButton.type = "button";
-          guideButton.className = "btn-guide";
-          guideButton.textContent = "شرح التمرين";
-          guideButton.addEventListener("click", () => openExerciseGuideModal(exName));
-          controls.appendChild(guideButton);
-          const listen=guideButton.cloneNode(false);
-          listen.textContent='🔊 اسمع الشرح';
-          listen.onclick=()=>openExerciseGuideModal(exName,true);
-          controls.appendChild(listen);
+          if(custom){row.id=entry.id;customInfo(entry,nameEl,controls)}else{
+            const guideButton = document.createElement("button");
+            guideButton.type = "button";
+            guideButton.className = "btn-guide";
+            guideButton.textContent = "شرح التمرين";
+            guideButton.addEventListener("click", () => openExerciseGuideModal(exName));
+            controls.appendChild(guideButton);
+            const listen=guideButton.cloneNode(false);
+            listen.textContent='استماع';listen.className='listenFit';
+            listen.onclick=()=>openExerciseGuideModal(exName,true);
+            controls.appendChild(listen);
+          }
+          const seconds=custom?entry.rest:60;
+          const rest=actionButton(`راحة ${seconds} ث`,()=>runRest(seconds,exName));
+          rest.className='liftRest';controls.append(rest);
 
           for (const [field, placeholder] of [["kg", "الوزن"], ["reps", "العدات"]]) {
             const input = document.createElement("input");
             input.type = "text";
-            input.placeholder = placeholder;
+            input.placeholder = placeholder;input.inputMode='decimal';input.setAttribute('aria-label',placeholder+' · '+exName);
             input.value = String(log[field] ?? "");
             input.addEventListener("input", () => saveLog(id, field, input.value));
             controls.appendChild(input);
           }
 
-          const doneButton = document.createElement("button");
-          doneButton.type = "button";
-          doneButton.textContent = isDone ? "مكتمل ✓" : "إتمام";
-          doneButton.addEventListener("click", () => toggleDone(id));
-          controls.appendChild(doneButton);
-          row.append(nameEl, controls);
+          const check=document.createElement('input');check.type='checkbox';check.checked=isDone;
+          check.setAttribute('aria-label','إتمام '+exName);check.onchange=()=>toggleDone(id);
+          const label=document.createElement('label');label.className='liftIdentity';
+          const number=document.createElement('span');number.textContent=String(totalCount).padStart(2,'0');
+          label.append(check,number);nameEl.className='liftName';
+          if(!custom){const detail=document.createElement('small');detail.textContent=getExerciseGuide(exName).cat;nameEl.append(detail)}
+          row.append(label,nameEl,controls);
           listEl.appendChild(row);
         });
       });
 
-      document.getElementById("dayProgress").textContent = `الإنجاز: ${doneCount} / ${totalCount}`;
+      fit('dayProgress').textContent=`${doneCount} من ${totalCount} تمارين مكتملة`;
+      fit('percentDone').textContent=`${Math.round(100*doneCount/(totalCount||1))}%`;
+      fit('workoutProgress').max=totalCount||1;fit('workoutProgress').value=doneCount;
+      fit('sessionTitle').textContent='تمارين الجلسة · '+totalCount;
     }
 
     function toggleDone(id) {
+      checkDay();
       if (doneSet.has(id)) doneSet.delete(id);
       else doneSet.add(id);
       localStorage.setItem(STORAGE_KEYS.done, JSON.stringify([...doneSet]));
@@ -2563,9 +2606,9 @@
     }
 
     function resetCurrentDayDone() {
-      activeMonthObj.data[activeDay].forEach((sec, secIdx) => {
-        sec.items.forEach((_, exIdx) => {
-          const id = `${activeMonthObj.key}-${activeDay}-${secIdx}-${exIdx}`;
+      dayGroups().forEach((sec, secIdx) => {
+        sec.items.forEach((entry, exIdx) => {
+          const id = entry.id || `${activeMonthObj.key}-${activeDay}-${secIdx}-${exIdx}`;
           doneSet.delete(id);
         });
       });
@@ -3178,6 +3221,7 @@
 
     function exportBackup() {
       const payload = JSON.stringify({
+        sessionDate: todayKey(),
         done: [...doneSet],
         logs: logsMap,
         notes: notesMap,
@@ -3204,7 +3248,7 @@
       try {
         const parsed = JSON.parse(box.value.trim());
         if (!parsed || typeof parsed !== "object") throw new Error("invalid");
-        doneSet = new Set(Array.isArray(parsed.done)
+        doneSet = new Set((!parsed.sessionDate||parsed.sessionDate===todayKey())&&Array.isArray(parsed.done)
           ? parsed.done.filter(value => typeof value === "string").slice(0, 10000)
           : []);
 
@@ -3260,21 +3304,10 @@
       const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
       const s = String(remainingSec % 60).padStart(2, "0");
       document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      fit('restClock').textContent=`${m}:${s}`;
     }
 
-    function startTimer(sec) {
-      stopTimer();
-      remainingSec = sec;
-      updateTimerText();
-      timerInterval = setInterval(() => {
-        if (remainingSec > 0) {
-          remainingSec--;
-          updateTimerText();
-        } else {
-          stopTimer();
-        }
-      }, 1000);
-    }
+    function startTimer(sec){runRest(sec,'مؤقت الراحة')}
 
     function stopTimer() {
       clearInterval(timerInterval);
@@ -3482,18 +3515,18 @@
       }
     })();
 
+  </script>
+  <script src="dashboard/plan.js"></script>
+  <script>
     loadChatCfg();
     renderChatMessages();
 
     refreshNetworkStatus();
-    updateBadge();
-    renderMonthTabs();
-    renderDayTabs();
-    renderExercises();
+    restorePlan();
     renderDietMeals();
     renderFoodLog();
     updateTimerText();
-    restoreMember();
+    if(!staticFitness&&navigator.onLine)restoreMember();
   </script>
 </body>
 </html>

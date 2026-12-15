@@ -14,6 +14,7 @@ const PORT = parseInt(process.env.PORT || (process.env.HTTPS === "1" ? "8443" : 
 const USE_HTTPS = process.env.HTTPS === "1" || process.env.HTTPS === "true";
 
 const MIME = {
+  ".woff2": "font/woff2",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
@@ -78,7 +79,7 @@ function resolvePublicPath(requestUrl) {
   if (segments.some((segment) => segment.startsWith("."))) return null;
   if (["key.pem", "cert.pem"].includes(path.basename(pathname).toLowerCase())) return null;
 
-  if(!/^(?:\/(?:index\.html|sw\.js|exercise-media\.js|manifest\.webmanifest|logo(?:-192)?\.png|robots\.txt|sitemap\.xml)|\/(?:videos|ex-img)\/[\w.-]+\.(?:jpg|png|webp|mp4))$/.test(pathname))return null;
+  if(!/^(?:\/(?:index\.html|sw\.js|exercise-media\.js|manifest\.webmanifest|logo(?:-192)?\.png|robots\.txt|sitemap\.xml)|\/(?:videos|ex-img|dashboard)\/[\w.-]+\.(?:jpg|png|webp|mp4|css|js|woff2))$/.test(pathname))return null;
   const candidate = path.resolve(ROOT, `.${pathname}`);
   const relative = path.relative(ROOT, candidate);
   if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return null;
