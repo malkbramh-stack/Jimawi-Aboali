@@ -1,3 +1,4 @@
+const identity=require('./identity.cjs');
 module.exports=function change({users,posts},me,params,hasVideo,removeVideo){
   const {action,target,url}=params;
   const fail=message=>message;
@@ -20,7 +21,9 @@ module.exports=function change({users,posts},me,params,hasVideo,removeVideo){
   }else if(action==='profile'){
     const {display,bio,photo}=params;
     if(typeof display!=='string'||display.length>32||typeof bio!=='string'||bio.length>130||typeof photo!=='string'||(photo&&!/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(photo)))return fail('تحقق من بيانات الملف');
-    me.profile={name:display,bio,photo};
+    if(!identity.validDisplay(display)||users.some(u=>u!==me&&identity.key(u.name)===identity.key(display))||
+       (identity.key(display)===identity.owner&&me.name.toLowerCase()!==identity.owner))return fail('اختر اسم عرض لا يطابق معرّف شخص آخر');
+    me.profile={name:display.trim(),bio,photo};
   }else if(['like','repost'].includes(action)){
     const post=posts.find(p=>p.url===url);
     if(typeof url!=='string'||(!post&&(!/^videos\/[\w-]+\.mp4$/.test(url)||!hasVideo(url))))return fail('هذا الفيديو غير منشور بالمجتمع');

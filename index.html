@@ -927,6 +927,9 @@
   <link rel="stylesheet" href="dashboard/style.css">
 </head>
 <body id="top">
+  <div class="gymBackdrop" aria-hidden="true">
+      <video id="gymFilm" muted playsinline loop preload="none" poster="videos/gym-background-poster.jpg" src="videos/gymcut3.mp4" aria-hidden="true"></video>
+  </div>
   <header class="topbar">
     <div class="barInner">
       <a class="athleticLogo" href="#top" dir="ltr" aria-label="Jimawi AboAli">
@@ -949,10 +952,21 @@
     </div>
   </header>
   <div class="container">
+    <button hidden id="ownerBtn">إدارة الاشتراكات</button>
+    <dialog class="fitDialog" id="ownerPanel" aria-label="إدارة الاشتراكات">
+      <button class="xClose" onclick="this.closest('dialog').close()">إغلاق</button>
+      <h2>إدارة المشتركين</h2>
+      <button id="issuePass">إنشاء كود لشهر واحد</button>
+      <input readonly id="issuedPass" dir="ltr" placeholder="انسخ الكود قبل إغلاق الصفحة" onclick="this.select()">
+      <p id="vipExpired" role="status"></p><div id="vipUsers"></div>
+    </dialog>
     <section class="sessionHero" id="sec-workout">
+      <button id="filmToggle" aria-label="تشغيل فيديو الخلفية">▶</button>
+      <button id="wideGym" aria-pressed="false">عرض الجيم كاملًا</button>
       <div class="eyebrow"><i></i> برنامج التدريب <span> / </span> <time id="sessionDate"></time></div>
       <h1>تمرين <em>اليوم</em></h1>
       <div id="monthBadge"></div>
+      <div id="myDates" hidden></div>
       <div class="heroProgress"><span id="dayProgress" aria-live="polite"></span><b id="percentDone" dir="ltr"></b></div>
       <progress id="workoutProgress" value="0" max="1" aria-label="إنجاز التمرين"></progress>
     </section>
@@ -969,7 +983,11 @@
     <dialog class="fitDialog" id="tokenDialog" aria-labelledby="tokenTitle">
       <button class="xClose" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button>
       <h2 id="tokenTitle">تفعيل اشتراك VIP</h2>
-      <p id="tokenReason"></p>
+      <p id="tokenReason" role="status"></p>
+      <p id="expiryDate"></p>
+      <small>كل كود صالح لشهر واحد من أول تفعيل. إعادة إدخاله لا تمدد المدة.</small>
+      <button id="notifyVip" hidden>تفعيل إشعار انتهاء الاشتراك</button>
+      <small>لو التطبيق مقفول، التنبيه هيظهر عند فتحه من جديد.</small>
       <form id="tokenForm">
         <label>رمز التفعيل<input id="tokenValue" dir="ltr" required autocomplete="off" placeholder="JIMAWI-XXXX" maxlength="40"></label>
         <p>للتجربة: <bdi>ABOALI-VIP-2026</bdi> أو <bdi>JIMAWI-</bdi> متبوعًا بأربعة أحرف إنجليزية أو أرقام.</p>
@@ -1074,14 +1092,12 @@
         const $=id=>document.getElementById(id),box=$('teamBox'),status=$('teamStatus'),user=$('playerName');
         const invited=location.hash.match(/^#team=([a-f0-9-]{36})$/)?.[1];
         const room=invited||localStorage.teamRoom||crypto.randomUUID();
-        localStorage.teamRoom=room;user.value=localStorage.teamName||'';
+        localStorage.teamRoom=room;user.readOnly=true;user.placeholder='المشاركة باسم حسابك المسجّل';
         let goal='',last='',timer;
         async function update(action='read',text){
-          const name=user.value.trim();
-          if(action!=='read'&&!name){user.focus();status.textContent='اكتب اسمك الأول';return false;}
-          if(name)localStorage.teamName=name;
           try{
-            const res=await fetch('/api/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,name,action,text,goal:action==='challenge'?$('teamGoal').value:goal})});
+            const res=await fetch('/api/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,action,text,goal:action==='challenge'?$('teamGoal').value:goal})});
+            if(res.status===401){status.textContent='سجّل الدخول للمشاركة باسم حسابك';return false}
             if(!res.ok)throw Error();
             const data=await res.json();
             if(action!=='read'||status.dataset.error)status.textContent='';
@@ -1259,7 +1275,12 @@
         }
         pitchTips.forEach(([label],n)=>btn(el('pitchChoices'),label,()=>filterPitch(n)));
         filterPitch(0);
-        const base=[["حبال المقاومة","videos/ropes.mp4",null],...football,...lessons,...originals,...saved.map(parse).filter(Boolean)];
+        const base=[
+          ['اسكوات بالبار · تابع مسار الركبتين','videos/gymcut4.mp4',null],
+          ['قوة وتحمل · كل عدة بتفرق','videos/gymcut3.mp4',null],
+          ['تدريب الجيم · استمر على هدفك','videos/gymcut1.mp4',null],
+          ['يوم تدريب جديد · ابدأ بخطوة','videos/gymcut2.mp4',null],
+          ["حبال المقاومة","videos/ropes.mp4",null],...football,...lessons,...originals,...saved.map(parse).filter(Boolean)];
         let i=0;
         let items=base;
         let mode='all',state;
@@ -1371,6 +1392,7 @@
         window.restoreMember=async()=>{
           try{
             const data=await memberRequest({action:'read'});state=data;
+            el('playerName').value=data.me||'';
             el('accountBtn').textContent=data.me?'تسجيل الخروج · @'+data.me:'دخول أو إنشاء حساب';
             if(!fullFeed&&i===0)items=[...base,...data.posts.map(p=>parse(p.url)).filter(Boolean)];
           }catch{el('accountStatus').textContent='خادم الحسابات غير متصل'}
@@ -1461,7 +1483,7 @@
           frame.ontimeupdate=()=>{if(frame.isConnected&&frame.duration)progress.style.width=100*frame.currentTime/frame.duration+'%'};
           frame.title=name;
           const voice=el('voiceToggle'), narrated=!href&&src.startsWith("videos/");
-          voice.hidden=!!href;
+          voice.hidden=!!href||src.startsWith('videos/gymcut');
           const updateVoice=()=>{voice.textContent=frame.muted?(narrated?'🔊 اسمع الشرح':'🔊 تشغيل الصوت'):'🔇 كتم الصوت'};
           voice.onclick=()=>{
             if(href)return;
@@ -1470,6 +1492,7 @@
             updateVoice();
             if(!frame.muted){if(narrated)frame.currentTime=0;frame.play().catch(()=>el('sportMode').textContent='▶ تشغيل')}
           };
+          if(src.startsWith('videos/gymcut'))frame.style.objectFit=src.endsWith('4.mp4')?'cover':'contain';
           if(src==="videos/ropes.mp4")frame.style.objectFit="cover";
           if(href){
             el('sportSource').href=href;
@@ -2457,6 +2480,7 @@
     }
 
     function updateBadge() {
+      if(!managed)showDates(Number(localStorage.getItem('jimawi.start.'+localStorage.getItem(vipKey))),hasVip()?Number(localStorage.getItem(expiryKey)):0);
       document.getElementById("monthBadge").textContent =
         `${activeMonthObj.label}   /   ${activeDay}`;
       fit('tokenBadge').querySelector('span').textContent=hasVip()?'مشترك VIP':'مجاني';
@@ -2972,6 +2996,7 @@
         : "";
       el.innerHTML = `
         <span class="guide-badge">${g.cat}</span>
+        ${name==='اسكوات'?'<video controls muted playsinline loop preload="metadata" style="display:block;width:100%;max-height:45vh" src="videos/gymcut4.mp4"></video>':''}
         ${mediaHtml}
           <div class="guide-muscles"><strong>العضلات:</strong> ${g.muscles}</div>
           <div><strong>خطوات التنفيذ:</strong>
@@ -3053,6 +3078,7 @@
     function closeExerciseGuideModal(e) {
       if (e && e.target !== e.currentTarget) return;
       stopGuideVoice();
+      document.querySelector('#exerciseGuide video')?.pause();
       document.getElementById("guideModal").classList.remove("open");
       guideOrigin?.focus({preventScroll:true});
     }

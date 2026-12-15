@@ -1,3 +1,4 @@
+const identity=require('./identity.cjs');
 const fs=require('node:fs');
 const file=require('node:path').join(process.env.JIMAWI_DATA_DIR||require('node:os').homedir(),'.jimawi-community.json');
 const crypto=require('node:crypto');
@@ -29,9 +30,11 @@ async function authenticate(req,res,params,fail){
   const salt=user?.salt||crypto.randomBytes(16).toString('hex');
   const digest=await derive(password,salt,64);
   if(action==='register'){
-    if(lookup())return fail('اسم المستخدم مستخدم بالفعل');
+    if(!identity.validHandle(name))return fail('استخدم حروفًا عربية أو إنجليزية وأرقامًا وشرطة سفلية');
+    const taken=value=>identity.key(value)===identity.owner||db.users.some(u=>identity.key(u.name)===identity.key(value));
+    if(taken(name))return fail('اسم المستخدم مستخدم بالفعل');
     const display=typeof params.display==='string'?params.display.trim():name;
-    if(!display||display.length>32)return fail('اختر اسم عرض حتى ٣٢ حرفًا');
+    if(!identity.validDisplay(display)||taken(display))return fail('اختر اسم عرض صالحًا لا يطابق معرّف شخص آخر');
     user={name,profile:{name:display,bio:'',photo:''},salt,digest:digest.toString('hex'),follows:[]};
     save({...db,users:[...db.users,user]});
   }else if(!user?.digest||!crypto.timingSafeEqual(digest,Buffer.from(user.digest,'hex')))return fail('تحقق من اسم المستخدم وكلمة المرور');
@@ -99,6 +102,7 @@ module.exports=async function community(req,res){
 
 module.exports.attach=server=>require('./live')(server,account,broadcasts);
 
+module.exports.account=account;
 module.exports.signedIn=req=>Boolean(account(req));
 
 // Public library is opt-in and independent of the browser's private tracks.

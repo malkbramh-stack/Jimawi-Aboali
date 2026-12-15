@@ -1,9 +1,105 @@
-// Local entitlement only. There is no remote subscription or cross-device state.
+
 const fit = id => document.getElementById(id);
+const managed=document.documentElement.hasAttribute('data-worker');
+let cloudActive=false,isOwner=false;
+async function vipRequest(action,fields={}){
+  const res=await fetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})});
+  const data=await res.json();
+  if(!res.ok)throw Error(data.message||'تعذر الاتصال');
+  return data;
+}
+function ownerList({users,now}){
+  const list=fit('vipUsers');list.replaceChildren();
+  const date=t=>new Date(t).toLocaleString('ar-EG');
+  const expired=[];
+  for(const u of users){
+    const row=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('p');
+    title.textContent='@'+u.name+(u.blocked?' · محظور':'');
+    const active=u.untilMs>now;
+    info.textContent=u.untilMs?`${date(u.sinceMs)} — ${date(u.untilMs)} · `+(active?`متبقي ${Math.ceil((u.untilMs-now)/86400000)} يوم`:'منتهي'):'بدون اشتراك';
+    if(u.untilMs&&!active)expired.push(u.name);
+    row.append(title,info);
+    const control=(text,action)=>actionButton(text,async()=>{
+      if(!confirm(`${text} — @${u.name}؟`))return;
+      try{ownerList(await vipRequest(action,{target:u.id}))}catch(e){alert(e.message)}
+    });
+    if(!u.blocked)row.append(control(active?'تمديد شهر':'تفعيل شهر','grant'));
+    if(active)row.append(control('إيقاف الاشتراك','stop'));
+    row.append(control(u.blocked?'فك الحظر':'حظر الحساب',u.blocked?'allow':'block'));
+    list.append(row);
+  }
+  fit('vipExpired').textContent=expired.length?'انتهى اشتراك: '+expired.join('، '):'';
+  fit('ownerBtn').textContent='إدارة الاشتراكات'+(expired.length?` (${expired.length} منتهي)`:'');
+  if(expired.length&&sessionStorage.vipAlert!==fit('vipExpired').textContent){
+    sessionStorage.vipAlert=fit('vipExpired').textContent;
+    alert(sessionStorage.vipAlert);
+  }
+}
+fit('ownerBtn').onclick=()=>{fit('ownerPanel').showModal();syncVip()};
+fit('issuePass').onclick=async()=>{
+  try{fit('issuedPass').value=(await vipRequest('issue')).code}catch(e){alert(e.message)}
+};
+async function syncVip(){
+  if(!managed)return;
+  const previous=cloudActive;
+  try{
+    const status=await vipRequest('status');
+    showDates(status.sinceMs,status.untilMs);cloudActive=status.active;isOwner=status.admin;
+    if(isOwner)ownerList(await vipRequest('list'));
+  }catch{showDates();cloudActive=false;isOwner=false}
+  fit('ownerBtn').hidden=!isOwner;
+  if(!isOwner){fit('ownerPanel').close();fit('vipUsers').replaceChildren();fit('issuedPass').value='';fit('vipExpired').textContent=''}
+  if(previous!==cloudActive){
+    refreshAccess();
+    if(previous)promptVip('الاشتراك غير متاح. تحقق من الاتصال وتسجيل الدخول أو تواصل مع المدير.');
+  }
+}
+if(managed){
+  setInterval(()=>{if(!document.hidden)syncVip()},60000);
+  window.addEventListener('online',syncVip);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncVip()});
+}
 const vipKey = 'jimawi.vip.v1';
 const routineKey = 'jimawi.routines.v1';
 const validToken = value => /^(ABOALI-VIP-2026|JIMAWI-[A-Z0-9]{4})$/.test(value);
-const hasVip = () => validToken(localStorage.getItem(vipKey));
+const expiryKey='jimawi.vip.until';
+function nextMonth(start=new Date()){
+  const end=new Date(start);
+  const lastDay=new Date(start.getFullYear(),start.getMonth()+2,0).getDate();
+  return end.setMonth(start.getMonth()+1,Math.min(start.getDate(),lastDay));
+}
+// Legacy tokens without an activation date start their first month here.
+if(validToken(localStorage.getItem(vipKey)) && !localStorage.getItem(expiryKey)){
+  localStorage.setItem(expiryKey,nextMonth());
+}
+// Keep the original deadline even after manual deactivation or expiry.
+const deadlineKey=token=>'jimawi.vip.deadline.'+token;
+const currentToken=localStorage.getItem(vipKey);
+if(validToken(currentToken)&&!localStorage.getItem(deadlineKey(currentToken))){
+  localStorage.setItem(deadlineKey(currentToken),localStorage.getItem(expiryKey));
+}
+const hasVip = () => managed?cloudActive:validToken(localStorage.getItem(vipKey)) && Date.now()<Number(localStorage.getItem(expiryKey));
+function checkExpiry(){
+  if(managed)return;
+  if(!validToken(localStorage.getItem(vipKey)) || hasVip())return;
+  localStorage.removeItem(vipKey);
+  refreshAccess();
+  promptVip('انتهى اشتراك VIP. تمارينك محفوظة، أدخل كودًا جديدًا للتجديد.');
+  if(window.Notification?.permission==='granted' && navigator.serviceWorker){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification('انتهى اشتراك جيمّاوي VIP',{
+      body:'افتح جيمّاوي لتجديد اشتراك الشهر الجديد.',tag:'jimawi-expiry',icon:'logo-192.png'
+    })).catch(()=>{});
+  }
+}
+setInterval(checkExpiry,1000);
+window.addEventListener('pageshow',checkExpiry);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkExpiry()});
+fit('notifyVip').onclick=async()=>{
+  try{
+    const permission=await Notification.requestPermission();
+    fit('notifyVip').textContent=permission==='granted'?'تم تفعيل الإشعارات':'اسمح بالإشعارات من إعدادات المتصفح';
+  }catch{fit('notifyVip').textContent='التنبيه داخل التطبيق فقط'}
+};
 const tokenBox = fit('tokenDialog');
 let pendingAction;
 function promptVip(reason, action){
@@ -11,11 +107,14 @@ function promptVip(reason, action){
   const active=hasVip();
   fit('tokenTitle').textContent=active?'اشتراك VIP مفعّل':'تفعيل اشتراك VIP';
   fit('tokenForm').hidden=active;
-  fit('relock').hidden=!active;
+  fit('relock').hidden=managed||!active;
   fit('tokenValue').value='';
   fit('tokenError').textContent='';
   fit('tokenReason').textContent=active?'كل الشهور وأدوات التخصيص متاحة على هذا الجهاز.':reason||'الشهر الأول مجاني. افتح باقي الشهور وأضف تمارينك الخاصة.';
-  tokenBox.showModal();
+  const until=managed?null:active?Number(localStorage.getItem(expiryKey)):nextMonth();
+  if(!managed)fit('expiryDate').textContent=(active?'ينتهي اشتراكك في ':'لو فعّلت كودًا جديدًا الآن، ينتهي اشتراكك في ')+new Date(until).toLocaleString('ar-EG',{dateStyle:'long',timeStyle:'short'});
+  fit('notifyVip').hidden=managed||!window.Notification||!navigator.serviceWorker||Notification.permission==='granted';
+  if(!tokenBox.open)tokenBox.showModal();
   if(!active)fit('tokenValue').focus();
 }
 function requireVip(action){
@@ -31,10 +130,25 @@ function refreshAccess(){
   updateBadge();renderMonthTabs();renderDayTabs();renderExercises();
 }
 fit('tokenBadge').onclick=()=>promptVip();
-fit('tokenForm').onsubmit=e=>{
+fit('tokenForm').onsubmit=async e=>{
   e.preventDefault();
   const token=fit('tokenValue').value.trim().toUpperCase();
+  if(managed){
+    try{
+      await vipRequest('redeem',{code:token});await syncVip();
+      tokenBox.close();refreshAccess();pendingAction?.();
+    }catch(error){fit('tokenError').textContent=error.message}
+    return;
+  }
   if(!validToken(token)){fit('tokenError').textContent='الرمز غير صحيح. تأكد من الصيغة وحاول مرة أخرى.';return;}
+  const deadline=Number(localStorage.getItem(deadlineKey(token))??nextMonth());
+  if(!(deadline>Date.now())){
+    fit('tokenError').textContent='انتهت صلاحية هذا الكود. استخدم كودًا جديدًا للتجديد.';
+    return;
+  }
+  if(!localStorage.getItem(deadlineKey(token)))localStorage.setItem('jimawi.start.'+token,Date.now());
+  localStorage.setItem(deadlineKey(token),deadline);
+  localStorage.setItem(expiryKey,deadline);
   localStorage.setItem(vipKey,token);tokenBox.close();refreshAccess();pendingAction?.();
 };
 fit('relock').onclick=()=>{localStorage.removeItem(vipKey);tokenBox.close();refreshAccess();fit('sec-workout').scrollIntoView()};
@@ -156,6 +270,8 @@ window.addEventListener('storage',e=>{
   }
 });
 function restorePlan(){
+  if(managed)syncVip();
+  checkExpiry();
   try{
     const [phase,day]=JSON.parse(localStorage.getItem('jimawi.activeDay')||'[]');
     const target=monthConfig.find(x=>x.key===phase);
@@ -182,3 +298,46 @@ fit('pauseRest').onclick=()=>{
 };
 fit('moreRest').onclick=()=>runRest(remainingSec+15);
 fit('endRest').onclick=()=>{stopTimer();fit('restDock').hidden=true};
+
+function showDates(start,end){
+  const date=t=>new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const line=fit('myDates');
+  line.hidden=!end;
+  line.textContent=end?`${start?'بداية الاشتراك: '+date(start)+' • ':''}${end>Date.now()?'ينتهي':'انتهى'}: ${date(end)}`:'';
+  if(managed)fit('expiryDate').textContent=line.textContent;
+}
+const film=fit('gymFilm'),filmButton=fit('filmToggle');
+let motion=localStorage.gymMotion==='on'||(!localStorage.gymMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData);
+function playFilm(){
+  if(motion&&!document.hidden)film.play().catch(()=>{});else film.pause();
+}
+film.onplay=film.onpause=()=>{
+  filmButton.textContent=film.paused?'▶':'Ⅱ';
+  filmButton.setAttribute('aria-label',film.paused?'تشغيل فيديو الخلفية':'إيقاف فيديو الخلفية');
+};
+filmButton.onclick=()=>{motion=film.paused;localStorage.gymMotion=motion?'on':'off';playFilm()};
+document.addEventListener('visibilitychange',playFilm);
+playFilm();
+function gymView(wide){
+  document.body.classList.toggle('gymWide',wide);
+  fit('wideGym').setAttribute('aria-pressed',String(wide));
+  fit('wideGym').textContent=wide?'ملء الشاشة':'عرض الجيم كاملًا';
+}
+gymView(localStorage.gymView==='wide');
+fit('wideGym').onclick=()=>{
+  const wide=!document.body.classList.contains('gymWide');
+  localStorage.gymView=wide?'wide':'cover';gymView(wide);
+};
+
+// Keep one video decoder for the background and advance on completion.
+const gymPlaylist=['gymcut3','gymcut1','gymcut2','gym-background'];
+let gymIndex=0;
+film.loop=false;
+film.onended=()=>{
+  gymIndex=(gymIndex+1)%gymPlaylist.length;
+  film.muted=true;
+  film.src=`videos/${gymPlaylist[gymIndex]}.mp4`;
+  film.style.objectPosition=gymIndex===3?'19% center':'50% center';
+  playFilm();
+};
+film.style.objectPosition='50% center';

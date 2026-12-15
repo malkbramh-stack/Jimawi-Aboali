@@ -1,3 +1,4 @@
+import identity from '../identity.cjs';
 import {DurableObject} from 'cloudflare:workers';
 import change from '../social.cjs';
 const json=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'no-store',...headers}});
@@ -12,10 +13,63 @@ async function init(db){
   if(initialized.has(db))return;
   await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY,name TEXT UNIQUE,display TEXT,salt TEXT,digest TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS handles(id TEXT PRIMARY KEY,canonical TEXT NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS handle_lookup ON handles(canonical)'),
     db.prepare('CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY,id TEXT,expires INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY,sinceMs INTEGER,untilMs INTEGER,blocked INTEGER DEFAULT 0)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS passes(digest TEXT PRIMARY KEY,usedBy TEXT,started INTEGER,ends INTEGER)'),
+    db.prepare(`CREATE TRIGGER IF NOT EXISTS apply_pass AFTER UPDATE OF usedBy ON passes BEGIN
+      INSERT INTO plans(id,sinceMs,untilMs) VALUES(NEW.usedBy,NEW.started,NEW.ends)
+      ON CONFLICT(id) DO UPDATE SET sinceMs=excluded.sinceMs,untilMs=excluded.untilMs; END`),
     db.prepare('CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)')
   ]);
+  // Backfill legacy accounts without renaming or merging any existing users.
+  const missing=await db.prepare('SELECT id,name FROM accounts WHERE NOT EXISTS (SELECT 1 FROM handles WHERE handles.id=accounts.id)').all();
+  for(let i=0;i<missing.results.length;i+=50){
+    await db.batch(missing.results.slice(i,i+50).map(u=>db.prepare('INSERT OR IGNORE INTO handles VALUES(?,?)').bind(u.id,identity.key(u.name))));
+  }
   initialized.add(db);
+}
+const owner=identity.owner;
+function monthAfter(ms){
+  const d=new Date(ms),last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+2,0));
+  return d.setUTCMonth(d.getUTCMonth()+1,Math.min(d.getUTCDate(),last.getUTCDate()));
+}
+async function subscriptions(db,account,{action,target,code},club){
+  if(!account)return fail('سجّل الدخول أولًا',401);
+  const id=account.name.toLowerCase(),admin=id===owner,now=Date.now();
+  if(action==='status')return json({admin,active:admin||account.untilMs>now,sinceMs:account.sinceMs,untilMs:account.untilMs});
+  if(action==='redeem'){
+    if(admin||typeof code!=='string'||!/^JIMAWI-[A-F0-9]{24}$/.test(code))return fail('كود غير صالح');
+    const r=await db.prepare(`UPDATE passes SET usedBy=?,started=?,ends=? WHERE digest=? AND usedBy IS NULL
+      AND NOT EXISTS(SELECT 1 FROM plans WHERE id=? AND (blocked=1 OR untilMs>?))`)
+      .bind(id,now,monthAfter(now),await hash(code),id,now).run();
+    return r.meta.changes?json({active:true}):fail('الكود غير صالح أو مستخدم أو الاشتراك ما زال ساريًا');
+  }
+  if(!admin)return fail('للمدير فقط',403);
+  if(action==='issue'){
+    const value='JIMAWI-'+random().slice(0,24).toUpperCase();
+    await db.prepare('INSERT INTO passes(digest) VALUES(?)').bind(await hash(value)).run();
+    return json({code:value});
+  }
+  if(action!=='list'){
+    if(typeof target!=='string'||target===owner||!['grant','stop','block','allow'].includes(action))return fail('طلب غير صالح');
+    const user=await db.prepare('SELECT name,untilMs FROM accounts LEFT JOIN plans USING(id) WHERE id=?').bind(target).first();
+    if(!user)return fail('الحساب غير موجود');
+    if(action==='grant'){
+      const end=monthAfter(Math.max(now,user.untilMs||0));
+      await db.prepare(`INSERT INTO plans(id,sinceMs,untilMs) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET sinceMs=CASE WHEN untilMs>? THEN sinceMs ELSE excluded.sinceMs END,untilMs=excluded.untilMs`).bind(target,now,end,now).run();
+    }else if(action==='stop')await db.prepare('UPDATE plans SET untilMs=0 WHERE id=?').bind(target).run();
+    else{
+      const block=action==='block';
+      const ops=[db.prepare('INSERT INTO plans(id,blocked) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET blocked=excluded.blocked').bind(target,Number(block))];
+      if(block)ops.push(db.prepare('DELETE FROM sessions WHERE id=?').bind(target));
+      await db.batch(ops);
+      if(block)await club.disconnect(user.name);
+    }
+  }
+  const {results}=await db.prepare('SELECT id,name,sinceMs,untilMs,blocked FROM accounts LEFT JOIN plans USING(id) WHERE id<>? ORDER BY name').bind(owner).all();
+  return json({users:results,now});
 }
 async function login(db,params,token,club,ip){
   const {action,name,password}=params;
@@ -26,16 +80,23 @@ async function login(db,params,token,club,ip){
   if(typeof name!=='string'||!/^[_\p{L}\p{N}]{2,24}$/u.test(name)||typeof password!=='string'||password.length<8||password.length>128)return fail('تحقق من الاسم وكلمة المرور');
   if(!await club.allow(await hash(ip)))return fail('حاول بعد دقيقة',429);
   const id=name.toLowerCase();
+  if(action==='register'&&(!identity.validHandle(name)||identity.key(name)===owner))return fail('اسم محجوز');
   const old=await db.prepare('SELECT * FROM accounts WHERE id=?').bind(id).first();
   const salt=old?.salt||random();
   const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
   const digest=hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},key,256));
   if(action==='register'){
     const display=typeof params.display==='string'?params.display.trim():name;
-    if(!display||display.length>32)return fail('تحقق من اسم العرض');
-    const result=await db.prepare('INSERT OR IGNORE INTO accounts VALUES(?,?,?,?,?)').bind(id,name,display,salt,digest).run();
+    if(!identity.validDisplay(display)||identity.key(display)===owner)return fail('تحقق من اسم العرض');
+    // D1 serializes the check and both inserts in one transaction.
+    const [result]=await db.batch([
+      db.prepare(`INSERT OR IGNORE INTO accounts SELECT ?,?,?,?,? WHERE NOT EXISTS
+        (SELECT 1 FROM handles WHERE canonical IN (?,?))`).bind(id,name,display,salt,digest,identity.key(name),identity.key(display)),
+      db.prepare('INSERT OR IGNORE INTO handles SELECT id,? FROM accounts WHERE id=? AND salt=?').bind(identity.key(name),id,salt)
+    ]);
     if(!result.meta.changes)return fail('اسم المستخدم مستخدم بالفعل');
   }else if(!old||!crypto.subtle.timingSafeEqual(enc.encode(old.digest),enc.encode(digest)))return fail('تحقق من بيانات الدخول',401);
+  if(await db.prepare('SELECT 1 FROM plans WHERE id=? AND blocked=1').bind(id).first())return fail('الحساب موقوف',403);
   const session=random();
   await db.batch([db.prepare('DELETE FROM sessions WHERE expires<=?').bind(Date.now()),db.prepare('INSERT INTO sessions VALUES(?,?,?)').bind(await hash(session),id,Date.now()+604800000)]);
   return json({me:old?.name||name},200,cookie(session));
@@ -48,19 +109,26 @@ export default {
       if(pathname==='/api/music'&&req.method==='GET')return json({songs:[]});
       if(['/api/music','/api/upload'].includes(pathname))return fail('رفع الملفات غير متاح في هذه النسخة. استخدم نشر الفيديو برابط.',501);
       if(pathname==='/api/coach')return fail('المدرب السحابي غير مفعّل',503);
-      if(!['/api/community','/api/team','/healthz','/live'].includes(pathname))return fail('غير موجود',404);
+      if(!['/api/vip','/api/community','/api/team','/healthz','/live'].includes(pathname))return fail('غير موجود',404);
       const db=env.DB,club=env.CLUB.getByName('jimawi');
       await init(db);
       if(pathname==='/healthz'){await db.prepare('SELECT 1').first();return json({ok:true})}
       const token=req.headers.get('Cookie')?.match(/(?:^|; *)jimawi=([a-f0-9]{64})/)?.[1]||'';
-      const account=token?await db.prepare('SELECT name,display,expires FROM accounts JOIN sessions USING(id) WHERE sessions.digest=? AND expires>?').bind(await hash(token),Date.now()).first():null;
+      const account=token?await db.prepare('SELECT name,display,expires,sinceMs,untilMs FROM accounts JOIN sessions USING(id) LEFT JOIN plans USING(id) WHERE COALESCE(blocked,0)=0 AND sessions.digest=? AND expires>?').bind(await hash(token),Date.now()).first():null;
       if(pathname==='/live'){
         if(!account||req.headers.get('Upgrade')!=='websocket'||req.headers.get('Origin')!==origin)return fail('سجّل الدخول',401);
         return club.fetch('https://club.internal/live',{headers:{Upgrade:'websocket',identity:encodeURIComponent(account.name),expires:String(account.expires)}});
       }
       if(req.method!=='POST'||req.headers.get('Content-Type')!=='application/json'||Number(req.headers.get('Content-Length'))>150000)return fail('طلب غير صالح');
       const params=await req.json();
-      if(pathname==='/api/team')return json(await club.team(params));
+      if(pathname==='/api/vip')return await subscriptions(db,account,params,club);
+      if(account){delete account.untilMs;delete account.sinceMs;}
+      if(pathname==='/api/team'){
+        if(params.action!=='read'&&!account)return fail('سجّل الدخول',401);
+        return json(await club.team({...params,name:account?.name}));
+      }
+      if(params.action==='profile'&&account&&typeof params.display==='string'&&
+        await db.prepare('SELECT 1 FROM handles WHERE canonical=? AND id<>?').bind(identity.key(params.display),account.name.toLowerCase()).first())return fail('اسم العرض يطابق معرّف شخص آخر');
       if(['register','login','logout'].includes(params.action))return await login(db,params,token,club,req.headers.get('CF-Connecting-IP')||'local');
       const result=await club.community(account,params);
       return json(result,result.message?400:200);
@@ -106,6 +174,9 @@ export class Club extends DurableObject {
     this.ctx.acceptWebSocket(ws);
     ws.serializeAttachment({name:decodeURIComponent(req.headers.get('identity')),expires:Number(req.headers.get('expires'))});
     return new Response(null,{status:101,webSocket:client});
+  }
+  disconnect(name){
+    for(const ws of this.ctx.getWebSockets())if(ws.deserializeAttachment()?.name===name)ws.close(1008);
   }
   webSocketMessage(ws,raw){
     const a=ws.deserializeAttachment();

@@ -125,3 +125,41 @@ html[data-static] :is(#publicMusicPanel,label:has(#useCoach),#sec-account,#sec-a
 }
 @media(max-width:370px){#monthTabs button{font-size:11px}#monthTabs .locked:before{margin-left:2px;width:12px}.eyebrow{font-size:11px}.sessionHero{padding:13px;background-position:42% center}.sessionHero h1{font-size:30px}}
 body:has(#restDock:not([hidden])) #chatFab,body:has(#guideModal.open) #chatFab{display:none}
+html[data-worker] #tokenDialog :is(small,#tokenForm p){display:none}
+#vipUsers article{padding:16px 0;border-top:1px solid var(--line)}
+#vipUsers button{margin:3px;font-size:13px}
+#ownerBtn,#issuePass,#vipExpired{color:var(--accent)}
+#gymFilm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:20% 41%;z-index:-2;filter:contrast(1.12) saturate(.72)}
+.sessionHero:before{background:linear-gradient(90deg,#04120b12 10%,#07101580 39%,#080d11ed 64%,#080d11fa),linear-gradient(transparent 68%,#070b0e99)}
+#filmToggle{position:absolute;left:14px;bottom:14px;background:#090e12cd;border:1px solid #ffffff55;color:white;border-radius:50%;width:40px;height:40px;padding:0}
+#myDates{font-size:14px;color:#dcff99;max-width:54%;margin-top:6px;font-weight:700}
+@media(max-width:700px){#filmToggle{bottom:auto;top:8px;left:8px;width:34px;height:34px}#myDates{font-size:12px;max-width:72%}.sessionHero:before{background:linear-gradient(90deg,#06111615,#080e13de 56%,#080e13f5),linear-gradient(transparent 40%,#060a0df5)}.eyebrow{padding-left:26px}}
+/* One real gym clip behind the entire page, including the transparent hero. */
+body{isolation:isolate}
+.gymBackdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#101619 url('../videos/gym-background-poster.jpg') 17% center/cover no-repeat}
+.gymBackdrop #gymFilm{z-index:0;object-position:17% center}
+.gymBackdrop:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#070d1226,#070d1233 40%,#070d1299 85%)}
+.sessionHero{background:transparent;min-height:clamp(285px,40svh,460px)}
+.training{background:color-mix(in srgb,var(--surface) 93%,transparent)}
+@media(max-width:700px){.gymBackdrop #gymFilm{object-position:19% center}.sessionHero{min-height:36svh;justify-content:flex-end}.sessionHero:before{background:linear-gradient(90deg,transparent 12%,#080e13bb 65%,#080e13ed),linear-gradient(transparent 40%,#060a0df5)}}
+/* Let the live gym footage show through the workout list and cards. */
+.training{background:color-mix(in srgb,var(--surface) 64%,transparent)}
+#workoutList .exercise-item{background:color-mix(in srgb,var(--surface-2) 76%,transparent);border-color:color-mix(in srgb,var(--text) 18%,transparent)}
+#workoutList .exercise-item.done{border-color:var(--accent);opacity:1}
+.training .planBar,#dayHeader,#workoutList .group-title,.training label[for=monthNotes]{background:color-mix(in srgb,var(--surface) 85%,transparent);border-radius:12px;padding:8px 12px}
+.training label[for=monthNotes]{display:inline-block}
+:root[data-theme=dark] .training{background:rgba(7,12,16,.36)} :root[data-theme=dark] #workoutList .exercise-item{background:rgba(9,15,20,.62);text-shadow:0 1px 4px #000}
+/* Keep the full width of the real gym footage visible on narrow displays. */
+#wideGym{position:absolute;bottom:14px;left:62px;background:#090e12d9;color:white;border:1px solid #ffffff55;font-size:12px;padding:8px 12px;border-radius:20px}
+.gymBackdrop #gymFilm{filter:contrast(1.04) saturate(1.04)}
+body.gymWide .gymBackdrop #gymFilm{object-fit:contain;object-position:center top;background:#0c1216}
+body.gymWide .gymBackdrop{top:76px}
+body.gymWide .sessionHero{min-height:min(65vh,48vw);justify-content:end}
+@media(max-width:700px){
+#wideGym{bottom:auto;top:52px;left:8px;font-size:11px;padding:6px 9px}
+body.gymWide .gymBackdrop{top:100px}
+body.gymWide .sessionHero{min-height:calc(56vw + 205px);background:linear-gradient(transparent 40%,#0c1216 60%)}
+body.gymWide .sessionHero:before{background:none}
+body.gymWide .gymBackdrop{background-size:cover;background-position:19% center}
+body.gymWide .gymBackdrop #gymFilm{object-fit:contain;object-position:center top;mask-image:none;background:transparent}
+}
