@@ -91,7 +91,7 @@ function checkExpiry(){
     })).catch(()=>{});
   }
 }
-setInterval(checkExpiry,1000);
+if(!managed)setInterval(checkExpiry,1000);
 window.addEventListener('pageshow',checkExpiry);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkExpiry()});
 fit('notifyVip').onclick=async()=>{
@@ -309,7 +309,7 @@ function showDates(start,end){
 const film=fit('gymFilm'),filmButton=fit('filmToggle');
 let motion=localStorage.gymMotion==='on'||(!localStorage.gymMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData);
 function playFilm(){
-  if(motion&&!document.hidden)film.play().catch(()=>{});else film.pause();
+  if(motion&&!document.hidden&&!fit('sportViewer').open&&!fit('guideModal').classList.contains('open'))film.play().catch(()=>{});else film.pause();
 }
 film.onplay=film.onpause=()=>{
   filmButton.textContent=film.paused?'▶':'Ⅱ';
@@ -317,6 +317,9 @@ film.onplay=film.onpause=()=>{
 };
 filmButton.onclick=()=>{motion=film.paused;localStorage.gymMotion=motion?'on':'off';playFilm()};
 document.addEventListener('visibilitychange',playFilm);
+const filmVisibility=new MutationObserver(playFilm);
+filmVisibility.observe(fit('sportViewer'),{attributes:true,attributeFilter:['open']});
+filmVisibility.observe(fit('guideModal'),{attributes:true,attributeFilter:['class']});
 playFilm();
 function gymView(wide){
   document.body.classList.toggle('gymWide',wide);

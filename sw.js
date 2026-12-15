@@ -3,7 +3,7 @@
  * يوفر العمل أوفلاين (Offline-First) للتطبيق.
  * يتطلب سياقًا آمنًا (HTTPS أو http://localhost) ليعمل.
  */
-const CACHE_NAME = "jimawi-aboali-offline-v57";
+const CACHE_NAME = "jimawi-aboali-offline-v58";
 const CACHE_PREFIX = "jimawi-aboali-offline-";
 const ASSETS = [
   "./",
@@ -16,6 +16,7 @@ const ASSETS = [
   "./logo-192.png",
 ];
 
+const MEDIA_CACHE='jimawi-aboali-media-v1';
 const MEDIA = [
   "videos/gymcut1.mp4","videos/gymcut2.mp4","videos/gymcut3.mp4","videos/gymcut4.mp4",
   "ex-img/10_0.jpg",
@@ -173,8 +174,16 @@ self.addEventListener('install', event => event.waitUntil((async()=>{
   await cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})));
   // Small batches keep mobile connections responsive. Optional media failures
   // must not prevent the core workout app from installing.
-  for(let i=0;i<MEDIA.length;i+=8){
-    await Promise.allSettled(MEDIA.slice(i,i+8).map(path=>cache.add(path)));
+  // Reuse unchanged media across shell releases instead of downloading it again.
+  const mediaCache=await caches.open(MEDIA_CACHE);
+  const previous=await caches.has(CACHE_PREFIX+'v57')?await caches.open(CACHE_PREFIX+'v57'):null;
+  const saved=new Set((await mediaCache.keys()).map(req=>req.url));
+  const missing=MEDIA.filter(path=>!saved.has(new URL(path,self.registration.scope).href));
+  for(let i=0;i<missing.length;i+=3){
+    await Promise.allSettled(missing.slice(i,i+3).map(async path=>{
+      const old=await previous?.match(path);
+      if(old)await mediaCache.put(path,old);else await mediaCache.add(path);
+    }));
   }
   await self.skipWaiting();
 })()));
@@ -189,7 +198,7 @@ self.addEventListener('fetch',event=>{
   const home=path===''||path==='index.html';
   if(!home&&!MEDIA.includes(path)&&!ASSETS.includes('./'+path))return;
   event.respondWith((async()=>{
-    const cache=await caches.open(CACHE_NAME);
+    const cache=await caches.open(MEDIA.includes(path)?MEDIA_CACHE:CACHE_NAME);
     const key=new URL(home?'./':path,scope).href;
     const hit=await cache.match(key);
     if(!hit){

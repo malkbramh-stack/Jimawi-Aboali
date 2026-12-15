@@ -1093,10 +1093,13 @@
         const invited=location.hash.match(/^#team=([a-f0-9-]{36})$/)?.[1];
         const room=invited||localStorage.teamRoom||crypto.randomUUID();
         localStorage.teamRoom=room;user.readOnly=true;user.placeholder='المشاركة باسم حسابك المسجّل';
-        let goal='',last='',timer;
+        let goal='',last='',timer,teamSeq=0,teamPending=false;
         async function update(action='read',text){
+          if(action==='read'&&(teamPending||document.hidden||!navigator.onLine))return;
+          const seq=++teamSeq;teamPending=true;
           try{
             const res=await fetch('/api/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,action,text,goal:action==='challenge'?$('teamGoal').value:goal})});
+            if(seq!==teamSeq)return;
             if(res.status===401){status.textContent='سجّل الدخول للمشاركة باسم حسابك';return false}
             if(!res.ok)throw Error();
             const data=await res.json();
@@ -1108,7 +1111,7 @@
             const log=$('teamLog'),messages=data.events.map(e=>`${e.name}: ${e.message}`).join('\n');
             if(messages!==last){log.textContent=last=messages;log.scrollTop=log.scrollHeight;}
             return true;
-          }catch{status.dataset.error='1';status.textContent='تعذّر الاتصال بغرفة الفريق. تأكد من تشغيل خادم Node.';return false;}
+          }catch{status.dataset.error='1';status.textContent='تعذّر الاتصال بغرفة الفريق. تحقق من اتصالك.';return false;}finally{if(seq===teamSeq)teamPending=false}
         }
         function openTeam(){box.showModal();update();timer=setInterval(()=>update(),3000);}
         box.onclose=()=>clearInterval(timer);
@@ -1650,7 +1653,7 @@
           }catch{notice.textContent='تعذر الاتصال بخادم المجتمع';return false;}
         }
         const chat=el('directChat'),log=el('directLog'),draft=el('directText');
-        let peer='',poller,signature='';
+        let peer='',poller,signature='',chatSeq=0,chatPending=false;
         function paintChat(data){
           const entries=data.messages.filter(m=>m.from===peer||m.to===peer);
           const sig=JSON.stringify(entries);if(signature===sig)return;
@@ -1663,20 +1666,24 @@
           log.scrollTop=log.scrollHeight;
         }
         async function chatRequest(text){
-          const target=peer;
+          if(!text&&(chatPending||!navigator.onLine))return;
+          const target=peer,seq=++chatSeq;
+          chatPending=true;
           try{
-            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:text?'message':'read',target,url:text})});
-            const data=await res.json();if(!chat.open||target!==peer)return;
+            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:text?'message':'read',target,url:text,direct:true})});
+            const data=await res.json();if(seq!==chatSeq||!chat.open||target!==peer)return;
             if(!res.ok)throw Error(data.message);
-            state=data;paintChat(data);el('directStatus').textContent='';
+            if(data.users)state=data;
+            else state.messages=[...state.messages.filter(m=>m.from!==peer&&m.to!==peer),...data.messages].sort((a,b)=>a.time-b.time).slice(-500);
+            paintChat(data);el('directStatus').textContent='';
             if(text)draft.value='';
-          }catch(err){el('directStatus').textContent=err.message||'تعذر الاتصال'}
+          }catch(err){if(seq===chatSeq)el('directStatus').textContent=err.message||'تعذر الاتصال'}finally{if(seq===chatSeq)chatPending=false}
         }
         function openChat(name){
           peer=name;signature='';draft.value='';el('directPeer').textContent='@'+name;
           chat.showModal();paintChat(state);poller=setInterval(()=>{if(!document.hidden&&!draft.disabled)chatRequest()},3500);
         }
-        chat.onclose=()=>{clearInterval(poller);drawHub()};
+        chat.onclose=()=>{chatSeq++;chatPending=false;clearInterval(poller);drawHub()};
         el('directForm').onsubmit=async e=>{e.preventDefault();if(!draft.value.trim())return;draft.disabled=true;await chatRequest(draft.value.trim());draft.disabled=false;draft.focus()};
         for(const icon of ['🔥','💪','❤️','👏','😂'])btn(el('directEmoji'),icon,()=>{if(draft.value.length+icon.length<=300)draft.value+=icon;draft.focus()});
         function settings(){
