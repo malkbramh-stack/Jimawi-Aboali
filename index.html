@@ -1882,37 +1882,14 @@
     <div class="chat-head">
         <strong>مساعد Jimawi-AboAli</strong>
       <span>
-        <button class="btn-muted" onclick="toggleChatSettings()" title="إعدادات السحابة">⚙️</button>
+        <button class="btn-muted" onclick="toggleChatSettings()" title="إعدادات المحادثة">⚙️</button>
         <button class="btn-muted" onclick="toggleChat()">✕</button>
       </span>
     </div>
     <div class="chat-settings" id="chatSettings" hidden>
-      <label>المزوّد
-        <select id="chatProvider" onchange="onChatProviderChange()">
-          <option value="local">بدون سحابة (رد محلي فوري)</option>
-          <option value="openai">OpenAI</option>
-          <option value="deepseek">DeepSeek · مدرب جيمّاوي (الخادم)</option>
-          <option value="groq">Groq</option>
-          <option value="openrouter">OpenRouter</option>
-          <option value="custom">مخصص (OpenAI-compatible)</option>
-        </select>
-      </label>
-      <label>العنوان الأساسي (Base URL)
-        <input id="chatBaseUrl" placeholder="https://api.openai.com/v1" autocomplete="off" />
-      </label>
-      <label>مفتاح API
-        <input id="chatApiKey" type="password" placeholder="sk-..." autocomplete="off" />
-      </label>
-      <label>النموذج
-        <input id="chatModel" placeholder="gpt-4o-mini" autocomplete="off" />
-      </label>
-      <button class="btn-accent" onclick="saveChatSettings()">حفظ الإعدادات</button>
       <button class="btn-muted" onclick="clearChatHistory()">مسح سجل المحادثة</button>
-      <div class="chat-note">
-        مدرب DeepSeek يرسل سؤالك الحالي فقط عبر الخادم ويحتاج تسجيل دخول. لا تدخل مفتاحًا له هنا. للمزوّدين الآخرين، يُحفظ المفتاح في متصفحك فقط (localStorage) ولا يُرسَل لأي جهة غير المزوّد الذي تختاره.
-        بدون مفتاح يعمل المساعد محليًا بالإجابات المضمّنة في التطبيق (التمارين + الأنظمة الغذائية + السعرات).
-      </div>
     </div>
+    <label class="chat-note"><input type="checkbox" id="useCoach" style="width:auto"> استخدم DeepSeek عبر الخادم (للمسجلين). يُرسل السؤال الحالي فقط.</label>
     <div class="chat-messages" id="chatMessages"></div>
     <div class="chat-sugs" id="chatSugs">
       <button onclick="quickAsk(this)">ما تمرين اليوم؟</button>
@@ -1921,7 +1898,7 @@
       <button onclick="quickAsk(this)">اشرح تمرين سحب عالي</button>
     </div>
     <form class="chat-input-row" onsubmit="return sendChat(event)">
-      <input id="chatInput" placeholder="اكتب سؤالك..." autocomplete="off" />
+      <input id="chatInput" maxlength="1500" placeholder="اكتب سؤالك..." autocomplete="off" />
       <button class="btn-accent" type="submit">إرسال</button>
     </form>
   </div>
@@ -3041,30 +3018,16 @@
     /* ================= المساعد الذكي (محلي + سحابي) ================= */
     const CHAT_STORE_KEY = "jimawiChatCfg_v1";
     const CHAT_HISTORY_KEY = "jimawiChatHistory_v1";
-    const CHAT_PROVIDERS = {
-      local:   { baseUrl: "", model: "" },
-      openai:  { baseUrl: "https://api.openai.com/v1", model: "gpt-4o-mini" },
-      deepseek:{},
-      groq:    { baseUrl: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
-      openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "deepseek/deepseek-chat" },
-      custom:  { baseUrl: "", model: "" }
-    };
-    let chatCfg = { provider: "local", baseUrl: "", apiKey: "", model: "" };
     let chatHistory = [];
 
     function loadChatCfg() {
       try {
-        const raw = localStorage.getItem(CHAT_STORE_KEY);
-        if (raw) chatCfg = Object.assign(chatCfg, JSON.parse(raw));
+        localStorage.removeItem(CHAT_STORE_KEY);
       } catch (_) {}
       try {
         const h = localStorage.getItem(CHAT_HISTORY_KEY);
         if (h) chatHistory = JSON.parse(h) || [];
       } catch (_) {}
-    }
-
-    function saveChatCfgToDisk() {
-      localStorage.setItem(CHAT_STORE_KEY, JSON.stringify(chatCfg));
     }
 
     function escHtml(s) {
@@ -3091,7 +3054,7 @@
       const p = document.getElementById("chatPanel");
       p.classList.toggle("open");
       if (p.classList.contains("open") && chatHistory.length === 0) {
-        pushChat("sys", "أهلاً، أنا مساعد Jimawi-AboAli.\nاسأل عن أي تمرين، نظام غذائي، أو حساب سعرات — أرد فورًا محليًا، ويمكنك تفعيل الردود السحابية من الإعدادات.");
+        pushChat("sys", "أهلاً، أنا مساعد Jimawi-AboAli.\nاسأل عن أي تمرين، نظام غذائي، أو حساب سعرات — أرد فورًا محليًا، ويمكنك اختيار المدرب السحابي أعلى المحادثة.");
         document.getElementById("chatInput").focus();
       }
     }
@@ -3099,38 +3062,6 @@
     function toggleChatSettings() {
       const s = document.getElementById("chatSettings");
       s.hidden = !s.hidden;
-      if (!s.hidden) {
-        document.getElementById("chatProvider").value = chatCfg.provider || "local";
-        document.getElementById("chatBaseUrl").value = chatCfg.baseUrl || "";
-        document.getElementById("chatApiKey").value = chatCfg.apiKey || "";
-        document.getElementById("chatModel").value = chatCfg.model || "";
-        updateCoachFields();
-      }
-    }
-
-    function updateCoachFields(){
-      const managed=document.getElementById('chatProvider').value==='deepseek';
-      for(const id of ['chatBaseUrl','chatApiKey','chatModel']){
-        const input=document.getElementById(id);input.closest('label').hidden=managed;
-        if(managed)input.value='';
-      }
-    }
-    function onChatProviderChange() {
-      const p = document.getElementById("chatProvider").value;
-      updateCoachFields();
-      const preset = CHAT_PROVIDERS[p] || {};
-      document.getElementById("chatBaseUrl").value = preset.baseUrl || "";
-      document.getElementById("chatModel").value = preset.model || "";
-    }
-
-    function saveChatSettings() {
-      chatCfg.provider = document.getElementById("chatProvider").value;
-      chatCfg.baseUrl = document.getElementById("chatBaseUrl").value.trim();
-      chatCfg.apiKey = document.getElementById("chatApiKey").value.trim();
-      chatCfg.model = document.getElementById("chatModel").value.trim();
-      saveChatCfgToDisk();
-      const note = document.getElementById("chatSettings").querySelector(".chat-note");
-      note.textContent = "تم حفظ الإعدادات. " + (chatCfg.provider === "local" ? "الوضع: رد محلي." : `المزوّد: ${chatCfg.provider} — النموذج: ${chatCfg.model}.`);
     }
 
     function clearChatHistory() {
@@ -3144,20 +3075,6 @@
       const q = btn.textContent.trim();
       document.getElementById("chatInput").value = q;
       sendChat(new Event("submit"));
-    }
-
-    function buildSystemPrompt() {
-      // سياق التطبيق الحالي للمزوّد السحابي
-      const day = activeDay || "";
-      const groups = (activeMonthObj && activeMonthObj.data && activeMonthObj.data[day]) || [];
-      const exercises = groups.flatMap(g => g.items || []);
-      return [
-        "أنت مساعد تطبيق Jimawi-AboAli للتمارين والتغذية، تتحدث العربية الفصحى المبسطة.",
-        "أجب بإيجاز ووضوح وبخطوات عملية. أنت لا تقدم تشخيصًا طبيًا، وانصح باستشارة مختص عند الحاجة.",
-        `جدول اليوم (${day}): ${exercises.join("، ") || "غير متاح"}.`,
-        `النظام الغذائي الحالي: ${(dietPlans[activeDietGoal] || []).map(m => m.meal + ": " + m.desc).join(" | ")}.`,
-        "استخدم قاعدة بيانات التمارين المضمّنة (EXERCISE_GUIDES) لشرح أي تمرين بدقّة إن سُئلت عنه."
-      ].join("\n");
     }
 
     function localAnswer(q) {
@@ -3202,31 +3119,11 @@
 
       // 4) تثبيت/أوفلاين/مواضيع التطبيق
       if (/(أوفلاين|اوفلاين|بدون نت|تثبيت|ثيم|وضع|داكن|فاتح)/.test(text)) {
-        return "التطبيق يعمل أوفلاين بعد أول زيارة، ويدعم الوضع الداكن/الفاتح، ويمكن تثبيته على هاتفك من زر «تثبيت التطبيق». الاتصال بالسحابة يحتاج إنترنت وتفعيل مفتاح API من الإعدادات.";
+        return "التطبيق يعمل أوفلاين بعد أول زيارة، ويدعم الوضع الداكن/الفاتح، ويمكن تثبيته على هاتفك من زر «تثبيت التطبيق». الاتصال بالسحابة يحتاج إنترنت وتسجيل الدخول.";
       }
 
       // 5) افتراضي
-      return "أنا مساعد التطبيق محليًا. أستطيع أن:\n• اشرح أي تمرين في جدولك خطوة بخطوة (اكتب: «اشرح تمرين سحب عالي»)\n• أعطيك نظامك الغذائي الحالي وسعراتك\n• أذكر تمارين يومك\n\nلمحادثة أقوى فعّل الردود السحابية من الإعدادات وأضف مفتاح API.";
-    }
-
-    async function cloudAnswer(userText) {
-      const base = (chatCfg.baseUrl || "").replace(/\/+$/, "");
-      if (!base || !chatCfg.apiKey) throw new Error("missing-config");
-      const messages = [
-        { role: "system", content: buildSystemPrompt() },
-        ...chatHistory.filter(m => m.role === "user" || m.role === "bot").slice(-10).map(m => ({ role: m.role === "bot" ? "assistant" : "user", content: m.content })),
-        { role: "user", content: userText }
-      ];
-      const res = await fetch(`${base}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${chatCfg.apiKey}` },
-        body: JSON.stringify({ model: chatCfg.model || "gpt-4o-mini", messages, temperature: 0.6 })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const out = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-      if (!out) throw new Error("empty-response");
-      return out;
+      return "أنا مساعد التطبيق محليًا. أستطيع أن:\n• اشرح أي تمرين في جدولك خطوة بخطوة (اكتب: «اشرح تمرين سحب عالي»)\n• أعطيك نظامك الغذائي الحالي وسعراتك\n• أذكر تمارين يومك\n\nللرد السحابي اختار المدرب أعلى المحادثة.";
     }
 
     async function sendChat(e) {
@@ -3245,7 +3142,7 @@
       box.appendChild(typing);
       box.scrollTop = box.scrollHeight;
 
-      if(chatCfg.provider==='deepseek'){
+      if(document.getElementById('useCoach').checked){
         try{
           const res=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
           const result=await res.json();if(!res.ok)throw Error(result.message||'الخدمة غير متاحة');
@@ -3253,23 +3150,6 @@
         }catch(err){pushChat('error',`${err.message} · الرد التالي محلي`);pushChat('bot',localAnswer(q))}
         finally{typing.remove()}
         return false;
-      }
-      if (chatCfg.provider && chatCfg.provider !== "local" && chatCfg.apiKey && chatCfg.baseUrl) {
-        try {
-          const answer = await cloudAnswer(q);
-          typing.remove();
-          pushChat("bot", answer);
-          return false;
-        } catch (err) {
-          typing.remove();
-          if (err.message === "missing-config") {
-            pushChat("error", "لم يتم ضبط المفتاح بعد. أكمل الإعدادات (المزوّد + Base URL + مفتاح API).");
-          } else {
-            pushChat("error", `تعذّر الاتصال السحابي (${err.message}). سأجيب محليًا:`);
-            pushChat("bot", localAnswer(q));
-          }
-          return false;
-        }
       }
 
       typing.remove();
