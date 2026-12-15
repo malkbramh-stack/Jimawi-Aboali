@@ -3,7 +3,7 @@
  * يوفر العمل أوفلاين (Offline-First) للتطبيق.
  * يتطلب سياقًا آمنًا (HTTPS أو http://localhost) ليعمل.
  */
-const CACHE_NAME = "jimawi-aboali-offline-v37";
+const CACHE_NAME = "jimawi-aboali-offline-v45";
 const CACHE_PREFIX = "jimawi-aboali-offline-";
 const ASSETS = [
   "./",
@@ -40,6 +40,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   if(new URL(event.request.url).pathname.startsWith("/media/")) return;
+  if(new URL(event.request.url).pathname.startsWith("/api/")) return;
 
   // استراتيجية: الكاش أولًا، ثم الشبكة مع تحديث الكاش.
   event.respondWith(

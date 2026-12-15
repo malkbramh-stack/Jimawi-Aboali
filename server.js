@@ -131,6 +131,7 @@ async function team(req,res){
 }
 function handleRequest(req, res) {
   securityHeaders(res);
+  if(/^\/api\/music(?:\/[a-f0-9-]{36})?$/.test(req.url))return require("./community").music(req,res);
   if(req.url==='/healthz' && req.method==='GET'){
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
     return res.end('{"ok":true}');
