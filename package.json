@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node server.js",
     "https": "HTTPS=1 node server.js",
-    "assist": "node deepseek.js"
+    "assist": "node deepseek.js",
+    "cf:dev": "wrangler dev --local",
+    "cf:deploy": "wrangler deploy"
   },
   "engines": {
     "node": ">=20.8.1"
@@ -15,5 +17,8 @@
     "mp4box": "^2.3.0",
     "music-metadata": "^11.16.1",
     "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.65.0"
   }
 }

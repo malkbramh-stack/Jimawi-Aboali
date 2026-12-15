@@ -918,6 +918,7 @@
     #guideReturn{white-space:nowrap;background:#ffd38a;color:#211724}
     body:has(#guideModal.open){overflow:hidden}
     #sportViewer #voiceToggle:not([hidden]){background:#171326db;color:#ffda97;border-radius:16px;padding:8px 10px}
+    html[data-worker] #publicMusicPanel,html[data-worker] label:has(#useCoach){display:none}
   </style>
 </head>
 <body>
@@ -1680,6 +1681,8 @@
             }
             if(!body.children.length)line('لا يوجد أعضاء آخرون بعد');
           }else if(current===2){
+            if(document.documentElement.hasAttribute('data-worker'))line('النشر هنا برابط الفيديو فقط، بدون رفع ملفات.');
+            else {
             line('انشر فيديو MP4 عامًا تملك حق نشره، بحد أقصى ٥ دقائق و١٥٠ ميجابايت.');
             const input=document.createElement('input');input.type='file';input.accept='video/mp4';body.append(input);
             const send=btn(body,'رفع ونشر للجميع',async()=>{
@@ -1687,6 +1690,7 @@
               send.disabled=true;notice.textContent='جارٍ الرفع…';
               if(await social('upload',null,null,file))notice.textContent='تم نشر الفيديو';send.disabled=false;
             });
+            }
             btn(body,'النشر برابط وإدارة المنشورات',()=>{hub.close();el('community').open=true;leaveFor('community')});
             for(const post of state.posts){const row=line('فيديو · '+post.author);watch(row,post.url);}
           }else if(current===3){
@@ -1820,6 +1824,7 @@
       <select id="songList" aria-label="الأغاني المحفوظة" style="width:100%"></select>
       <audio id="songPlayer" controls style="width:100%;margin:14px 0"></audio>
       <div class="controls"><button id="songPrev">السابق</button><button id="songPlay">تشغيل</button><button id="songNext">التالي</button><button id="songRemove">حذف النسخة</button></div>
+      <div id="publicMusicPanel">
       <button class="btn-accent" id="publishSong">نشر الأغنية المختارة للجميع</button>
       <p>النشر اختياري للملفات اللي تملك حق نشرها فقط. الحد ٢٠ ميجابايت. المكتبة العامة تحتاج إنترنت وقد تفقد الملفات على الاستضافة المجانية.</p>
       <h3>♫ الموسيقى العامة</h3>
@@ -1827,6 +1832,7 @@
       <p id="publicNote" role="status"></p>
       <div id="publicTracks"></div>
       <audio controls hidden id="publicAudio" style="width:100%"></audio>
+      </div>
     </section>
     <script>
     (()=>{
@@ -1867,7 +1873,7 @@
         }catch{publicNote.textContent='تعذرت قراءة الأغنية'}finally{publish.disabled=false}
       };
       player.onplay=()=>publicAudio.pause();publicAudio.onplay=()=>player.pause();
-      $('reloadMusic').onclick=()=>library();library();
+      $('reloadMusic').onclick=()=>library();if(!document.documentElement.hasAttribute('data-worker'))library();
       function query(method,...args){return new Promise((resolve,reject)=>{
         const tx=db.transaction('songs',['put','delete'].includes(method)?'readwrite':'readonly');
         const req=tx.objectStore('songs')[method](...args);
