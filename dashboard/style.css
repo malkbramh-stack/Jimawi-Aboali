@@ -167,3 +167,12 @@ body.gymWide .gymBackdrop #gymFilm{object-fit:contain;object-position:center top
 .vipLocked #workoutList button{width:100%;margin-top:18px;background:#bafa4a;color:#161f0b}
 #ownerPanel select{width:48%;margin:5px 1%;padding:9px;border-radius:9px;background:var(--surface-2);color:var(--text);border:1px solid var(--line)}
 #dietGoalTabs button[hidden]{display:none}
+#personalLogo{border-radius:12px;object-fit:cover}
+#personalLogo:not([hidden])+svg,#logoTools [hidden]{display:none}
+#chooseLogo{background:#bafa4a;color:#15200a}
+#resetLogo:disabled{opacity:.5}
+#accountHome:not([hidden]),.friendResult{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+#accountAvatar,.friendResult img{border-radius:50%;object-fit:cover;border:2px solid #bafa4a}
+#accountHome strong,.friendResult span{flex:1;overflow-wrap:anywhere;min-width:100px}
+#accountHome button{width:auto;margin:0}
+#friendSearch{width:100%;padding:12px;border-radius:12px;background:#171922;color:white;border:1px solid #889198;font-size:16px;margin:10px 0 18px}

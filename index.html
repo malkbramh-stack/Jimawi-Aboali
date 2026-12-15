@@ -938,6 +938,7 @@
   <header class="topbar">
     <div class="barInner">
       <a class="athleticLogo" href="#top" dir="ltr" aria-label="Jimawi AboAli">
+        <img hidden id="personalLogo" alt="شعاري" width="42" height="42" />
         <svg viewBox="0 0 44 36" width="40" height="34" aria-hidden="true"><path fill="currentColor" d="M13 2h10L11 25H1zm14 0h15L27 30q-2 4-7 4H5l5-8h9L28 9h-5z"/></svg>
         <b>JIMAWI<small>ABOALI</small></b>
       </a>
@@ -990,6 +991,7 @@
       <button class="xClose" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button>
       <h2 id="tokenTitle">تفعيل اشتراك VIP</h2>
       <p id="tokenReason" role="status"></p>
+      <section id="logoTools" hidden><h3>شعار الموقع الخاص بك</h3><p>التغيير يظهر لك فقط على هذا المتصفح. اختر صورة مربعة حتى ٥ ميجابايت.</p><input hidden id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><button id="chooseLogo">تغيير الشعار</button> <button id="resetLogo">استعادة الأصلي</button><p id="logoMessage" role="status"></p></section>
       <p id="expiryDate"></p>
       <small>كل كود صالح لشهر واحد من أول تفعيل. إعادة إدخاله لا تمدد المدة.</small>
       <button id="notifyVip" hidden>تفعيل إشعار انتهاء الاشتراك</button>
@@ -1398,10 +1400,17 @@
           if(!state?.me)return accountDialog();
           try{await memberRequest({action:'logout'});location.reload()}catch{alert('تعذر تسجيل الخروج')}
         };
+        function paintAccount(){
+          const user=state?.users.find(u=>u.name===state.me);
+          el('accountHome').hidden=!user;
+          if(!user)return;
+          el('accountAvatar').src=user.profile?.photo||'logo-192.png';
+          el('accountName').textContent=`${user.profile?.name||user.name} · @${user.name}`;
+        }
         window.restoreMember=async()=>{
           try{
             const data=await memberRequest({action:'read'});state=data;
-            el('playerName').value=data.me||'';
+            paintAccount();el('playerName').value=data.me||'';
             el('accountBtn').textContent=data.me?'تسجيل الخروج · @'+data.me:'دخول أو إنشاء حساب';
             if(!fullFeed&&i===0)items=[...base,...data.posts.map(p=>parse(p.url)).filter(Boolean)];
           }catch{el('accountStatus').textContent='خادم الحسابات غير متصل'}
@@ -1632,7 +1641,7 @@
             if(file){const img=await createImageBitmap(file),size=Math.min(img.width,img.height),canvas=document.createElement('canvas');canvas.width=canvas.height=256;
               canvas.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,256,256);img.close();photo=canvas.toDataURL('image/jpeg',.85);}
             state=await memberRequest({action:'profile',display:el('proDisplay').value.trim(),bio:el('proAbout').value.trim(),photo:photo||''});
-            el('proForm').hidden=true;paintProfile();
+            el('proForm').hidden=true;paintProfile();paintAccount();el('proMessage').textContent='تم حفظ الملف';
           }catch{el('proMessage').textContent='تعذّر الحفظ. جرّب صورة أصغر وتأكد من مساحة المتصفح.'}
         };
         el('profileNav').onclick=async()=>{
@@ -1646,7 +1655,9 @@
 
         const hub=el('socialHub'),body=el('hubBody'),notice=el('hubNotice');
         const sections=['الوارد','الأصدقاء','نشر فيديو','لايف','ريبوستات','إعجابات','الإعدادات'];
-        let current=0;
+        let current=0,friendQuery='';
+        window.showFriends=(n=1)=>openHub(n);
+        const sentRequests=new Set();
         function btn(parent,title,run){const b=document.createElement('button');b.textContent=title;b.onclick=run;parent.append(b);return b;}
         function line(text){const row=document.createElement('div');row.textContent=text;body.append(row);return row;}
         async function social(action='read',target,url,file){
@@ -1725,13 +1736,30 @@
             if(!state.friends.length)line('أضف صديقًا لبدء المحادثة');
             line('الإشعارات');state.inbox.forEach(line);
           }else if(current===1){
-            for(const u of state.users.filter(u=>u!==user)){
-              const row=line('@'+u.name);
-              if(state.friends.includes(u.name))btn(row,'صديق · إرسال رسالة',()=>openChat(u.name));
-              else if(state.requests.includes(u.name))btn(row,'قبول الطلب',()=>social('accept',u.name));
-              else btn(row,'إضافة صديق',()=>social('request',u.name));
+            const search=document.createElement('input'),results=document.createElement('section');
+            search.type='search';search.id='friendSearch';search.placeholder='ابحث باسم صديقك أو @اسم_المستخدم';
+            search.setAttribute('aria-label',search.placeholder);search.value=friendQuery;
+            body.append(search,results);
+            const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[@\sـ\u064b-\u065f]/gu,'').replace(/[أإآ]/g,'ا');
+            function findFriends(){
+              friendQuery=search.value;results.replaceChildren();
+              const query=normalize(friendQuery);
+              const matches=state.users.filter(u=>u!==user&&[u.name,u.profile?.name||''].some(v=>normalize(v).includes(query)));
+              if(!matches.length)results.textContent=query?'لم نجد صديقًا بهذا الاسم':'لا يوجد أعضاء آخرون بعد';
+              for(const u of matches){
+                const row=document.createElement('div'),pic=new Image(44,44),name=document.createElement('span');
+                row.className='friendResult';pic.alt='';pic.loading='lazy';pic.src=u.profile?.photo||'logo-192.png';
+                name.textContent=`${u.profile?.name||u.name} · @${u.name}`;row.append(pic,name);results.append(row);
+                if(state.friends.includes(u.name))btn(row,'إرسال رسالة',()=>openChat(u.name));
+                else if(state.requests.includes(u.name))btn(row,'قبول الطلب',()=>social('accept',u.name));
+                else if(sentRequests.has(u.name))btn(row,'تم الإرسال',()=>{}).disabled=true;
+                else btn(row,'إضافة صديق',async e=>{
+                  const button=e.currentTarget;button.disabled=true;sentRequests.add(u.name);
+                  if(!await social('request',u.name)){sentRequests.delete(u.name);button.disabled=false}
+                });
+              }
             }
-            if(!body.children.length)line('لا يوجد أعضاء آخرون بعد');
+            search.oninput=findFriends;findFriends();search.focus();
           }else if(current===2){
             if(document.documentElement.hasAttribute('data-worker'))line('النشر هنا برابط الفيديو فقط، بدون رفع ملفات.');
             else {
@@ -2133,7 +2161,15 @@
 
     <!-- ===== قسم الحساب (تسجيل الدخول) ===== -->
     <h2 class="section-title" id="sec-account">قسم الحساب</h2>
-    <section class="card"><button id="accountBtn" onclick="accountAction()">دخول أو إنشاء حساب</button><p id="accountStatus"></p>
+    <section class="card">
+      <div id="accountHome" hidden>
+        <img id="accountAvatar" width="68" height="68" alt="صورة الحساب" src="logo-192.png">
+        <strong id="accountName"></strong>
+        <button onclick="document.getElementById('profileNav').click()">ملفي وصورة البروفايل</button>
+        <button class="primaryFit" onclick="showFriends()">البحث عن صديق</button>
+        <button onclick="showFriends(0)">طلبات الصداقة والرسائل</button>
+      </div>
+      <button id="accountBtn" onclick="accountAction()">دخول أو إنشاء حساب</button><p id="accountStatus"></p>
     </section>
   </div>
 
