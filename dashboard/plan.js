@@ -328,3 +328,16 @@ fit('wideGym').onclick=()=>{
   const wide=!document.body.classList.contains('gymWide');
   localStorage.gymView=wide?'wide':'cover';gymView(wide);
 };
+
+// Keep one video decoder for the background and advance on completion.
+const gymPlaylist=['gymcut3','gymcut1','gymcut2','gym-background'];
+let gymIndex=0;
+film.loop=false;
+film.onended=()=>{
+  gymIndex=(gymIndex+1)%gymPlaylist.length;
+  film.muted=true;
+  film.src=`videos/${gymPlaylist[gymIndex]}.mp4`;
+  film.style.objectPosition=gymIndex===3?'19% center':'50% center';
+  playFilm();
+};
+film.style.objectPosition='50% center';

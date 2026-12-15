@@ -928,7 +928,7 @@
 </head>
 <body id="top">
   <div class="gymBackdrop" aria-hidden="true">
-      <video id="gymFilm" muted playsinline loop preload="none" poster="videos/gym-background-poster.jpg" src="videos/gym-background.mp4" aria-hidden="true"></video>
+      <video id="gymFilm" muted playsinline loop preload="none" poster="videos/gym-background-poster.jpg" src="videos/gymcut3.mp4" aria-hidden="true"></video>
   </div>
   <header class="topbar">
     <div class="barInner">
@@ -1275,7 +1275,12 @@
         }
         pitchTips.forEach(([label],n)=>btn(el('pitchChoices'),label,()=>filterPitch(n)));
         filterPitch(0);
-        const base=[["حبال المقاومة","videos/ropes.mp4",null],...football,...lessons,...originals,...saved.map(parse).filter(Boolean)];
+        const base=[
+          ['اسكوات بالبار · تابع مسار الركبتين','videos/gymcut4.mp4',null],
+          ['قوة وتحمل · كل عدة بتفرق','videos/gymcut3.mp4',null],
+          ['تدريب الجيم · استمر على هدفك','videos/gymcut1.mp4',null],
+          ['يوم تدريب جديد · ابدأ بخطوة','videos/gymcut2.mp4',null],
+          ["حبال المقاومة","videos/ropes.mp4",null],...football,...lessons,...originals,...saved.map(parse).filter(Boolean)];
         let i=0;
         let items=base;
         let mode='all',state;
@@ -1478,7 +1483,7 @@
           frame.ontimeupdate=()=>{if(frame.isConnected&&frame.duration)progress.style.width=100*frame.currentTime/frame.duration+'%'};
           frame.title=name;
           const voice=el('voiceToggle'), narrated=!href&&src.startsWith("videos/");
-          voice.hidden=!!href;
+          voice.hidden=!!href||src.startsWith('videos/gymcut');
           const updateVoice=()=>{voice.textContent=frame.muted?(narrated?'🔊 اسمع الشرح':'🔊 تشغيل الصوت'):'🔇 كتم الصوت'};
           voice.onclick=()=>{
             if(href)return;
@@ -1487,6 +1492,7 @@
             updateVoice();
             if(!frame.muted){if(narrated)frame.currentTime=0;frame.play().catch(()=>el('sportMode').textContent='▶ تشغيل')}
           };
+          if(src.startsWith('videos/gymcut'))frame.style.objectFit=src.endsWith('4.mp4')?'cover':'contain';
           if(src==="videos/ropes.mp4")frame.style.objectFit="cover";
           if(href){
             el('sportSource').href=href;
@@ -2990,6 +2996,7 @@
         : "";
       el.innerHTML = `
         <span class="guide-badge">${g.cat}</span>
+        ${name==='اسكوات'?'<video controls muted playsinline loop preload="metadata" style="display:block;width:100%;max-height:45vh" src="videos/gymcut4.mp4"></video>':''}
         ${mediaHtml}
           <div class="guide-muscles"><strong>العضلات:</strong> ${g.muscles}</div>
           <div><strong>خطوات التنفيذ:</strong>
@@ -3071,6 +3078,7 @@
     function closeExerciseGuideModal(e) {
       if (e && e.target !== e.currentTarget) return;
       stopGuideVoice();
+      document.querySelector('#exerciseGuide video')?.pause();
       document.getElementById("guideModal").classList.remove("open");
       guideOrigin?.focus({preventScroll:true});
     }
