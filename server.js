@@ -111,7 +111,9 @@ async function team(req,res){
   try {
     let body='';req.setEncoding('utf8');
     for await(const part of req){body+=part;if(body.length>2048)return fail(413);}
-    const {room,name,text,action,goal}=JSON.parse(body);
+    const {room,text,action,goal}=JSON.parse(body);
+    const name=require('./community').account(req);
+    if(action!=='read'&&!name)return fail(401);
     if(typeof room!=='string'||! /^[a-f0-9-]{36}$/.test(room))return fail(400);
     const r=rooms.get(room)||{events:[],goal:'',scores:[]};
     if(action!=='read'){
