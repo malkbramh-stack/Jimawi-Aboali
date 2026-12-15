@@ -50,7 +50,7 @@ async function subscriptions(db,account,{action,target,code,phase,diet},club){
     const active=admin||account.untilMs>now;
     const choice=active&&!admin?await db.prepare('SELECT phase,diet FROM assignments WHERE id=?').bind(id).first():null;
     const selected=choice?.phase||'m1',goal=choice?.diet||'bulk';
-    return json({admin,active,sinceMs:account.sinceMs,untilMs:account.untilMs,
+    return json({admin,active,logoAccount:id,sinceMs:account.sinceMs,untilMs:account.untilMs,
       months:!active?[]:admin?monthConfig:monthConfig.filter(m=>m.key===selected),
       meals:!active?{}:admin?dietPlans:{[goal]:dietPlans[goal]}});
   }

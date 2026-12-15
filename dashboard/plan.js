@@ -76,11 +76,13 @@ async function syncVip(){
   const previous=cloudActive,oldChoice=[...allowedMonths].join()+Object.keys(dietPlans).join();
   try{
     const status=await vipRequest('status');
+    logoAccount=status.logoAccount;
     showDates(status.sinceMs,status.untilMs);cloudActive=status.active;isOwner=status.admin;
     applyCatalog(status.months||[],status.meals||{});
     if(isOwner&&!fit('ownerPanel').open)ownerList(await vipRequest('list'));
   }catch{applyCatalog([],{});showDates();cloudActive=false;isOwner=false}
   fit('ownerBtn').hidden=!isOwner;
+  renderLogo();
   if(!isOwner){fit('ownerPanel').close();fit('vipUsers').replaceChildren();fit('issuedPass').value='';fit('vipExpired').textContent=''}
   if(previous!==cloudActive||oldChoice!==[...allowedMonths].join()+Object.keys(dietPlans).join()){
     refreshAccess();
@@ -154,6 +156,7 @@ function requireVip(action){
   if(hasVip())action();else promptVip('أدوات تخصيص الجداول متاحة للمشتركين.',action);
 }
 function refreshAccess(){
+  renderLogo();
   if(!hasVip()){
     fit('liftDialog').close();fit('customWorkout').open=false;
   }
@@ -374,3 +377,38 @@ film.onended=()=>{
   playFilm();
 };
 film.style.objectPosition='50% center';
+let logoAccount=managed?null:'local';
+function renderLogo(){
+  const enabled=hasVip()&&!!logoAccount;
+  const src=enabled&&localStorage.getItem('jimawi.logo.'+logoAccount);
+  fit('logoTools').hidden=!enabled;
+  fit('personalLogo').hidden=!src;
+  if(src)fit('personalLogo').src=src;
+  else fit('personalLogo').removeAttribute('src');
+  fit('resetLogo').disabled=!src;
+}
+fit('chooseLogo').onclick=()=>{if(hasVip())fit('logoFile').click()};
+fit('resetLogo').onclick=()=>{
+  if(!hasVip())return;
+  localStorage.removeItem('jimawi.logo.'+logoAccount);renderLogo();
+  fit('logoMessage').textContent='تمت استعادة الشعار الأصلي.';
+};
+fit('logoFile').onchange=async e=>{
+  const file=e.target.files[0],account=logoAccount;e.target.value='';
+  if(!file||!hasVip()||!account)return;
+  const msg=fit('logoMessage');
+  if(file.size>5242880||!['image/jpeg','image/png','image/webp'].includes(file.type)){
+    msg.textContent='اختر صورة PNG أو JPG أو WebP حتى ٥ ميجابايت.';return;
+  }
+  const url=URL.createObjectURL(file);
+  try{
+    const image=new Image();image.src=url;await image.decode();
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+    const size=Math.min(image.width,image.height);
+    canvas.getContext('2d').drawImage(image,(image.width-size)/2,(image.height-size)/2,size,size,0,0,128,128);
+    if(!hasVip()||account!==logoAccount)return;
+    localStorage.setItem('jimawi.logo.'+account,canvas.toDataURL('image/png'));
+    renderLogo();msg.textContent='تم تغيير شعارك.';
+  }catch{msg.textContent='تعذر حفظ الشعار. جرّب صورة أصغر.'}
+  finally{URL.revokeObjectURL(url)}
+};
