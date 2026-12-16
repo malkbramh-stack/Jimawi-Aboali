@@ -182,3 +182,11 @@ body.gymWide .gymBackdrop #gymFilm{object-fit:contain;object-position:center top
 #qrCanvas:not([hidden]){display:block;width:min(100%,300px);margin:14px auto}
 #qrActions{text-align:center}#myQR{color:var(--accent);margin-bottom:10px}
 @media(max-width:360px){.barInner{column-gap:3px}#siteQR,#friendShortcut,#themeBtn{min-width:34px;width:34px;height:36px}.athleticLogo svg,#personalLogo{width:26px;height:26px}#tokenBadge{padding:0 4px}.athleticLogo{font-size:14px}}
+.vipContact{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;border:1px solid #32c57466;border-radius:18px;background:var(--surface-2)}
+.vipContact a{display:block;text-decoration:none;font-weight:800}
+#vipPhone{font:700 19px/2 Arial;text-align:right;color:var(--text)}
+#vipWhats{background:#38df85;color:#052918;text-align:center;padding:10px;border-radius:12px;font-size:14px}
+#vipScan{background:white;color:#112d22;padding:0 0 4px;font-size:12px;overflow:hidden}
+#waCanvas{display:block;width:clamp(96px,26vw,128px);height:auto}
+#tokenDialog .vipSafety{font-size:13px;margin:12px 0}
+@media(max-width:370px){.vipContact{padding:8px}#vipPhone{font-size:16px}#vipWhats{padding:8px 4px;font-size:12px}}

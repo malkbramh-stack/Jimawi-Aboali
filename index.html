@@ -998,6 +998,14 @@
       <button class="xClose" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button>
       <h2 id="tokenTitle">تفعيل اشتراك VIP</h2>
       <p id="tokenReason" role="status"></p>
+      <section class="vipContact" aria-label="التواصل مع كابتن أبو علي">
+        <div><strong>كابتن أبو علي</strong>
+          <a id="vipPhone" dir="ltr" href="tel:+201040710229">010 4071 0229</a>
+          <a id="vipWhats" href="https://wa.me/201040710229" target="_blank" rel="noopener noreferrer">الاشتراك عبر واتساب ↗</a>
+        </div>
+        <button id="vipScan" aria-label="تكبير وحفظ رمز واتساب"><canvas id="waCanvas" width="112" height="112"></canvas>تكبير الرمز</button>
+      </section>
+      <p class="vipSafety">للاشتراك أو التجديد، ابعت رسالة على واتساب. ما تبعتش كلمة السر أو رمز التحقق لأي حد.</p>
       <section id="logoTools" hidden><h3>شعار الموقع الخاص بك</h3><p>التغيير يظهر لك فقط على هذا المتصفح. اختر صورة مربعة حتى ٥ ميجابايت.</p><input hidden id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><button id="chooseLogo">تغيير الشعار</button> <button id="resetLogo">استعادة الأصلي</button><p id="logoMessage" role="status"></p></section>
       <p id="expiryDate"></p>
       <small>كل كود صالح لشهر واحد من أول تفعيل. إعادة إدخاله لا تمدد المدة.</small>

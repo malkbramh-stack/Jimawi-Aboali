@@ -150,7 +150,7 @@ function promptVip(reason, action){
   if(!managed)fit('expiryDate').textContent=(active?'ينتهي اشتراكك في ':'لو فعّلت كودًا جديدًا الآن، ينتهي اشتراكك في ')+new Date(until).toLocaleString('ar-EG',{dateStyle:'long',timeStyle:'short'});
   fit('notifyVip').hidden=managed||!window.Notification||!navigator.serviceWorker||Notification.permission==='granted';
   if(!tokenBox.open)tokenBox.showModal();
-  if(!active)fit('tokenValue').focus();
+  tokenBox.scrollTop=0;
 }
 function requireVip(action){
   if(hasVip())action();else promptVip('أدوات تخصيص الجداول متاحة للمشتركين.',action);
