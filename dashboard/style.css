@@ -191,3 +191,35 @@ body.gymWide .gymBackdrop #gymFilm{object-fit:contain;object-position:center top
 #tokenDialog .vipSafety{font-size:13px;margin:12px 0}
 @media(max-width:370px){.vipContact{padding:8px}#vipPhone{font-size:16px}#vipWhats{padding:8px 4px;font-size:12px}}
 .planBar{display:block}#monthTabs{margin-top:12px;flex-wrap:wrap;overflow:visible}#monthTabs button{flex:1 1 auto;padding:8px 10px}.planHint{background:var(--surface);padding:12px;border-radius:12px;font-size:14px}
+.offlineBar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface);font-size:13px}
+#offlineSave{color:var(--accent);font-size:13px}
+#nextSession:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border:1px solid var(--accent);border-radius:18px;background:var(--surface)}
+#nextSession strong{display:block;font-size:18px;overflow-wrap:anywhere}
+#nextLabel,#connectionChip{color:var(--accent);font-weight:700}
+#connectionChip.offline{color:var(--text-muted)}
+#jumpLift{flex:none;background:#bafa4a;color:#142009}
+.pendingFilter{display:flex;align-items:center;gap:8px;color:var(--text);background:var(--surface);width:fit-content;padding:6px 12px;border-radius:12px;margin:0 0 12px;font-size:14px;cursor:pointer}
+.pendingFilter input{accent-color:var(--accent);height:19px;width:19px}
+#workoutList .exercise-item[hidden]{display:none}
+#workoutList .exercise-item:focus-within{outline:2px solid var(--accent)}
+.gymLinks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gymLinks button{background:var(--surface);border:1px solid var(--line);color:var(--text);padding:12px 4px}
+.gymLinks button:hover{border-color:var(--accent)}
+#gymPanel button,#exerciseGuide button{margin:4px}
+#gymPanel p,#gymPanel strong{display:block;white-space:pre-line;overflow-wrap:anywhere}
+#gymPanel label{display:block;margin-block:12px}
+#gymPanel img,#gymPanel progress{width:100%;accent-color:var(--accent)}
+#gymPanel input[type=checkbox]{display:inline;width:20px;height:20px;margin:6px;vertical-align:middle}
+#gymPanel select{width:100%;background:var(--surface-2);padding:10px;color:var(--text)}
+#bottomGym,html:not([data-worker]) .cloudOnly{display:none!important}
+.vipMode #accountAvatar,.vipMode #proPhoto{border:3px solid #ffd15e;box-shadow:0 0 14px #ffbe4540}
+body.vipMode[data-gym-color=gold],body:has(#tokenBadge.vip)[data-gym-color=gold]{--accent:#ffd168;--sky:#ffd168}
+body:has(#tokenBadge.vip)[data-gym-color=aqua]{--accent:#54efff;--sky:#54efff}
+body:has(#tokenBadge.vip)[data-gym-color]:not([data-gym-color='']) :is(#jumpLift,#monthTabs .active,#friendShortcut,#siteQR){background:var(--accent)}
+@media(max-width:700px){
+.gymLinks{grid-template-columns:repeat(2,1fr)}
+body:not(:has(dialog[open],#guideModal.open,#restDock:not([hidden]),#chatPanel.open)) #bottomGym{display:flex!important;justify-content:space-evenly;align-items:center;position:fixed;bottom:0;inset-inline:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);z-index:115}
+#bottomGym a,#bottomGym button{color:var(--text);font-size:13px;font-weight:700;text-decoration:none;padding:8px}
+body #chatFab{bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){.athleticLogo{animation:logoIn .5s ease-out}@keyframes logoIn{from{opacity:0;transform:translateY(-10px)}}}

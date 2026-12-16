@@ -39,3 +39,19 @@ export async function dispatch(db,now=Date.now()){
     }catch{/* retry after the lease expires */}
   }
 }
+
+// Announcements require separate consent; renewal-only registrations stay private.
+export async function sendNotices(db){
+  const {results}=await db.prepare(`SELECT q.endpoint,q.stamp,q.body,p.auth,p.p256dh FROM outbox q JOIN push_devices p ON p.id=q.id AND p.endpoint=q.endpoint WHERE q.stamp>? AND q.tries<3 ORDER BY q.stamp LIMIT 10`).bind(Date.now()-86400000).all();
+  if(!results.length)return;
+  const vapid=await keys(db);
+  for(const {endpoint,stamp,body,auth,p256dh} of results){
+    const mark=await db.prepare('UPDATE outbox SET tries=tries+1 WHERE endpoint=? AND stamp=?').bind(endpoint,stamp).run();
+    if(!mark.meta.changes)continue;
+    try{
+      const payload=await buildPushPayload({data:JSON.stringify({notice:body,stamp}),options:{ttl:3600}},{endpoint,expirationTime:null,keys:{auth,p256dh}},vapid);
+      const res=await fetch(endpoint,{...payload,redirect:'error',signal:AbortSignal.timeout(5000)});
+      if(res.ok||[404,410].includes(res.status))await db.prepare('DELETE FROM outbox WHERE endpoint=? AND stamp=?').bind(endpoint,stamp).run();
+    }catch{/* bounded retry by scheduled worker */}
+  }
+}

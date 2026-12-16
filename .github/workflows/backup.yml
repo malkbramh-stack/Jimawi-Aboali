@@ -1,0 +1,40 @@
+name: Encrypted D1 backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2 * * *'
+permissions:
+  contents: read
+jobs:
+  export:
+    if: vars.BACKUP_RECIPIENT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.3
+      - run: npm ci --ignore-scripts && sudo apt-get update && sudo apt-get install -y age
+      - name: Export and encrypt
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DB_ID: ${{ secrets.D1_DATABASE_ID }}
+          RECIPIENT: ${{ vars.BACKUP_RECIPIENT }}
+        run: |
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/accounts.sql"' EXIT
+          [[ "$DB_ID" =~ ^[a-f0-9-]{36}$ ]]
+          printf '{"name":"backup","d1_databases":[{"binding":"DB","database_name":"jimawi-accounts","database_id":"%s"}]}' "$DB_ID" > "$RUNNER_TEMP/db.json"
+          ./node_modules/.bin/wrangler d1 export DB --remote --config "$RUNNER_TEMP/db.json" --output "$RUNNER_TEMP/accounts.sql"
+          test -s "$RUNNER_TEMP/accounts.sql"
+          age -r "$RECIPIENT" -o accounts.sql.age "$RUNNER_TEMP/accounts.sql"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-accounts-${{ github.run_id }}
+          path: accounts.sql.age
+          retention-days: 7
+          if-no-files-found: error

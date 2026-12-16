@@ -101,7 +101,7 @@ function sendFile(req, res, filePath) {
 // Temporary invitation rooms. Only the latest 60 events are retained.
 const rooms = new Map();
 setInterval(()=>{
-  for(const [key,r] of rooms) if(Date.now()-r.updated>86400000) rooms.delete(key);
+  for(const [key,r] of rooms) if(Date.now()-r.updated>86400000 && !(r.ends>Date.now())) rooms.delete(key);
 },600000).unref();
 async function team(req,res){
   res.setHeader('Cache-Control','no-store');
@@ -113,17 +113,18 @@ async function team(req,res){
     for await(const part of req){body+=part;if(body.length>2048)return fail(413);}
     const params=JSON.parse(body);
     if(!require('./policy.cjs').validInput('team',params))return fail(400);
-    const {room,text,action,goal}=params;
+    const {room,text,action,goal,code}=params;
     const name=require('./community').account(req);
     if(!name)return fail(401);
     if(typeof room!=='string'||! /^[a-f0-9-]{36}$/.test(room))return fail(400);
     const r=rooms.get(room)||{events:[],goal:'',scores:[]};
+    if(r.ends<=Date.now()){r.goal='';r.scores=[];delete r.ends}
     if(action!=='read'){
       if(typeof name!=='string'||!name.trim()||name.length>24)return fail(400);
       if(!rooms.has(room)&&rooms.size>=500)return fail(503);
       let message=text;
       if(action==='challenge' && ['ضغط','سكوات','عقلة'].includes(goal)){
-        r.goal=goal;r.scores=[];message='🔥 تحدي جديد: أكبر عدد عدات '+goal;
+        r.ends=Date.now()+(code==='week'?7:1)*86400000;r.goal=goal;r.scores=[];message='🔥 تحدي جديد: أكبر عدد عدات '+goal;
       }else if(action==='score' && r.goal && goal===r.goal && Number.isInteger(text)&&text>0&&text<=999){
         r.scores=r.scores.filter(s=>s.name!==name).slice(0,49);
         r.scores.push({name,value:text});r.scores.sort((a,b)=>b.value-a.value);
