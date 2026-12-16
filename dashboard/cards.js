@@ -7,13 +7,16 @@ function openCard(title){
   if(!fit('qrBox').open)fit('qrBox').showModal();
   return ++cardSequence;
 }
-function drawCard(link){
+function renderQr(canvas,link){
   const qr=qrcode(0,'Q');qr.addData(link);qr.make();
-  const canvas=fit('qrCanvas'),size=qr.getModuleCount(),scale=16;
+  const size=qr.getModuleCount(),scale=16;
   canvas.width=canvas.height=(size+8)*scale;
   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle='#000';
   for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(qr.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale);
+}
+function drawCard(link){
+  const canvas=fit('qrCanvas');renderQr(canvas,link);
   canvas.hidden=fit('qrActions').hidden=false;
   fit('qrSave').onclick=()=>{const a=document.createElement('a');a.download='jimawi-qr.png';a.href=canvas.toDataURL();a.click()};
   fit('qrCopy').textContent='نسخ الرابط';
@@ -52,3 +55,12 @@ function scanLink(){
   if(managed&&match)memberQR(null,match[1]);
 }
 window.addEventListener('hashchange',scanLink);scanLink();
+
+const waLink=fit('vipWhats').href;
+fit('vipWhats').href=waLink+'?text='+encodeURIComponent('السلام عليكم يا كابتن أبو علي، عايز أشترك في VIP لمدة شهر.');
+renderQr(fit('waCanvas'),waLink);
+fit('vipScan').onclick=()=>{
+  openCard('واتساب كابتن أبو علي');
+  fit('qrInfo').textContent='امسح الرمز لفتح محادثة الاشتراك على واتساب.';
+  drawCard(waLink);
+};
