@@ -17,6 +17,7 @@
   "dependencies": {
     "mp4box": "^2.3.0",
     "music-metadata": "^11.16.1",
+    "qrcode-generator": "^1.4.4",
     "ws": "^8.23.2"
   },
   "devDependencies": {

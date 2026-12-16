@@ -3,7 +3,7 @@ import {basename} from 'node:path';
 // Rebuild only the generated public directory. Never carry stale files forward.
 rmSync('dist',{recursive:true,force:true});
 mkdirSync('dist',{recursive:true});
-for (const name of ['dashboard/plan.js','dashboard/style.css','dashboard/cairo.woff2','dashboard/hero.jpg','dashboard/OFL.txt','sw.js','exercise-media.js','ex-img','videos','logo.png','logo-192.png','manifest.webmanifest','_headers','sitemap.xml','robots.txt']) {
+for (const name of ['dashboard/cards.js','dashboard/qrcode.js','dashboard/site-qr.png','dashboard/plan.js','dashboard/request.js','dashboard/style.css','dashboard/cairo.woff2','dashboard/hero.jpg','dashboard/OFL.txt','sw.js','exercise-media.js','ex-img','videos','logo.png','logo-192.png','manifest.webmanifest','_headers','sitemap.xml','robots.txt']) {
   cpSync(name,'dist/'+name,{recursive:true,filter:src=>{
     const stat=lstatSync(src);
     if(stat.isSymbolicLink())return false;
