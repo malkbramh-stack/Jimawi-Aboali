@@ -3,7 +3,7 @@ const fit = id => document.getElementById(id);
 const managed=document.documentElement.hasAttribute('data-worker');
 let cloudActive=false,isOwner=false;
 async function vipRequest(action,fields={}){
-  const res=await fetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})});
+  const res=await apiFetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})});
   const data=await res.json();
   if(!res.ok)throw Error(data.message||'تعذر الاتصال');
   return data;
@@ -48,7 +48,7 @@ function ownerList({users,now}){
     const active=u.untilMs>now;
     info.textContent=u.untilMs?`${date(u.sinceMs)} — ${date(u.untilMs)} · `+(active?`متبقي ${Math.ceil((u.untilMs-now)/86400000)} يوم`:'منتهي'):'بدون اشتراك';
     if(u.untilMs&&!active)expired.push(u.name);
-    row.append(title,info);
+    row.append(title,info,actionButton('بطاقة QR',()=>memberQR(u.id)));
     const choice=packagePicker(row,u);
     const control=(text,action)=>actionButton(text,async()=>{
       if(!confirm(`${text} — @${u.name}؟`))return;
@@ -303,7 +303,6 @@ window.addEventListener('storage',e=>{
   }
 });
 function restorePlan(){
-  if(managed)syncVip();
   checkExpiry();
   try{
     const [phase,day]=JSON.parse(localStorage.getItem('jimawi.activeDay')||'[]');

@@ -12,6 +12,7 @@
   <meta name="theme-color" content="#080b12" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="color-scheme" content="dark light" />
+  <script src="dashboard/request.js"></script>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="logo.png" />
   <script>
@@ -1044,7 +1045,12 @@
       const get=id=>document.getElementById(id),form=get('weekForm'),day=get('weekDay');
       const days=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
       days.forEach((d,n)=>day.add(new Option(d,n,false,n===new Date().getDay())));
-      for(const name of Object.keys(EXERCISE_MEDIA))get('exerciseOptions').append(new Option(name,name));
+      const exerciseNames=Object.keys(EXERCISE_MEDIA);
+      function suggest(){
+        const query=get('weekExercise').value.trim();
+        get('exerciseOptions').replaceChildren(...exerciseNames.filter(name=>name.includes(query)).slice(0,12).map(name=>new Option(name,name)));
+      }
+      get('weekExercise').oninput=debounceSearch(suggest,180);get('weekExercise').onfocus=suggest;suggest();
       const plan=JSON.parse(localStorage.jimawiWeek||'[]');let editing=null;
       form.onreset=()=>{editing=null};
       form.onsubmit=e=>{
@@ -1109,7 +1115,7 @@
           if(action==='read'&&(teamPending||document.hidden||!navigator.onLine))return;
           const seq=++teamSeq;teamPending=true;
           try{
-            const res=await fetch('/api/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,action,text,goal:action==='challenge'?$('teamGoal').value:goal})});
+            const res=await apiFetch('/api/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,action,text,goal:action==='challenge'?$('teamGoal').value:goal})});
             if(seq!==teamSeq)return;
             if(res.status===401){status.textContent='سجّل الدخول للمشاركة باسم حسابك';return false}
             if(!res.ok)throw Error();
@@ -1159,7 +1165,7 @@
         <div class="regTop"><button id="memberBack">→ رجوع</button><strong>JIMAWI</strong><button id="memberClose" aria-label="إغلاق">✕</button></div>
         <progress id="regProgress" max="3" value="1" aria-label="خطوات التسجيل"></progress>
         <div class="regMain">
-          <img src="logo-192.png" width="72" height="72" alt="جيمّاوي">
+          <img loading="lazy" decoding="async" src="logo-192.png" width="72" height="72" alt="جيمّاوي">
           <div id="regCount"></div>
           <h2 id="memberTitle"></h2>
           <p id="regHint"></p>
@@ -1203,7 +1209,7 @@
       </dialog>
       <dialog id="myGym" aria-label="ملفي الرياضي">
         <div class="proTop"><button id="proBack">→ الريلز</button><strong>حسابي</strong><button id="proSettings">الإعدادات</button></div>
-        <div class="proHero"><img id="proPhoto" src="logo-192.png" alt="صورتي"><h2 id="proName"></h2><div id="proHandle" dir="ltr"></div></div>
+        <div class="proHero"><img loading="lazy" decoding="async" id="proPhoto" src="logo-192.png" alt="صورتي"><h2 id="proName"></h2><div id="proHandle" dir="ltr"></div></div>
         <div class="proRow"><button id="proFollowing"><b></b>أتابعهم</button><button id="proFans"><b></b>المتابعون</button><button id="proPosts"><b></b>منشوراتي</button></div>
         <p id="proBio"></p>
         <button id="proEdit">تعديل الملف</button> <button id="proJoin">المجتمع</button>
@@ -1307,11 +1313,15 @@
           const people=el('gymPeople'),wall=el('gymPosts');people.replaceChildren();wall.replaceChildren();
           function button(parent,label,click){const b=document.createElement('button');b.textContent=label;b.onclick=click;parent.append(b);}
           const group=mode==='fans'?fans:mode==='following'?users.filter(u=>following.includes(u.name)):users;
-          for(const {name} of group){
-            const row=document.createElement('div');const details=users.find(u=>u.name===name)?.profile;
-            if(details?.photo){const photo=new Image(40,40);photo.style.borderRadius='50%';photo.src=details.photo;row.append(photo);}
+          for(const {name,profile:details} of group){
+            const row=document.createElement('div');
+            if(details?.photo){const photo=new Image(40,40);photo.style.borderRadius='50%';deferImage(photo,details.photo);row.append(photo);}
             row.append((details?.name||'')+' @'+name+' '+(details?.bio||''));
-            if(me&&name!==me)button(row,following.includes(name)?'إلغاء المتابعة':'متابعة',()=>sync('toggle',{target:name}));
+            if(me&&name!==me)button(row,following.includes(name)?'إلغاء المتابعة':'متابعة',async e=>{
+              const control=e.currentTarget,previous=control.textContent;
+              control.disabled=true;control.textContent=following.includes(name)?'متابعة':'إلغاء المتابعة';
+              if(!await sync('toggle',{target:name})){control.textContent=previous;control.disabled=false}
+            });
             people.append(row);
           }
           if(!group.length)people.textContent='القائمة فارغة';
@@ -1329,7 +1339,7 @@
           const notice=el('gymNotice');
           try{
 
-            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})});
+            const res=await apiFetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})});
             const data=await res.json();if(!res.ok){notice.textContent=data.message;return;}
             notice.textContent=action==='publish'?'تم النشر للجميع':'';
             state=data;if(action!=='read')mode='all';i=0;renderCommunity();return true;
@@ -1378,7 +1388,7 @@
         member.onclose=()=>regForm.reset();
         el('joinGym').onclick=accountDialog;
         async function memberRequest(payload){
-          const response=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+          const response=await apiFetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
           if(!response.headers.get('content-type')?.includes('application/json'))throw Error('هذه النسخة غير متصلة بخادم الحسابات. افتح معاينة جيمّاوي الموحدة بدل الموقع الثابت.');
           const result=await response.json();if(!response.ok)throw Error(result.message);return result;
         }
@@ -1652,7 +1662,7 @@
           screen.querySelector('video')?.pause();tab=0;paintProfile();profile.showModal();profile.scrollTop=0;
           try{
 
-            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'read'})});
+            const res=await apiFetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'read'})});
             if(!res.ok)throw Error();state=await res.json();el('proMessage').textContent='';if(profile.open)paintProfile();
           }catch{el('proMessage').textContent='بيانات المجتمع غير متاحة حاليًا'}
         };
@@ -1667,7 +1677,7 @@
         async function social(action='read',target,url,file){
           try{
 
-            const res=await fetch(file?'/api/upload':'/api/community',{method:'POST',headers:file?{'Content-Type':'video/mp4'}:{'Content-Type':'application/json'},body:file||JSON.stringify({action,target,url})});
+            const res=await apiFetch(file?'/api/upload':'/api/community',{method:'POST',headers:file?{'Content-Type':'video/mp4'}:{'Content-Type':'application/json'},body:file||JSON.stringify({action,target,url})});
             const data=await res.json();if(!res.ok){notice.textContent=data.message;return false;}
             state=data;notice.textContent=action==='read'?'':'تم التحديث';
             if(hub.open)drawHub();return true;
@@ -1691,7 +1701,7 @@
           const target=peer,seq=++chatSeq;
           chatPending=true;
           try{
-            const res=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:text?'message':'read',target,url:text,direct:true})});
+            const res=await apiFetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:text?'message':'read',target,url:text,direct:true})});
             const data=await res.json();if(seq!==chatSeq||!chat.open||target!==peer)return;
             if(!res.ok)throw Error(data.message);
             if(data.users)state=data;
@@ -1744,26 +1754,36 @@
             search.type='search';search.id='friendSearch';search.placeholder='ابحث باسم صديقك أو @اسم_المستخدم';
             search.setAttribute('aria-label',search.placeholder);search.value=friendQuery;
             body.append(search,results);
-            const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[@\sـ\u064b-\u065f]/gu,'').replace(/[أإآ]/g,'ا');
-            function findFriends(){
-              friendQuery=search.value;results.replaceChildren();
-              const query=normalize(friendQuery);
-              const matches=state.users.filter(u=>u!==user&&[u.name,u.profile?.name||''].some(v=>normalize(v).includes(query)));
-              if(!matches.length)results.textContent=query?'لم نجد صديقًا بهذا الاسم':'لا يوجد أعضاء آخرون بعد';
+            search.maxLength=64;
+            let seq=0;
+            async function findFriends(page=1){
+              const request=++seq;friendQuery=search.value;
+              if(!search.isConnected)return;
+              results.textContent='جارٍ البحث…';
+              let data;
+              try{data=await memberRequest({action:'directory',query:friendQuery,page})}
+              catch{if(request===seq)results.textContent='تعذّر البحث. حاول مرة أخرى.';return}
+              if(request!==seq||!search.isConnected)return;
+              results.replaceChildren();
+              const matches=data.users.filter(u=>u.name!==user.name);
+              if(!matches.length)results.textContent='لا توجد نتائج أخرى في هذه الصفحة';
               for(const u of matches){
                 const row=document.createElement('div'),pic=new Image(44,44),name=document.createElement('span');
-                row.className='friendResult';pic.alt='';pic.loading='lazy';pic.src=u.profile?.photo||'logo-192.png';
+                row.className='friendResult';pic.alt='';deferImage(pic,u.profile?.photo||'logo-192.png');
                 name.textContent=`${u.profile?.name||u.name} · @${u.name}`;row.append(pic,name);results.append(row);
                 if(state.friends.includes(u.name))btn(row,'إرسال رسالة',()=>openChat(u.name));
                 else if(state.requests.includes(u.name))btn(row,'قبول الطلب',()=>social('accept',u.name));
                 else if(sentRequests.has(u.name))btn(row,'تم الإرسال',()=>{}).disabled=true;
                 else btn(row,'إضافة صديق',async e=>{
-                  const button=e.currentTarget;button.disabled=true;sentRequests.add(u.name);
-                  if(!await social('request',u.name)){sentRequests.delete(u.name);button.disabled=false}
+                  const button=e.currentTarget;button.disabled=true;button.textContent='تم الإرسال';sentRequests.add(u.name);
+                  if(!await social('request',u.name)){sentRequests.delete(u.name);button.disabled=false;button.textContent='إضافة صديق'}
                 });
               }
+              if(page>1)btn(results,'السابق',()=>findFriends(page-1));
+              if(data.more)btn(results,'التالي',()=>findFriends(page+1));
             }
-            search.oninput=findFriends;findFriends();search.focus();
+            const delayed=debounceSearch(()=>findFriends());
+            search.oninput=()=>{seq++;friendQuery=search.value;delayed()};findFriends();search.focus();
           }else if(current===2){
             if(document.documentElement.hasAttribute('data-worker'))line('النشر هنا برابط الفيديو فقط، بدون رفع ملفات.');
             else {
@@ -1792,14 +1812,14 @@
           btn(row,'▶ '+item[0],()=>{hub.close();fullFeed=null;items=[item,...base.filter(x=>x[1]!==item[1])];i=0;show()});
         }
         sections.forEach((title,n)=>btn(el('hubMenu'),title,()=>{current=n;if(n===6){body.replaceChildren();settings()}social()}));
-        function openHub(n){current=n;screen.querySelector('video')?.pause();body.replaceChildren();notice.textContent='جارٍ التحميل…';hub.showModal();if(current===6)settings();social();}
+        function openHub(n,reuse=false){if(n===1&&state?.me)reuse=true;current=n;screen.querySelector('video')?.pause();body.replaceChildren();notice.textContent='جارٍ التحميل…';hub.showModal();if(reuse){notice.textContent='';drawHub();return}if(current===6)settings();social();}
         el('hubBack').onclick=()=>hub.close();
         hub.onclose=()=>{if(viewer.open&&localStorage.stopAuto!=='1')screen.querySelector('video')?.play().catch(()=>{})};
         el('quickLive').onclick=()=>openHub(3);
         el('inboxNav').onclick=()=>openHub(0);el('publishNav').onclick=()=>openHub(2);
         el('repostNow').onclick=async()=>{
           const url=items[i][2]||items[i][1];
-          if(await social('repost',null,url))openHub(4);else {const error=notice.textContent;openHub(4);alert(error);}
+          if(await social('repost',null,url))openHub(4,true);else {const error=notice.textContent;openHub(4);alert(error);}
         };
 
 
@@ -1811,15 +1831,16 @@
         function listClips(){
           const results=el('clipResults'),query=normalizeSearch(queryBox.value);
           results.replaceChildren();
+          const authors=new Map((state?.posts||[]).map(p=>[p.url,p.author]));
           items.forEach(([name,src,url],index)=>{
-            const author=state?.posts.find(p=>p.url===(url||src))?.author||(url?name:'Jimawi');
+            const author=authors.get(url||src)||(url?name:'Jimawi');
             if(!normalizeSearch(name+' '+author).includes(query))return;
             btn(results,`▶ ${name}  ·  @${author}`,()=>{resumeVideo=null;finder.close();i=index;show()});
           });
           el('clipTotal').textContent=results.childElementCount?`عدد النتائج: ${results.childElementCount}`:'مفيش نتائج، جرّب كلمة تانية';
         }
         for(const topic of ['الكل','كرة القدم','الخماسي','السباعي','سكوات','صدر','كتف','بايسبس','سحب'])btn(el('clipTopics'),topic,()=>{queryBox.value=topic==='الكل'?'':topic;listClips()});
-        queryBox.oninput=listClips;
+        queryBox.oninput=debounceSearch(listClips);
         finder.onclose=()=>{if(resumeVideo?.isConnected)resumeVideo.play().catch(()=>{})};
         el('findClip').onclick=()=>{
           const active=screen.querySelector('video');resumeVideo=active&&!active.paused?active:null;active?.pause();
@@ -1926,7 +1947,7 @@
       const publicAudio=$('publicAudio'),publicNote=$('publicNote'),publish=$('publishSong');
       async function library(url='/api/music',options={}){
         try{
-          const res=await fetch(url,options),data=await res.json();
+          const res=await apiFetch(url,options),data=await res.json();
           if(!res.ok){publicNote.textContent=data.message;return;}
           const rows=$('publicTracks');rows.replaceChildren();
           publicNote.textContent=options.method==='POST'?'تم النشر للجميع':data.songs.length?'اختار أغنية للاستماع':'مفيش أغاني عامة لسه';
@@ -2166,8 +2187,17 @@
     <!-- ===== قسم الحساب (تسجيل الدخول) ===== -->
     <h2 class="section-title" id="sec-account">قسم الحساب</h2>
     <section class="card">
+      <button id="siteQR">رمز الموقع QR</button>
+      <dialog id="qrBox" class="fitDialog" aria-label="بطاقة جيمّاوي">
+        <button class="xClose" onclick="this.closest('dialog').close()">×</button>
+        <h2 id="qrTitle"></h2><div id="qrInfo" role="status"></div>
+        <canvas id="qrCanvas" hidden></canvas>
+        <div id="qrActions" hidden><button id="qrSave">حفظ الصورة</button> <button id="qrCopy">نسخ الرابط</button></div>
+        <button hidden id="qrLogin">تسجيل الدخول</button>
+      </dialog>
       <div id="accountHome" hidden>
-        <img id="accountAvatar" width="68" height="68" alt="صورة الحساب" src="logo-192.png">
+        <button id="myQR" hidden>بطاقتي QR</button>
+        <img loading="lazy" decoding="async" id="accountAvatar" width="68" height="68" alt="صورة الحساب" src="logo-192.png">
         <strong id="accountName"></strong>
         <button onclick="document.getElementById('profileNav').click()">ملفي وصورة البروفايل</button>
         <button class="primaryFit" onclick="showFriends()">البحث عن صديق</button>
@@ -3572,7 +3602,7 @@
 
       if(document.getElementById('useCoach').checked){
         try{
-          const res=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+          const res=await apiFetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
           const result=await res.json();if(!res.ok)throw Error(result.message||'الخدمة غير متاحة');
           pushChat('bot',result.answer);
         }catch(err){pushChat('error',`${err.message} · الرد التالي محلي`);pushChat('bot',localAnswer(q))}
@@ -3623,6 +3653,8 @@
 
   </script>
   <script src="dashboard/plan.js"></script>
+  <script src="dashboard/qrcode.js"></script>
+  <script src="dashboard/cards.js"></script>
   <script>
     loadChatCfg();
     renderChatMessages();
@@ -3632,7 +3664,7 @@
     renderDietMeals();
     renderFoodLog();
     updateTimerText();
-    if(!staticFitness&&navigator.onLine)restoreMember();
+    if(!staticFitness&&navigator.onLine)Promise.allSettled([restoreMember(),syncVip()]);
   </script>
 </body>
 </html>

@@ -31,3 +31,8 @@ test('private account fields excluded from directory and guest responses',()=>{
   assert.deepEqual(view.messages,['own']);assert.equal(JSON.stringify(view).includes('private'),false);
   assert.deepEqual(policy.communityView(null,[a,b],[],()=>false).users,[]);
 });
+test('directory slices pages without private fields',()=>{
+  const page=policy.directoryPage(Array.from({length:13},(_,i)=>({name:String(i),messages:['private']})),1);
+  assert.equal(page.users.length,12);assert.ok(page.more);assert.ok(!JSON.stringify(page).includes('private'));
+  assert.equal(policy.normalizeSearch('@أحمد'),'احمد');
+});

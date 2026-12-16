@@ -1,3 +1,4 @@
+import {redis} from './cache.mjs';
 import policy from '../policy.cjs';
 import {monthConfig,dietPlans} from './catalog.generated.mjs';
 import identity from '../identity.cjs';
@@ -17,6 +18,7 @@ async function init(db){
     db.prepare('CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY,name TEXT UNIQUE,display TEXT,salt TEXT,digest TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS handles(id TEXT PRIMARY KEY,canonical TEXT NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS handle_lookup ON handles(canonical)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS member_cards(id TEXT PRIMARY KEY,ref TEXT UNIQUE NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY,id TEXT,expires INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY,sinceMs INTEGER,untilMs INTEGER,blocked INTEGER DEFAULT 0)'),
     db.prepare('CREATE TABLE IF NOT EXISTS passes(digest TEXT PRIMARY KEY,usedBy TEXT,started INTEGER,ends INTEGER)'),
@@ -30,12 +32,14 @@ async function init(db){
         COALESCE((SELECT phase FROM packages WHERE digest=NEW.digest),'m1'),
         COALESCE((SELECT diet FROM packages WHERE digest=NEW.digest),'bulk'))
       ON CONFLICT(id) DO UPDATE SET phase=excluded.phase,diet=excluded.diet; END`),
+    db.prepare('CREATE INDEX IF NOT EXISTS sessions_by_account ON sessions(id)'),
     db.prepare('CREATE INDEX IF NOT EXISTS expiry ON sessions(expires)')
   ]);
   // Backfill legacy accounts without renaming or merging any existing users.
   const missing=await db.prepare('SELECT id,name FROM accounts WHERE NOT EXISTS (SELECT 1 FROM handles WHERE handles.id=accounts.id)').all();
   for(let i=0;i<missing.results.length;i+=50){
-    await db.batch(missing.results.slice(i,i+50).map(u=>db.prepare('INSERT OR IGNORE INTO handles VALUES(?,?)').bind(u.id,identity.key(u.name))));
+    const batch=missing.results.slice(i,i+50).map(u=>[u.id,identity.key(u.name)]);
+    await db.prepare(`INSERT OR IGNORE INTO handles SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]') FROM json_each(?)`).bind(JSON.stringify(batch)).run();
   }
   initialized.add(db);
 }
@@ -47,9 +51,25 @@ function monthAfter(ms){
 async function subscriptions(db,account,{action,target,code,phase,diet},club){
   if(!account)return fail('سجّل الدخول أولًا',401);
   const id=account.name.toLowerCase(),admin=id===owner,now=Date.now();
+  if(action==='card'){
+    const member=target||id;
+    if(member!==id&&!admin)return fail('غير مسموح',403);
+    await db.prepare('INSERT OR IGNORE INTO member_cards SELECT id,? FROM accounts WHERE id=?').bind(random().slice(0,32),member).run();
+    const card=await db.prepare('SELECT ref FROM member_cards WHERE id=?').bind(member).first();
+    return card?json(card):fail('الحساب غير موجود',404);
+  }
+  if(action==='lookup'){
+    if(typeof code!=='string'||!/^\w{32}$/.test(code))return fail('بطاقة غير صالحة');
+    const row=await db.prepare(`SELECT name,display,sinceMs,untilMs,blocked,phase,diet FROM member_cards
+      JOIN accounts USING(id) LEFT JOIN plans USING(id) LEFT JOIN assignments USING(id)
+      WHERE ref=? AND (id=? OR ?=1)`).bind(code,id,Number(admin)).first();
+    if(!row)return fail('البطاقة متاحة لصاحب الحساب والمدير فقط',403);
+    row.display=await club.cardName(row.name)||row.display;
+    return json({...row,now,admin});
+  }
   if(action==='status'){
     const active=admin||account.untilMs>now;
-    const choice=active&&!admin?await db.prepare('SELECT phase,diet FROM assignments WHERE id=?').bind(id).first():null;
+    const choice=account;
     const selected=choice?.phase||'m1',goal=choice?.diet||'bulk';
     return json({admin,active,logoAccount:id,sinceMs:account.sinceMs,untilMs:account.untilMs,
       months:!active?[]:admin?monthConfig:monthConfig.filter(m=>m.key===selected),
@@ -104,7 +124,7 @@ async function login(db,params,token,club,ip){
   if(!await club.allow(await hash(ip)))return fail('حاول بعد دقيقة',429);
   const id=name.toLowerCase();
   if(action==='register'&&(!identity.validHandle(name)||identity.key(name)===owner))return fail('اسم محجوز');
-  const old=await db.prepare('SELECT * FROM accounts WHERE id=?').bind(id).first();
+  const old=await db.prepare('SELECT name,salt,digest FROM accounts WHERE id=?').bind(id).first();
   const salt=old?.salt||random();
   const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
   const digest=hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},key,256));
@@ -121,11 +141,11 @@ async function login(db,params,token,club,ip){
   }else if(!old||!crypto.subtle.timingSafeEqual(enc.encode(old.digest),enc.encode(digest)))return fail('تحقق من بيانات الدخول',401);
   if(await db.prepare('SELECT 1 FROM plans WHERE id=? AND blocked=1').bind(id).first())return fail('الحساب موقوف',403);
   const session=random();
-  await db.batch([db.prepare('DELETE FROM sessions WHERE expires<=?').bind(Date.now()),db.prepare('INSERT INTO sessions VALUES(?,?,?)').bind(await hash(session),id,Date.now()+604800000)]);
+  await db.prepare('INSERT INTO sessions VALUES(?,?,?)').bind(await hash(session),id,Date.now()+604800000).run();
   return json({me:old?.name||name},200,cookie(session));
 }
 export default {
-  async fetch(req,env){
+  async fetch(req,env,ctx){
     const redirect=policy.transport(req.url,req.method);
     if(redirect)return redirect;
     const {pathname,origin}=new URL(req.url);
@@ -135,12 +155,22 @@ export default {
       if(pathname==='/api/music'&&req.method==='GET')return json({songs:[]});
       if(['/api/music','/api/upload'].includes(pathname))return fail('رفع الملفات غير متاح في هذه النسخة. استخدم نشر الفيديو برابط.',501);
       if(pathname==='/api/coach')return fail('المدرب السحابي غير مفعّل',503);
-      if(!['/api/vip','/api/community','/api/team','/healthz','/live'].includes(pathname))return fail('غير موجود',404);
+      if(!['/api/avatar','/api/vip','/api/community','/api/team','/healthz','/live'].includes(pathname))return fail('غير موجود',404);
       const db=env.DB,club=env.CLUB.getByName('jimawi');
       await init(db);
       if(pathname==='/healthz'){await db.prepare('SELECT 1').first();return json({ok:true})}
       const token=req.headers.get('Cookie')?.match(/(?:^|; *)jimawi=([a-f0-9]{64})/)?.[1]||'';
-      const account=token?await db.prepare('SELECT name,display,expires,sinceMs,untilMs FROM accounts JOIN sessions USING(id) LEFT JOIN plans USING(id) WHERE COALESCE(blocked,0)=0 AND sessions.digest=? AND expires>?').bind(await hash(token),Date.now()).first():null;
+      const sessionSQL=pathname==='/api/vip'
+        ?'SELECT name,sinceMs,untilMs,phase,diet FROM accounts JOIN sessions USING(id) LEFT JOIN plans USING(id) LEFT JOIN assignments USING(id)'
+        :'SELECT name,display,expires FROM accounts JOIN sessions USING(id) LEFT JOIN plans USING(id)';
+      const account=token?await db.prepare(sessionSQL+' WHERE COALESCE(blocked,0)=0 AND sessions.digest=? AND expires>?').bind(await hash(token),Date.now()).first():null;
+      if(pathname==='/api/avatar'){
+        const name=new URL(req.url).searchParams.get('name');
+        if(!account||req.method!=='GET'||!name||name.length>24)return fail('غير متاح',403);
+        const photo=await club.avatar(name);
+        if(!photo)return fail('غير متاح',404);
+        return new Response(Uint8Array.from(atob(photo.split(',')[1]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg','Cache-Control':'private, max-age=60','Vary':'Cookie','X-Content-Type-Options':'nosniff'}});
+      }
       if(pathname==='/live'){
         if(!account||req.headers.get('Upgrade')!=='websocket'||req.headers.get('Origin')!==origin)return fail('سجّل الدخول',401);
         return club.fetch('https://club.internal/live',{headers:{Upgrade:'websocket',identity:encodeURIComponent(account.name),expires:String(account.expires)}});
@@ -158,7 +188,7 @@ export default {
       try{params=JSON.parse(raw+decoder.decode())}catch{return fail('طلب غير صالح')}
       if(!policy.validInput(pathname.slice(5),params))return fail('تحقق من البيانات');
       if(pathname==='/api/vip')return await subscriptions(db,account,params,club);
-      if(account){delete account.untilMs;delete account.sinceMs;}
+      if(account){delete account.untilMs;delete account.sinceMs;delete account.phase;delete account.diet;}
       if(pathname==='/api/team'){
         if(!account)return fail('سجّل الدخول',401);
         return json(await club.team({...params,name:account?.name}));
@@ -167,6 +197,16 @@ export default {
         await db.prepare('SELECT 1 FROM handles WHERE canonical=? AND id<>?').bind(identity.key(params.display),account.name.toLowerCase()).first())return fail('اسم العرض يطابق معرّف شخص آخر');
       if(['register','login','logout'].includes(params.action))return await login(db,params,token,club,req.headers.get('CF-Connecting-IP')||'local');
       if(!account)return params.action==='read'?json({users:[],posts:[],messages:[],friends:[],requests:[],inbox:[]}):fail('سجّل الدخول',401);
+      if(params.action==='directory'){
+        const page=params.page||1,query=policy.normalizeSearch(params.query||'');
+        // Do not cache searches or personal state. Only shared, unfiltered directory pages.
+        const key=!query&&page<=5&&env.UPSTASH_REDIS_REST_TOKEN?`jimawi:${origin}:directory2:${await club.directoryVersion()}:${page}`:null;
+        const hit=key&&await redis(env,['GET',key]);
+        if(hit){try{return json(JSON.parse(hit))}catch{/* miss */}}
+        const data=await club.directory(query,page);
+        if(key)ctx.waitUntil(redis(env,['SET',key,JSON.stringify(data),'EX',60]));
+        return json(data);
+      }
       const result=await club.community(account,params);
       return json(result,result.message?400:200);
     }catch{return fail('تعذر تنفيذ الطلب. حاول لاحقًا.',503)}
@@ -178,9 +218,37 @@ export class Club extends DurableObject {
     super(ctx,env);this.sql=ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS members(name TEXT PRIMARY KEY,body TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY,body TEXT,updated INTEGER)');
+    this.sql.exec('CREATE INDEX IF NOT EXISTS rooms_updated ON rooms(updated)');
     this.attempts=new Map();
   }
-  allow(ip){
+  // Durable, coalesced maintenance queue: one alarm per burst of logins.
+  async alarm(){
+    const now=Date.now();
+    const result=await this.env.DB.prepare('DELETE FROM sessions WHERE digest IN (SELECT digest FROM sessions WHERE expires<=? LIMIT 250)').bind(now).run();
+    this.sql.exec('DELETE FROM rooms WHERE updated<?',now-86400000);
+    if(result.meta.changes===250)await this.ctx.storage.setAlarm(now+1000);
+  }
+  cardName(name){return this.sql.exec(`SELECT json_extract(body,'$.profile.name') AS display FROM members WHERE name=?`,name).toArray()[0]?.display}
+  avatar(name){return this.sql.exec(`SELECT json_extract(body,'$.profile.photo') AS photo FROM members WHERE name=?`,name).toArray()[0]?.photo}
+  directoryVersion(){return this.ctx.storage.kv.get('directoryVersion')||0}
+  directory(query,page){
+    const avatarProfile=u=>{
+      const profile=JSON.parse(u.profile);
+      profile.photo=profile.photo?'/api/avatar?name='+encodeURIComponent(u.name):'';
+      return profile;
+    };
+    if(!query){
+      const rows=this.sql.exec(`SELECT name,json_object('name',json_extract(body,'$.profile.name'),'photo',length(json_extract(body,'$.profile.photo'))) AS profile FROM members ORDER BY name LIMIT 13 OFFSET ?`,(page-1)*12).toArray();
+      return policy.directoryPage(rows.map(u=>({name:u.name,profile:avatarProfile(u)})),page);
+    }
+    const rows=this.sql.exec(`SELECT name,json_extract(body,'$.profile.name') AS display FROM members ORDER BY name`).toArray();
+    const matches=query?rows.filter(u=>[u.name,u.display||''].some(v=>policy.normalizeSearch(v).includes(query))):rows;
+    const offset=(page-1)*12,names=matches.slice(offset,offset+13).map(u=>u.name);
+    const found=this.sql.exec(`SELECT name,json_object('name',json_extract(body,'$.profile.name'),'photo',length(json_extract(body,'$.profile.photo'))) AS profile FROM members WHERE name IN (SELECT value FROM json_each(?)) ORDER BY name`,JSON.stringify(names)).toArray();
+    return policy.directoryPage(found.map(u=>({name:u.name,profile:avatarProfile(u)})),page);
+  }
+  async allow(ip){
+    if(await this.ctx.storage.getAlarm()===null)await this.ctx.storage.setAlarm(Date.now()+60000);
     const minute=Math.floor(Date.now()/60000);
     if(this.minute!==minute){this.minute=minute;policy.clean(this.attempts)}
     return policy.permit(this.attempts,ip);
@@ -203,7 +271,11 @@ export class Club extends DurableObject {
   }
   community(account,params){
     if(params.direct===true&&['read','message'].includes(params.action))return this.direct(account,params);
-    const rows=this.sql.exec('SELECT body FROM members').toArray();
+    // Exclude other members' private history and photos on directory reads.
+    const rows=params.action==='read'?this.sql.exec(`SELECT CASE WHEN name=? THEN body ELSE
+      json_object('name',name,'profile',json_object('name',json_extract(body,'$.profile.name'),'bio',json_extract(body,'$.profile.bio'),
+      'photo',CASE WHEN length(json_extract(body,'$.profile.photo'))>0 THEN 'avatar' ELSE '' END),
+      'follows',json_extract(body,'$.follows'),'repost',json_extract(body,'$.repost'),'hideLikes',json_extract(body,'$.hideLikes'),'like',json_extract(body,'$.like')) END AS body FROM members`,account.name).toArray():this.sql.exec('SELECT body FROM members').toArray();
     const users=rows.map(r=>JSON.parse(r.body));
     let me=account&&users.find(u=>u.name===account.name);
     const newMember=account&&!me;
@@ -215,14 +287,18 @@ export class Club extends DurableObject {
       if(error)return {message:error};
     }
     if(newMember||params.action!=='read')this.ctx.storage.transactionSync(()=>{
+      if(newMember||params.action==='profile')this.ctx.storage.kv.put('directoryVersion',this.directoryVersion()+1);
       users.forEach((u,i)=>{
+        if(params.action==='read'&&u!==me)return;
         const body=JSON.stringify(u);
         if(body!==rows[i]?.body)this.sql.exec('INSERT OR REPLACE INTO members VALUES(?,?)',u.name,body);
       });
       if(['publish','remove'].includes(params.action))this.ctx.storage.kv.put('posts',posts);
     });
     const live=new Set(this.ctx.getWebSockets().map(ws=>ws.deserializeAttachment()).filter(a=>a.room===a.name).map(a=>a.name));
-    return policy.communityView(me,users,posts,name=>live.has(name));
+    const view=policy.communityView(me,users,posts,name=>live.has(name));
+    for(const u of view.users)if(u.name!==account.name&&u.profile.photo)u.profile.photo='/api/avatar?name='+encodeURIComponent(u.name);
+    return view;
   }
   async fetch(req){
     const [client,ws]=Object.values(new WebSocketPair());
@@ -264,7 +340,7 @@ export class Club extends DurableObject {
     const r=JSON.parse(this.sql.exec('SELECT body FROM rooms WHERE id=? AND updated>?',room,Date.now()-86400000).toArray()[0]?.body||'null')||{events:[],goal:'',scores:[]};
     if(action!=='read'){
       if(typeof name!=='string'||!name.trim()||name.length>24)return fail(400);
-      this.sql.exec('DELETE FROM rooms WHERE updated<?',Date.now()-86400000);
+
       let message=text;
       if(action==='challenge' && ['ضغط','سكوات','عقلة'].includes(goal)){
         r.goal=goal;r.scores=[];message='🔥 تحدي جديد: أكبر عدد عدات '+goal;

@@ -3,11 +3,12 @@
  * يوفر العمل أوفلاين (Offline-First) للتطبيق.
  * يتطلب سياقًا آمنًا (HTTPS أو http://localhost) ليعمل.
  */
-const CACHE_NAME = "jimawi-aboali-offline-v66";
+const CACHE_NAME = "jimawi-aboali-offline-v70";
 const CACHE_PREFIX = "jimawi-aboali-offline-";
 const ASSETS = [
   "./",
-  "./dashboard/plan.js", "./dashboard/style.css", "./dashboard/cairo.woff2", "./dashboard/hero.jpg",
+  "./dashboard/cards.js", "./dashboard/qrcode.js",
+  "./dashboard/request.js", "./dashboard/plan.js", "./dashboard/style.css", "./dashboard/cairo.woff2", "./dashboard/hero.jpg",
   "./sw.js",
   "./manifest.webmanifest",
   "./exercise-media.js",
@@ -179,7 +180,7 @@ self.addEventListener('install', event => event.waitUntil((async()=>{
   const mediaCache=await caches.open(MEDIA_CACHE);
   const previous=await caches.has(CACHE_PREFIX+'v57')?await caches.open(CACHE_PREFIX+'v57'):null;
   const saved=new Set((await mediaCache.keys()).map(req=>req.url));
-  const missing=MEDIA.filter(path=>!saved.has(new URL(path,self.registration.scope).href));
+  const missing=MEDIA.filter(path=>!path.startsWith('ex-img/')&&!saved.has(new URL(path,self.registration.scope).href));
   for(let i=0;i<missing.length;i+=3){
     await Promise.allSettled(missing.slice(i,i+3).map(async path=>{
       const old=await previous?.match(path);

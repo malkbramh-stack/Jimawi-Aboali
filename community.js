@@ -80,6 +80,11 @@ module.exports=async function community(req,res){
     const {action,target,url}=params;
     if(['register','login','logout'].includes(action))return await authenticate(req,res,params,fail);
     if(!account(req))return action==='read'?res.end(JSON.stringify({users:[],posts:[],messages:[],friends:[],requests:[],inbox:[]})):fail('سجّل الدخول',401);
+    if(action==='directory'){
+      const page=params.page||1,query=policy.normalizeSearch(params.query||''),start=(page-1)*12;
+      const rows=db.users.filter(u=>[u.name,u.profile?.name||''].some(v=>policy.normalizeSearch(v).includes(query)));
+      return res.end(JSON.stringify(policy.directoryPage(rows.slice(start,start+13),page)));
+    }
     const next=action==='read'?db:structuredClone(db);
     const {users,posts}=next;
     const me=users.find(u=>u.name===account(req));
