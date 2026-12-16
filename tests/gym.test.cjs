@@ -1,0 +1,22 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {DatabaseSync}=require('node:sqlite');
+test('gym records require admin, count one visit per Cairo date and preserve frozen time',async()=>{
+  const {gym,gymSchema}=await import('../cloud/gym.mjs');
+  const sql=new DatabaseSync(':memory:');
+  sql.exec(`CREATE TABLE accounts(id TEXT PRIMARY KEY);CREATE TABLE sessions(digest TEXT);CREATE TABLE assignments(id TEXT);CREATE TABLE member_cards(id TEXT,ref TEXT);CREATE TABLE plans(id TEXT PRIMARY KEY,sinceMs INTEGER,untilMs INTEGER,blocked INTEGER);`);
+  for(const stmt of gymSchema)sql.exec(stmt);
+  const now=Date.UTC(2026,5,15,12);
+  sql.exec(`INSERT INTO accounts VALUES('ali'); INSERT INTO member_cards VALUES('ali','card');INSERT INTO plans VALUES('ali',0,${now+10000},0)`);
+  const db={prepare(s){return {bind(...args){const q=sql.prepare(s);return {first:()=>q.get(...args),run:()=>({meta:q.run(...args)}),all:()=>({results:q.all(...args)}),sql:s}}}},batch:ops=>ops.map(op=>op.sql.startsWith('SELECT')?op.all():op.run())};
+  const run=(action,rest={},stamp=now,admin=true)=>gym(db,'owner',admin,{action,target:'ali',...rest},stamp,'session');
+  assert.ok((await run('report',{},now,false)).message);
+  assert.ok((await run('visit',{code:'card'})).ok);assert.ok((await run('visit',{code:'card'})).message);
+  await run('payment',{text:'كاش',code:'25000',room:crypto.randomUUID()});
+  const r=await run('report');assert.equal(r.cash.month,25000);assert.equal(r.visits.length,1);
+  assert.ok((await run('freeze')).ok);assert.ok((await run('resume',{},now+50000)).ok);
+  assert.equal(sql.prepare('SELECT untilMs FROM plans').get().untilMs,now+60000);
+  assert.ok((await run('personal',{plan:'اسكوات | سمانة\nسحب عالي'})).ok);
+  assert.equal(JSON.parse(sql.prepare('SELECT plan FROM personal').get().plan).length,2);
+  sql.close();
+});

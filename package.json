@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "^2.0.0",
+    "@simplewebauthn/server": "^13.3.3",
     "mp4box": "^2.3.0",
     "music-metadata": "^11.16.1",
     "qrcode-generator": "^1.4.4",

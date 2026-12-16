@@ -965,12 +965,14 @@
     </div>
   </header>
   <div class="container">
+    <p id="gymNoticeBoard" class="card" hidden></p>
     <button hidden id="renewNotice" class="primaryFit" onclick="promptVip()"></button>
     <button hidden id="ownerBtn">إدارة الاشتراكات</button>
     <dialog class="fitDialog" id="ownerPanel" aria-label="إدارة الاشتراكات">
       <button class="xClose" onclick="this.closest('dialog').close()">إغلاق</button>
       <h2>إدارة المشتركين</h2>
       <p>اختر جدولًا ونظامًا للكود الجديد بعد تأكيد الدفع يدويًا.</p><div id="passChoice"></div>
+      <button onclick="gymReport()">الحضور والإيرادات والإعلانات</button>
       <button id="issuePass">إنشاء كود لشهر واحد</button>
       <input readonly id="issuedPass" dir="ltr" placeholder="انسخ الكود قبل إغلاق الصفحة" onclick="this.select()">
       <p id="vipSoon" role="status"></p>
@@ -986,10 +988,20 @@
       <div class="heroProgress"><span id="dayProgress" aria-live="polite"></span><b id="percentDone" dir="ltr"></b></div>
       <progress id="workoutProgress" value="0" max="1" aria-label="إنجاز التمرين"></progress>
     </section>
+    <section id="nextSession" hidden aria-label="متابعة الجلسة">
+      <div><small id="nextLabel"></small><strong id="nextName" aria-live="polite"></strong></div>
+      <button id="jumpLift"></button>
+    </section>
+    <div class="gymLinks">
+      <button onclick="showStats()">سجل التمرين</button><button onclick="bodyStats()">قياساتي</button>
+      <button onclick="muscleGuide()">دليل العضلات</button><button onclick="gymSettings()">التفضيلات</button>
+    </div>
+    <div class="offlineBar"><span id="connectionChip" role="status"></span><button id="offlineSave">↓ حفظ الصور والفيديوهات بدون نت</button><span id="offlineState" role="status"></span></div>
     <section class="training" aria-label="خطة التدريب">
       <div class="planBar"><h2>خطة التدريب</h2><div class="tabs" id="monthTabs" aria-label="مراحل التدريب"></div></div>
       <div class="tabs" id="dayTabs" aria-label="أيام التدريب"></div>
       <div id="dayHeader"><h3 id="sessionTitle"></h3><button class="quiet" onclick="resetCurrentDayDone()">↻ تصفير الإنجاز</button><button id="newLift" hidden>＋ إضافة تمرين جديد</button></div>
+      <label class="pendingFilter"><input type="checkbox" id="pendingOnly"> عرض التمارين المتبقية فقط</label>
       <div id="workoutList"></div>
       <div id="planTools"><button id="unlockTools">فتح أدوات التمارين المخصصة · VIP</button><button id="exportLifts">تصدير JSON ↓</button><button id="importLifts">استيراد JSON ↑</button><input type="file" id="liftFile" accept=".json,application/json" hidden></div>
       <p id="planNotice" role="status"></p>
@@ -1110,6 +1122,7 @@
         <button id="inviteTeam">نسخ دعوة لصديق</button>
         <input id="playerName" maxlength="24" placeholder="اسمك في الفريق">
         <div id="teamStatus" role="status"></div>
+        <select id="teamPeriod" aria-label="مدة التحدي"><option value="day">يوم</option><option value="week">أسبوع</option></select>
         <select id="teamGoal"><option>ضغط</option><option>سكوات</option><option>عقلة</option></select>
         <button id="teamStart">ابدأ تحدي جديد</button>
         <div id="rankTeam"></div>
@@ -1128,7 +1141,7 @@
           if(action==='read'&&(teamPending||document.hidden||!navigator.onLine))return;
           const seq=++teamSeq;teamPending=true;
           try{
-            const res=await apiFetch('/api/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,action,text,goal:action==='challenge'?$('teamGoal').value:goal})});
+            const res=await apiFetch('/api/team',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room,action,text,code:$('teamPeriod').value,goal:action==='challenge'?$('teamGoal').value:goal})});
             if(seq!==teamSeq)return;
             if(res.status===401){status.textContent='سجّل الدخول للمشاركة باسم حسابك';return false}
             if(!res.ok)throw Error();
@@ -1136,7 +1149,7 @@
             if(action!=='read'||status.dataset.error)status.textContent='';
             delete status.dataset.error;
             goal=data.goal;
-            $('rankTeam').textContent=goal?`تحدي ${goal} • `+data.scores.map((s,i)=>`${i+1}. ${s.name}: ${s.value}`).join(' | '):'ابدأ أول تحدي مع أصحابك';
+            $('rankTeam').textContent=goal?`تحدي ${goal} ${data.ends?'حتى '+new Date(data.ends).toLocaleString('ar-EG'):''} • `+data.scores.map((s,i)=>`${i+1}. ${s.name}: ${s.value}`).join(' | '):'ابدأ أول تحدي مع أصحابك';
             $('scoreTeam').hidden=!goal;
             const log=$('teamLog'),messages=data.events.map(e=>`${e.name}: ${e.message}`).join('\n');
             if(messages!==last){log.textContent=last=messages;log.scrollTop=log.scrollHeight;}
@@ -1200,6 +1213,8 @@
           </form>
           <p>ملفك ومنشوراتك عامة. استخدم كلمة مرور فريدة لهذه النسخة التجريبية. على الخطة المجانية قد تُحذف الحسابات والرسائل والفيديوهات عند إعادة التشغيل.</p>
         </div>
+        <button type="button" class="cloudOnly" onclick="gymKey('signIn')">دخول بمفتاح المرور</button>
+        <button type="button" class="cloudOnly" onclick="recoveryForm(false)">نسيت كلمة المرور؟</button>
         <button id="memberSwitch">عندي حساب · تسجيل الدخول</button>
       </dialog>
       <dialog id="broadcast" class="studio">
@@ -1213,6 +1228,7 @@
         <div id="directLog" role="log"></div>
         <div id="directStatus" role="status"></div>
         <div id="directEmoji"></div>
+        <button id="voiceNote" class="cloudOnly">رسالة صوتية · ٨ ثوانٍ</button>
         <form id="directForm"><input id="directText" maxlength="300" placeholder="اكتب رسالة…" required autocomplete="off"><button>إرسال</button></form>
       </dialog>
       <dialog id="socialHub">
@@ -1248,7 +1264,7 @@
           <div id="feedHead"><button id="exitSport" aria-label="العودة للموقع">✕</button><button id="quickLive">● لايف</button><button id="feedSaved">المحفوظات</button><button id="feedAll" class="active">لك</button><button id="findClip" aria-label="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-6-6 M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0"/></svg></button></div>
           <div id="sportGesture"></div>
           <div id="feedCaption"><strong id="feedAuthor" dir="ltr">@Jimawi</strong><br><span id="sportCount"></span> <a id="sportSource" target="_blank" rel="noopener">فتح الأصل ↗</a><br><button hidden style="pointer-events:auto" id="voiceToggle"></button><button style="pointer-events:auto" id="sportMode">تحكّم</button></div>
-          <div id="reelActions"><button id="reelLike"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L3 12C-3 4 7 0 12 6C17 0 27 4 21 12Z"/></svg>إعجاب</button><button id="reelSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21L12 16L5 21Z"/></svg>حفظ</button><button id="repostNow"><span style="font-size:27px">↻</span><br>ريبوست</button><button id="reelShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20Q4 9 13 8V3L22 11L13 19V14Q7 14 3 20Z"/></svg>مشاركة</button></div>
+          <div id="reelActions"><button class="cloudOnly" id="commentGym">تعليقات</button><button id="reelLike"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L3 12C-3 4 7 0 12 6C17 0 27 4 21 12Z"/></svg>إعجاب</button><button id="reelSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21L12 16L5 21Z"/></svg>حفظ</button><button id="repostNow"><span style="font-size:27px">↻</span><br>ريبوست</button><button id="reelShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20Q4 9 13 8V3L22 11L13 19V14Q7 14 3 20Z"/></svg>مشاركة</button></div>
           <div id="feedProgress"><b></b></div>
         </div>
         <div id="feedArrows"><button id="sportBack" aria-label="السابق">↑</button><button id="sportNext" aria-label="التالي">↓</button></div>
@@ -1419,20 +1435,21 @@
           el('memberSubmit').disabled=true;
           try{
             await memberRequest({action:registering?'register':'login',name,display,password});
+            forgetPlan();
             if(!(await memberRequest({action:'read'})).me)throw Error('افتح المعاينة في نافذة مستقلة للسماح بملفات تعريف الارتباط');
             location.reload();
           }catch(err){if(registering&&err.message.includes('مستخدم بالفعل')){step=1;renderStep()}status.textContent=err.message}finally{el('memberSubmit').disabled=false}
         };
         window.accountAction=async()=>{
           if(!state?.me)return accountDialog();
-          try{await disablePush().catch(()=>{});await memberRequest({action:'logout'});location.reload()}catch{alert('تعذر تسجيل الخروج')}
+          try{await disablePush().catch(()=>{});await memberRequest({action:'logout'});forgetPlan();location.reload()}catch{alert('تعذر تسجيل الخروج')}
         };
         function paintAccount(){
           const user=state?.users.find(u=>u.name===state.me);
           el('accountHome').hidden=!user;
           if(!user)return;
           el('accountAvatar').src=user.profile?.photo||'logo-192.png';
-          el('accountName').textContent=`${user.profile?.name||user.name} · @${user.name}`;
+          el('accountName').textContent=`${user.profile?.name||user.name} · @${user.name}`+(user.name.toLowerCase()==='aboali123'?' 🏅 المدير':'');
         }
         window.restoreMember=async()=>{
           try{
@@ -1516,6 +1533,7 @@
         function show(step=0){
           i=(i+step+items.length)%items.length;
           const [name,src,href]=items[i];
+          el('commentGym').onclick=()=>{screen.querySelector('video')?.pause();gymBoard(href||src)};
           reactions();
           el('feedSaved').classList.toggle('active',!!fullFeed);
           el('feedAll').classList.toggle('active',!fullFeed);
@@ -1697,6 +1715,34 @@
           }catch{notice.textContent='تعذر الاتصال بخادم المجتمع';return false;}
         }
         const chat=el('directChat'),log=el('directLog'),draft=el('directText');
+        let recorder,voicePeer;
+        const mic=el('voiceNote');
+        mic.onclick=async()=>{
+          if(recorder?.state==='recording'){recorder.stop();return}
+          const target=peer;
+          if(!window.MediaRecorder||!navigator.mediaDevices?.getUserMedia){el('directStatus').textContent='التسجيل غير مدعوم';return}
+          let stream;mic.disabled=true;
+          try{
+            stream=await navigator.mediaDevices.getUserMedia({audio:true});
+            if(!chat.open||peer!==target){stream.getTracks().forEach(t=>t.stop());return}
+            const type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t));
+            if(!type)throw Error();
+            const recording=recorder=new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:32000});voicePeer=target;
+            const chunks=[];recording.ondataavailable=e=>chunks.push(e.data);
+            recording.onstop=async()=>{
+              stream.getTracks().forEach(t=>t.stop());mic.textContent='رسالة صوتية · ٨ ثوانٍ';
+              const clip=new Blob(chunks,{type:type.split(';')[0]});
+              if(!chat.open||voicePeer!==target||peer!==target)return;
+              if(clip.size>97000||!clip.size){el('directStatus').textContent='جرّب تسجيلًا أقصر';return}
+              if(!confirm('إرسال التسجيل إلى @'+target+'؟ يُحذف الصوت بعد ٧ أيام.'))return;
+              const reader=new FileReader();reader.onload=async()=>{
+                try{await memberRequest({action:'voice',target,clip:reader.result});if(chat.open&&peer===target)chatRequest()}
+                catch(e){el('directStatus').textContent=e.message}
+              };reader.readAsDataURL(clip);
+            };
+            recording.start();mic.textContent='إيقاف التسجيل';setTimeout(()=>{if(recording.state==='recording')recording.stop()},8000);
+          }catch{stream?.getTracks().forEach(t=>t.stop());el('directStatus').textContent='تعذّر فتح الميكروفون'}finally{mic.disabled=false}
+        };
         let peer='',poller,signature='',chatSeq=0,chatPending=false;
         function paintChat(data){
           const entries=data.messages.filter(m=>m.from===peer||m.to===peer);
@@ -1704,6 +1750,7 @@
           signature=sig;log.replaceChildren();
           for(const m of entries){
             const bubble=document.createElement('p');bubble.className=m.from===peer?'received':'sent';bubble.textContent=m.text;
+            if(m.voice&&m.time>Date.now()-604800000){const sound=new Audio();sound.preload='none';sound.controls=true;sound.style.maxWidth='100%';sound.src='/api/voice?clip='+encodeURIComponent(m.voice);bubble.append(sound)}
             const time=document.createElement('small');time.textContent=new Date(m.time).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'});bubble.append(time);log.append(bubble);
           }
           if(!entries.length)log.textContent='ابدأ المحادثة برسالة 👋';
@@ -1727,7 +1774,7 @@
           peer=name;signature='';draft.value='';el('directPeer').textContent='@'+name;
           chat.showModal();paintChat(state);poller=setInterval(()=>{if(!document.hidden&&!draft.disabled)chatRequest()},3500);
         }
-        chat.onclose=()=>{chatSeq++;chatPending=false;clearInterval(poller);drawHub()};
+        chat.onclose=()=>{voicePeer=null;if(recorder?.state==='recording')recorder.stop();chatSeq++;chatPending=false;clearInterval(poller);drawHub()};
         el('directForm').onsubmit=async e=>{e.preventDefault();if(!draft.value.trim())return;draft.disabled=true;await chatRequest(draft.value.trim());draft.disabled=false;draft.focus()};
         for(const icon of ['🔥','💪','❤️','👏','😂'])btn(el('directEmoji'),icon,()=>{if(draft.value.length+icon.length<=300)draft.value+=icon;draft.focus()});
         function settings(){
@@ -2034,6 +2081,7 @@
     })();
     </script>
     <h2 class="section-title" id="sec-diet">قسم التغذية والسعرات</h2>
+    <button onclick="budgetMeals()">وجبات اقتصادية وبدائل الأكل</button>
     <section class="card" id="hydration">
       <h2>شرب المياه اليوم</h2>
       <div class="drink-row">
@@ -2208,6 +2256,9 @@
         <button hidden id="qrLogin">تسجيل الدخول</button>
       </dialog>
       <div id="accountHome" hidden>
+        <button class="cloudOnly" onclick="recoveryForm(true)">تأكيد بريد الاسترجاع</button>
+        <button class="cloudOnly" onclick="gymDevices()">الأجهزة والجلسات</button>
+        <button class="cloudOnly" onclick="gymBoard()">قصص الأعضاء</button>
         <button id="myQR" hidden>بطاقتي QR</button>
         <img loading="lazy" decoding="async" id="accountAvatar" width="68" height="68" alt="صورة الحساب" src="logo-192.png">
         <strong id="accountName"></strong>
@@ -2237,6 +2288,11 @@
     </div>
   </div>
 
+  <dialog class="fitDialog" id="gymDialog">
+    <button class="xClose" onclick="this.closest('dialog').close()" aria-label="إغلاق">×</button>
+    <h2 id="gymTitle"></h2><div id="gymPanel"></div>
+  </dialog>
+  <nav id="bottomGym" aria-label="التنقل السريع"><a href="#sec-workout">تماريني</a><a href="#sec-diet">التغذية</a><button onclick="showStats()">تقدّمي</button><a href="#sec-account">حسابي</a></nav>
   <!-- ===== المساعد الذكي (محلي + سحابي) ===== -->
           <button class="chat-fab" id="chatFab" onclick="toggleChat()">اسأل المساعد</button>
   <div class="chat-panel" id="chatPanel">
@@ -2285,7 +2341,7 @@
     function refreshNetworkStatus() {
       const badge = document.getElementById("netStatusBadge");
       badge.textContent = navigator.onLine
-        ? "متصل بالنت • يعمل أوفلاين أيضًا"
+        ? "متصل بالإنترنت"
         : "وضع أوفلاين (بدون إنترنت)";
     }
     window.addEventListener("online", refreshNetworkStatus);
@@ -2693,6 +2749,7 @@
 
     function renderExercises() {
       const locked=!hasVip();
+      fit('nextSession').hidden=locked;
       document.querySelector('.training').classList.toggle('vipLocked',locked);
       if(locked){
         fit('monthBadge').textContent='جميع شهور التدريب للمشتركين فقط';
@@ -2765,7 +2822,7 @@
           }
 
           const check=document.createElement('input');check.type='checkbox';check.checked=isDone;
-          check.setAttribute('aria-label','إتمام '+exName);check.onchange=()=>toggleDone(id);
+          check.setAttribute('aria-label','إتمام '+exName);check.onchange=()=>{toggleDone(id);if(check.checked)recordSet(id,exName)};
           const label=document.createElement('label');label.className='liftIdentity';
           const number=document.createElement('span');number.textContent=String(totalCount).padStart(2,'0');
           label.append(check,number);nameEl.className='liftName';
@@ -2779,6 +2836,7 @@
       fit('percentDone').textContent=`${Math.round(100*doneCount/(totalCount||1))}%`;
       fit('workoutProgress').max=totalCount||1;fit('workoutProgress').value=doneCount;
       fit('sessionTitle').textContent='تمارين الجلسة · '+totalCount;
+      updateNextExercise();
     }
 
     function toggleDone(id) {
@@ -2790,6 +2848,7 @@
     }
 
     function resetCurrentDayDone() {
+      if(!confirm("تصفير إنجاز اليوم المحدد؟ الأوزان والعدات هتفضل محفوظة."))return;
       dayGroups().forEach((sec, secIdx) => {
         sec.items.forEach((entry, exIdx) => {
           const id = entry.id || `${activeMonthObj.key}-${activeDay}-${secIdx}-${exIdx}`;
@@ -3166,6 +3225,11 @@
             <div class="guide-sub"><h4>التنفس</h4>${g.breath}</div>
             <div class="guide-sub"><h4>أخطاء شائعة</h4>${g.mistakes}</div>
         </div>`;
+      const alternatives=Object.keys(EXERCISE_MEDIA).filter(item=>item!==name&&getExerciseGuide(item).cat===g.cat).slice(0,3);
+      if(alternatives.length&&g.cat!=='عام'){
+        const head=document.createElement('h4');head.textContent='تمارين أخرى لنفس المجموعة العضلية';el.append(head);
+        for(const other of alternatives)el.append(actionButton(other,()=>openExerciseGuideModal(other)));
+      }
       return g;
     }
 
@@ -3267,13 +3331,9 @@
         const isDone = mealsDoneSet.has(key);
         const row = document.createElement("div");
         row.className = "meal-item" + (isDone ? " done" : "");
-        row.innerHTML = `
-          <div>
-            <div><strong>${m.meal}</strong></div>
-            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">${m.desc}</div>
-          </div>
-          <button onclick="toggleMealDone('${key}')">${isDone ? "تمت ✓" : "تم الأكل"}</button>
-        `;
+        const info=document.createElement('div'),heading=document.createElement('strong'),desc=document.createElement('div');
+        heading.textContent=m.meal;desc.textContent=m.desc;desc.style.fontSize='13px';
+        info.append(heading,desc);row.append(info,actionButton(isDone?'تمت ✓':'تم الأكل',()=>toggleMealDone(key)));
         list.appendChild(row);
       });
     }
@@ -3528,8 +3588,8 @@
       if (goal === "cut") tdee -= 400;
       if (goal === "bulk") tdee += 300;
 
-      const protein = Math.round(w * 1.8);
-      out.textContent = `السعرات التقريبية: ${Math.round(tdee)} سعر حراري/يوم | البروتين التقريبي: ${protein} جم/يوم (تقدير مبدئي وليس استشارة طبية).`;
+      const protein = Math.round(w * 1.8),fat=Math.round(tdee*.28/9),carbs=Math.max(0,Math.round((tdee-fat*9-protein*4)/4));
+      out.textContent = `السعرات التقريبية: ${Math.round(tdee)} سعر حراري/يوم | البروتين التقريبي: ${protein} جم/يوم | الدهون ${fat} جم | الكربوهيدرات ${carbs} جم (تقدير مبدئي وليس استشارة طبية).`;
     }
 
     /* ================= المساعد الذكي (محلي + سحابي) ================= */
@@ -3716,6 +3776,7 @@
   <script src="dashboard/plan.js"></script>
   <script src="dashboard/qrcode.js"></script>
   <script src="dashboard/cards.js"></script>
+  <script src="dashboard/gym.js"></script>
   <script>
     loadChatCfg();
     renderChatMessages();
@@ -3725,7 +3786,8 @@
     renderDietMeals();
     renderFoodLog();
     updateTimerText();
-    if(!staticFitness&&navigator.onLine)Promise.allSettled([restoreMember(),syncVip()]);
+    if(managed)syncVip();
+    if(!staticFitness&&navigator.onLine)restoreMember();
   </script>
 </body>
 </html>

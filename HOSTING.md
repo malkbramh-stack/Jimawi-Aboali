@@ -20,3 +20,8 @@
 ضع DEEPSEEK_API_KEY في إعدادات بيئة الخادم فقط، ولا تضع قيمته في المستودع أو المحادثة. يمكن تغيير النموذج عبر DEEPSEEK_MODEL. بعد إعادة التشغيل اختر DeepSeek أعلى المحادثة. الوضع الافتراضي محلي. التفعيل يتيح لكل حساب استخدام رصيد الخادم؛ حدّد ميزانية لدى المزوّد قبل فتح الخدمة.
 
 للمساعدة في تطوير فرع GitHub محليًا، اضبط المتغير في بيئة التطوير أيضًا. راجع `git diff --cached` أولًا واستبعد أي بيانات خاصة. يشغّل `npm run assist -- "اقترح تحسينات على الواجهة"` مراجعة ترسل التغييرات المرحّلة في index.html وsw.js وexercise-media.js فقط مع طلبك إلى DeepSeek، وتطبع اقتراحات كود دون تنفيذ أو نشر تلقائي.
+
+### Recovery and backups
+Set Worker secrets `RESEND_API_KEY` and `MAIL_FROM` (verified sender) outside Git to enable recovery. Users must first confirm their email in their signed-in account using their current password. Single-use codes expire after ten minutes. No existing email is inferred. Reset revokes sessions, push subscriptions and passkeys.
+
+D1 Time Travel is the managed recovery mechanism for the accounts database. Check retention and available timestamps in Cloudflare before relying on it. It does not include Durable Object messages or browser-local data. Optional independent daily D1 exports use the backup workflow with GitHub secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `D1_DATABASE_ID` and repository variable `BACKUP_RECIPIENT` (age public recipient, not private key). Keep the age private key offline. Test decryption and import into a separate empty database before any production restore. Never commit SQL dumps.

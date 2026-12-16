@@ -1,6 +1,7 @@
 const official='https://jimawi-aboali.yybhhhvv7777.workers.dev/';
 let cardSequence=0;
 function openCard(title){
+  fit('scanVisit')?.remove();
   fit('qrTitle').textContent=title;
   fit('qrInfo').textContent='جارٍ التحميل…';
   for(const id of ['qrActions','qrCanvas','qrLogin'])fit(id).hidden=true;
@@ -38,6 +39,12 @@ async function memberQR(target,ref){
     const lines=[`${u.display} · @${u.name}`,`اليوم: ${date(u.now)}`,u.blocked?'الحساب موقوف':u.untilMs?(active?'VIP نشط':'انتهى الاشتراك'):'بدون اشتراك نشط'];
     if(u.sinceMs)lines.push('البداية: '+date(u.sinceMs));
     if(u.untilMs)lines.push('النهاية: '+date(u.untilMs));
+    if(active&&u.admin){
+      const check=actionButton('تأكيد حضور اليوم',async()=>{
+        check.disabled=true;
+        try{await vipRequest('visit',{code});check.textContent='تم تسجيل الحضور ✓'}catch(err){check.textContent=err.message;check.disabled=false}
+      });check.id='scanVisit';fit('qrInfo').after(check);
+    }
     if(active){
       lines.push(monthConfig.find(m=>m.key===(u.phase||'m1'))?.label,({bulk:'تضخيم عضلي',cut:'تنشيف',maintain:'ثبات ولياقة'})[u.diet||'bulk']);
       if(u.admin)lines.push(`المتبقي: ${Math.ceil((u.untilMs-u.now)/86400000)} يوم`);

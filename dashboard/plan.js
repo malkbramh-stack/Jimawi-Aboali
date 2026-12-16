@@ -4,6 +4,7 @@ const managed=document.documentElement.hasAttribute('data-worker');
 let cloudActive=false,isOwner=false;
 async function vipRequest(action,fields={}){
   const res=await apiFetch('/api/vip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...fields})});
+  if([401,403].includes(res.status)&&action==='status')localStorage.removeItem(offlineKey);
   const data=await res.json();
   if(!res.ok)throw Error(data.message||'تعذر الاتصال');
   return data;
@@ -27,12 +28,13 @@ function applyCatalog(months,meals){
   for(const m of monthConfig){
     const source=months.find(x=>x.key===m.key);
     if(source)allowedMonths.add(m.key);
+    m.standardLabel??=m.label;m.label=source?.label||m.standardLabel;
     m.data=source?.data||Object.fromEntries(Object.keys(m.data).map(day=>[day,[]]));
   }
   for(const goal of Object.keys(dietPlans))delete dietPlans[goal];
   Object.assign(dietPlans,meals);
   if(!dietPlans[activeDietGoal])activeDietGoal=Object.keys(meals)[0]||'bulk';
-  if(months.length&&!allowedMonths.has(activeMonthObj.key)){
+  if(months.length&&(!allowedMonths.has(activeMonthObj.key)||!activeMonthObj.data[activeDay])){
     activeMonthObj=monthConfig.find(m=>allowedMonths.has(m.key));
     activeDay=Object.keys(activeMonthObj.data)[0];
     fit('liftDialog').close();
@@ -51,12 +53,17 @@ function ownerList({users,now}){
     info.textContent=u.untilMs?`${date(u.sinceMs)} — ${date(u.untilMs)} · `+(active?`متبقي ${Math.ceil((u.untilMs-now)/86400000)} يوم`:'منتهي'):'بدون اشتراك';
     if(u.untilMs&&!active)expired.push(u.name);
     row.append(title,info,actionButton('بطاقة QR',()=>memberQR(u.id)));
+    if(u.remaining)info.textContent='مجمّد · '+Math.ceil(u.remaining/86400000)+' يوم متبقي';
+    if(u.plan)info.append(' · جدول خاص');
+    row.append(actionButton('تسجيل دفعة',()=>gymPayment(u)),actionButton('تخصيص التمارين',()=>gymPersonal(u)));
     const choice=packagePicker(row,u);
     const control=(text,action)=>actionButton(text,async()=>{
       if(!confirm(`${text} — @${u.name}؟`))return;
-      try{ownerList(await vipRequest(action,{target:u.id,...choice()}))}catch(e){alert(e.message)}
+      try{const result=await vipRequest(action,{target:u.id,...choice()});ownerList(result.users?result:await vipRequest('list'))}catch(e){alert(e.message)}
     });
-    if(!u.blocked)row.append(control(active?'تمديد شهر':'تفعيل شهر','grant'));
+    if(u.remaining)row.append(control('استئناف','resume'));
+    if(active&&!u.blocked)row.append(control('تجميد','freeze'));
+    if(!u.remaining&&!u.blocked)row.append(control(active?'تمديد شهر':'تفعيل شهر','grant'));
     if(active&&!u.blocked)row.append(control('حفظ الاختيار بدون تمديد','assign'));
     if(active)row.append(control('إيقاف الاشتراك','stop'));
     row.append(control(u.blocked?'فك الحظر':'حظر الحساب',u.blocked?'allow':'block'));
@@ -73,21 +80,55 @@ fit('ownerBtn').onclick=()=>{fit('ownerPanel').showModal();vipRequest('list').th
 fit('issuePass').onclick=async()=>{
   try{fit('issuedPass').value=(await vipRequest('issue',passChoice())).code}catch(e){alert(e.message)}
 };
+const offlineKey='jimawi.training.offline.v1';
+let syncGeneration=0;
+function forgetPlan(){
+  syncGeneration++;
+  localStorage.removeItem(offlineKey);
+}
+function cachedPlan(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(offlineKey));
+    if(!saved||Date.now()<saved.savedAt)return null;
+    const now=saved.now+Date.now()-saved.savedAt;
+    if(now>=saved.offlineUntil)return null;
+    return {...saved,now,active:true,admin:false};
+  }catch{return null}
+}
+async function getPlan(){
+  if(!navigator.onLine)return cachedPlan();
+  const status=await vipRequest('status');
+  return status;
+}
 async function syncVip(){
   if(!managed)return;
+  const previousPlan=JSON.stringify(activeMonthObj.data);
   const previous=cloudActive,oldChoice=[...allowedMonths].join()+Object.keys(dietPlans).join();
+  const seq=++syncGeneration;
+  const status=await getPlan().catch(()=>cachedPlan());
+  if(seq!==syncGeneration)return;
   try{
-    const status=await vipRequest('status');
+    if(!status)throw Error('offline');
+    if(!status.savedAt){
+      localStorage.removeItem(offlineKey);
+      if(status.active&&status.offlineUntil>status.now){
+        const {months,meals,now,sinceMs,untilMs,offlineUntil,logoAccount}=status;
+        try{localStorage.setItem(offlineKey,JSON.stringify({months,meals,now,sinceMs,untilMs,offlineUntil,logoAccount,savedAt:Date.now()}))}catch{fit('offlineState').textContent='المساحة غير كافية لحفظ الخطة'}
+      }
+    }
     logoAccount=status.logoAccount;
+    fit('gymNoticeBoard').textContent=status.frozen?'اشتراكك مجمّد. تواصل مع المدرب لاستئنافه.':status.notice||'';
+    fit('gymNoticeBoard').hidden=!fit('gymNoticeBoard').textContent;
+    document.body.classList.toggle('vipMode',status.active);
     showDates(status.sinceMs,status.untilMs);cloudActive=status.active;isOwner=status.admin;
     remindVip(status.admin?0:status.untilMs,status.now);
     applyCatalog(status.months||[],status.meals||{});
-    if(isOwner&&!fit('ownerPanel').open)ownerList(await vipRequest('list'));
-  }catch{remindVip(0);applyCatalog([],{});showDates();cloudActive=false;isOwner=false}
+    if(isOwner&&!fit('ownerPanel').open)vipRequest('list').then(data=>{if(seq===syncGeneration&&isOwner)ownerList(data)}).catch(()=>{});
+  }catch{fit('gymNoticeBoard').hidden=true;document.body.classList.remove('vipMode');remindVip(0);applyCatalog([],{});showDates();cloudActive=false;isOwner=false}
   fit('ownerBtn').hidden=!isOwner;
   renderLogo();
   if(!isOwner){fit('ownerPanel').close();fit('vipUsers').replaceChildren();fit('issuedPass').value='';fit('vipExpired').textContent='';fit('vipSoon').textContent=''}
-  if(previous!==cloudActive||oldChoice!==[...allowedMonths].join()+Object.keys(dietPlans).join()){
+  if(previousPlan!==JSON.stringify(activeMonthObj.data)||previous!==cloudActive||oldChoice!==[...allowedMonths].join()+Object.keys(dietPlans).join()){
     refreshAccess();
     if(previous&&!cloudActive)promptVip('الاشتراك غير متاح. تحقق من الاتصال وتسجيل الدخول أو تواصل مع المدير.');
   }
@@ -95,6 +136,8 @@ async function syncVip(){
 if(managed){
   setInterval(()=>{if(!document.hidden)syncVip()},60000);
   window.addEventListener('online',syncVip);
+  window.addEventListener('offline',syncVip);
+  window.addEventListener('storage',e=>{if(e.key===offlineKey&&!e.newValue&&!localStorage.getItem(offlineKey))syncVip()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncVip()});
 }
 const vipKey = 'jimawi.vip.v1';
@@ -358,13 +401,13 @@ function restorePlan(){
 }
 let restDeadline,restLength,restName;
 function runRest(seconds,name){
-  stopTimer();remainingSec=seconds;restDeadline=Date.now()+seconds*1000;
+  prepareBell();stopTimer();remainingSec=seconds;restDeadline=Date.now()+seconds*1000;
   if(name){restLength=seconds;restName=name}
   fit('restLabel').textContent=restName;
   fit('restDock').hidden=false;fit('pauseRest').textContent='إيقاف مؤقت';updateTimerText();
   timerInterval=setInterval(()=>{
     remainingSec=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));updateTimerText();
-    if(!remainingSec){stopTimer();fit('pauseRest').textContent='إعادة';fit('restLabel').textContent='انتهت الراحة ✓'}
+    if(!remainingSec){ringBell();stopTimer();fit('pauseRest').textContent='إعادة';fit('restLabel').textContent='انتهت الراحة ✓'}
   },250);
 }
 fit('pauseRest').onclick=()=>{
@@ -462,3 +505,58 @@ function openRenewal(){
 }
 window.addEventListener('hashchange',openRenewal);
 window.addEventListener('load',openRenewal);
+const saveMedia=fit('offlineSave'),offlineState=fit('offlineState');
+if(!('serviceWorker' in navigator)){
+  saveMedia.disabled=true;offlineState.textContent='افتح الموقع باستخدام HTTPS في متصفح يدعم وضع الأوفلاين';
+}else{
+  offlineState.textContent=navigator.onLine?'احفظ المحتوى قبل فصل الإنترنت':'بدون إنترنت · المحتوى المحفوظ فقط';
+  saveMedia.onclick=async()=>{
+    saveMedia.disabled=true;offlineState.textContent='جارٍ تجهيز النسخة…';
+    const channel=new MessageChannel();
+    let timeout;
+    function finish(text){clearTimeout(timeout);offlineState.textContent=text;channel.port1.close();saveMedia.disabled=false}
+    function resetTimeout(){clearTimeout(timeout);timeout=setTimeout(()=>finish('لم يكتمل الحفظ، جرّب مرة أخرى'),120000)}
+    resetTimeout();
+    channel.port1.onmessage=({data:{count,total,done,error}})=>{
+      resetTimeout();
+      if(error)return finish('تعذّر الحفظ، راجع مساحة الجهاز');
+      if(done)return finish(count===total?'الصور والفيديوهات جاهزة بدون نت ✓':`تم حفظ ${count} من ${total}، أعد المحاولة بالإنترنت`);
+      offlineState.textContent=`تم حفظ ${count} من ${total}`;
+    };
+    try{(await navigator.serviceWorker.ready).active.postMessage('save-gym-media',[channel.port2])}
+    catch{finish('تعذّر الحفظ، افتح الموقع بالإنترنت أولًا')}
+  };
+}
+function updateNextExercise(){
+  const list=fit('workoutList'),filter=fit('pendingOnly');
+  const rows=[...list.querySelectorAll('.exercise-item')];
+  const next=rows.find(row=>!row.classList.contains('done'));
+  if(!next)filter.checked=false;
+  filter.disabled=!next;
+  for(const row of rows)row.hidden=filter.checked&&row.classList.contains('done');
+  let heading;
+  for(const item of list.children){
+    if(item.classList.contains('group-title')){heading=item;heading.hidden=true}
+    if(heading&&item.classList.contains('exercise-item')&&!item.hidden)heading.hidden=false;
+  }
+  const remaining=rows.filter(row=>!row.classList.contains('done')).length;
+  fit('nextLabel').textContent=next?`التمرين التالي · المتبقي ${remaining}`:'اكتملت الجلسة ✓';
+  fit('nextName').textContent=next?next.querySelector('strong').textContent:'عاش يا بطل! خلصت كل تمارين اليوم';
+  fit('jumpLift').textContent=next?(remaining===rows.length?'ابدأ التمرين':'كمّل تمرينك'):'راجع إنجازك';
+  fit('jumpLift').onclick=()=>{
+    const target=next||fit('dayHeader');
+    target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    next?.querySelector('input[type=checkbox]')?.focus({preventScroll:true});
+  };
+}
+fit('pendingOnly').onchange=updateNextExercise;
+function connectionChip(){
+  const chip=fit('connectionChip');
+  chip.textContent=navigator.onLine?'● متصل':'● بدون إنترنت';
+  chip.classList.toggle('offline',!navigator.onLine);
+}
+connectionChip();
+for(const event of ['online','offline'])window.addEventListener(event,()=>{
+  connectionChip();
+  if(!saveMedia.disabled)offlineState.textContent=navigator.onLine?'الاتصال رجع':'المحتوى المحفوظ فقط';
+});

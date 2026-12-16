@@ -3,11 +3,11 @@
  * يوفر العمل أوفلاين (Offline-First) للتطبيق.
  * يتطلب سياقًا آمنًا (HTTPS أو http://localhost) ليعمل.
  */
-const CACHE_NAME = "jimawi-aboali-offline-v75";
+const CACHE_NAME = "jimawi-aboali-offline-v79";
 const CACHE_PREFIX = "jimawi-aboali-offline-";
 const ASSETS = [
   "./",
-  "./dashboard/cards.js", "./dashboard/qrcode.js",
+  "./dashboard/gym.js", "./dashboard/cards.js", "./dashboard/qrcode.js",
   "./dashboard/request.js", "./dashboard/plan.js", "./dashboard/style.css", "./dashboard/cairo.woff2", "./dashboard/hero.jpg",
   "./sw.js",
   "./manifest.webmanifest",
@@ -225,10 +225,29 @@ self.addEventListener('notificationclick',event=>{
   event.waitUntil(self.clients.openWindow(new URL('#renewVIP',self.registration.scope).href));
 });
 self.addEventListener('push',event=>{
-  const end=event.data?.json()?.end;
+  const {notice,stamp,end}=event.data?.json()||{};
+  if(notice){
+    event.waitUntil(self.registration.showNotification('جيمّاوي',{body:notice,icon:'logo-192.png',tag:'gym-'+stamp}));return;
+  }
   if(!Number.isFinite(end)||end<=Date.now())return;
   event.waitUntil(self.registration.showNotification('تذكير اشتراك جيمّاوي',{
     body:'اشتراك VIP هينتهي خلال ٢٤ ساعة. اضغط للتجديد مع كابتن أبو علي.',
     tag:'vip-renew-'+end,icon:'logo-192.png',data:{renew:true}
   }));
+});
+self.addEventListener('message',event=>{
+  if(event.data!=='save-gym-media'||!event.ports[0])return;
+  const port=event.ports[0];
+  event.waitUntil((async()=>{
+    const cache=await caches.open(MEDIA_CACHE);
+    const saved=new Set((await cache.keys()).map(r=>r.url));
+    const missing=MEDIA.filter(path=>!saved.has(new URL(path,self.registration.scope).href));
+    let count=MEDIA.length-missing.length;
+    for(let i=0;i<missing.length;i+=4){
+      const batch=await Promise.allSettled(missing.slice(i,i+4).map(path=>cache.add(path)));
+      count+=batch.filter(r=>r.status==='fulfilled').length;
+      port.postMessage({count,total:MEDIA.length});
+    }
+    port.postMessage({count,total:MEDIA.length,done:true});
+  })().catch(()=>port.postMessage({done:true,error:true})));
 });
