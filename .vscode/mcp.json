@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp/oauth"
+    },
+    "context7-admin": {
+      "type": "http",
+      "url": "https://admin.mcp.context7.com/mcp"
+    }
+  }
+}
