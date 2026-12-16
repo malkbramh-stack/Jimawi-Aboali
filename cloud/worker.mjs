@@ -1,3 +1,4 @@
+import {configure,dispatch} from './push.mjs';
 import {redis} from './cache.mjs';
 import policy from '../policy.cjs';
 import {monthConfig,dietPlans} from './catalog.generated.mjs';
@@ -19,8 +20,12 @@ async function init(db){
     db.prepare('CREATE TABLE IF NOT EXISTS handles(id TEXT PRIMARY KEY,canonical TEXT NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS handle_lookup ON handles(canonical)'),
     db.prepare('CREATE TABLE IF NOT EXISTS member_cards(id TEXT PRIMARY KEY,ref TEXT UNIQUE NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS push_config(slot INTEGER PRIMARY KEY,publicKey TEXT,privateKey TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS push_devices(endpoint TEXT PRIMARY KEY,id TEXT,p256dh TEXT,auth TEXT,sent INTEGER DEFAULT 0,retryAt INTEGER DEFAULT 0)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS device_owner ON push_devices(id)'),
     db.prepare('CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY,id TEXT,expires INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY,sinceMs INTEGER,untilMs INTEGER,blocked INTEGER DEFAULT 0)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS plan_end ON plans(untilMs)'),
     db.prepare('CREATE TABLE IF NOT EXISTS passes(digest TEXT PRIMARY KEY,usedBy TEXT,started INTEGER,ends INTEGER)'),
     db.prepare(`CREATE TRIGGER IF NOT EXISTS apply_pass AFTER UPDATE OF usedBy ON passes BEGIN
       INSERT INTO plans(id,sinceMs,untilMs) VALUES(NEW.usedBy,NEW.started,NEW.ends)
@@ -48,9 +53,13 @@ function monthAfter(ms){
   const d=new Date(ms),last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+2,0));
   return d.setUTCMonth(d.getUTCMonth()+1,Math.min(d.getUTCDate(),last.getUTCDate()));
 }
-async function subscriptions(db,account,{action,target,code,phase,diet},club){
+async function subscriptions(db,account,params,club){
+  const {action,target,code,phase,diet}=params;
   if(!account)return fail('سجّل الدخول أولًا',401);
   const id=account.name.toLowerCase(),admin=id===owner,now=Date.now();
+  if(['pushKey','push','unpush'].includes(action)){
+    const result=await configure(db,id,params);return result?json(result):fail('تعذر تسجيل الجهاز');
+  }
   if(action==='card'){
     const member=target||id;
     if(member!==id&&!admin)return fail('غير مسموح',403);
@@ -71,7 +80,7 @@ async function subscriptions(db,account,{action,target,code,phase,diet},club){
     const active=admin||account.untilMs>now;
     const choice=account;
     const selected=choice?.phase||'m1',goal=choice?.diet||'bulk';
-    return json({admin,active,logoAccount:id,sinceMs:account.sinceMs,untilMs:account.untilMs,
+    return json({admin,active,now,logoAccount:id,sinceMs:account.sinceMs,untilMs:account.untilMs,
       months:!active?[]:admin?monthConfig:monthConfig.filter(m=>m.key===selected),
       meals:!active?{}:admin?dietPlans:{[goal]:dietPlans[goal]}});
   }
@@ -145,6 +154,7 @@ async function login(db,params,token,club,ip){
   return json({me:old?.name||name},200,cookie(session));
 }
 export default {
+  async scheduled(event,env){await init(env.DB);await dispatch(env.DB)},
   async fetch(req,env,ctx){
     const redirect=policy.transport(req.url,req.method);
     if(redirect)return redirect;

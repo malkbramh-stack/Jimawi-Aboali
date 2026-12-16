@@ -3,9 +3,9 @@
 const actions={
   community:new Set('directory read login register logout profile toggle request accept decline message preference like repost publish remove'.split(' ')),
   team:new Set(['read','chat','score','challenge']),
-  vip:new Set('card lookup status redeem list issue grant assign block allow stop'.split(' '))
+  vip:new Set('pushKey push unpush card lookup status redeem list issue grant assign block allow stop'.split(' '))
 };
-const limits={action:16,name:24,password:128,display:32,target:24,code:40,phase:8,diet:12,room:36,bio:130,photo:140000,url:400,goal:20,device:128};
+const limits={endpoint:2048,p256dh:87,auth:22,action:16,name:24,password:128,display:32,target:24,code:40,phase:8,diet:12,room:36,bio:130,photo:140000,url:400,goal:20,device:128};
 function validInput(route,data){
   if(!data||typeof data!=='object'||Array.isArray(data)||!actions[route]?.has(data.action))return false;
   return Object.entries(data).every(([field,value])=>{

@@ -42,6 +42,8 @@ function ownerList({users,now}){
   const list=fit('vipUsers');list.replaceChildren();
   const date=t=>new Date(t).toLocaleString('ar-EG');
   const expired=[];
+  const soon=users.filter(u=>!u.blocked&&dueSoon(u.untilMs,now)).map(u=>'@'+u.name);
+  fit('vipSoon').textContent=soon.length?'تنتهي خلال ٢٤ ساعة: '+soon.join('، '):'';
   for(const u of users){
     const row=document.createElement('article'),title=document.createElement('strong'),info=document.createElement('p');
     title.textContent='@'+u.name+(u.blocked?' · محظور':'');
@@ -78,12 +80,13 @@ async function syncVip(){
     const status=await vipRequest('status');
     logoAccount=status.logoAccount;
     showDates(status.sinceMs,status.untilMs);cloudActive=status.active;isOwner=status.admin;
+    remindVip(status.admin?0:status.untilMs,status.now);
     applyCatalog(status.months||[],status.meals||{});
     if(isOwner&&!fit('ownerPanel').open)ownerList(await vipRequest('list'));
-  }catch{applyCatalog([],{});showDates();cloudActive=false;isOwner=false}
+  }catch{remindVip(0);applyCatalog([],{});showDates();cloudActive=false;isOwner=false}
   fit('ownerBtn').hidden=!isOwner;
   renderLogo();
-  if(!isOwner){fit('ownerPanel').close();fit('vipUsers').replaceChildren();fit('issuedPass').value='';fit('vipExpired').textContent=''}
+  if(!isOwner){fit('ownerPanel').close();fit('vipUsers').replaceChildren();fit('issuedPass').value='';fit('vipExpired').textContent='';fit('vipSoon').textContent=''}
   if(previous!==cloudActive||oldChoice!==[...allowedMonths].join()+Object.keys(dietPlans).join()){
     refreshAccess();
     if(previous&&!cloudActive)promptVip('الاشتراك غير متاح. تحقق من الاتصال وتسجيل الدخول أو تواصل مع المدير.');
@@ -114,8 +117,28 @@ if(validToken(currentToken)&&!localStorage.getItem(deadlineKey(currentToken))){
   localStorage.setItem(deadlineKey(currentToken),localStorage.getItem(expiryKey));
 }
 const hasVip = () => managed?cloudActive:validToken(localStorage.getItem(vipKey)) && Date.now()<Number(localStorage.getItem(expiryKey));
+function dueSoon(end,now=Date.now()){
+  return end>now&&end-now<=86400000;
+}
+let reminderEnd=0,reminderClock=0;
+function remindVip(end,now=Date.now()){
+  reminderEnd=end;reminderClock=Date.now()-now;
+  const banner=fit('renewNotice');
+  banner.hidden=!dueSoon(end,now);
+  if(banner.hidden)return;
+  const text='اشتراك VIP هينتهي خلال ٢٤ ساعة. اضغط للتجديد مع كابتن أبو علي.';
+  if(banner.textContent!==text)banner.textContent=text;
+  if(window.Notification?.permission!=='granted'||!navigator.serviceWorker||(managed&&localStorage.pushOwner===logoAccount))return;
+  const key='jimawi.reminder.'+(managed?logoAccount:'local');
+  if(localStorage.getItem(key)===String(end))return;
+  localStorage.setItem(key,end);
+  navigator.serviceWorker.ready.then(reg=>{
+    if(reminderEnd===end&&dueSoon(end,Date.now()-reminderClock))return reg.showNotification('تذكير اشتراك جيمّاوي',{body:text,tag:key,icon:'logo-192.png',data:{renew:true}});
+  }).catch(()=>{if(localStorage.getItem(key)===String(end))localStorage.removeItem(key)});
+}
 function checkExpiry(){
   if(managed)return;
+  remindVip(hasVip()?Number(localStorage.getItem(expiryKey)):0);
   if(!validToken(localStorage.getItem(vipKey)) || hasVip())return;
   localStorage.removeItem(vipKey);
   refreshAccess();
@@ -129,11 +152,31 @@ function checkExpiry(){
 if(!managed)setInterval(checkExpiry,1000);
 window.addEventListener('pageshow',checkExpiry);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkExpiry()});
+async function disablePush(){
+  if(!localStorage.pushOwner)return;
+  const device=await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+  if(device){
+    await device.unsubscribe();
+    await vipRequest('unpush',{endpoint:device.endpoint}).catch(()=>{});
+  }
+  localStorage.removeItem('pushOwner');
+}
+function pushLabel(){
+  fit('notifyVip').textContent=managed&&logoAccount&&localStorage.pushOwner===logoAccount?'إيقاف إشعارات الجهاز':'تفعيل تذكير قبل انتهاء الاشتراك بيوم';
+}
 fit('notifyVip').onclick=async()=>{
+  const button=fit('notifyVip');button.disabled=true;
   try{
-    const permission=await Notification.requestPermission();
-    fit('notifyVip').textContent=permission==='granted'?'تم تفعيل الإشعارات':'اسمح بالإشعارات من إعدادات المتصفح';
-  }catch{fit('notifyVip').textContent='التنبيه داخل التطبيق فقط'}
+    if(managed&&logoAccount&&localStorage.pushOwner===logoAccount){await disablePush();pushLabel();return}
+    if(managed&&!logoAccount){button.textContent='سجّل الدخول أولًا';return}
+    if(await Notification.requestPermission()!=='granted'){button.textContent='اسمح بالإشعارات من إعدادات المتصفح';return}
+    if(!managed){remindVip(reminderEnd,Date.now()-reminderClock);button.textContent='تم تفعيل الإشعارات';return}
+    const [{publicKey},reg]=await Promise.all([vipRequest('pushKey'),navigator.serviceWorker.ready]);
+    const key=Uint8Array.from(atob(publicKey.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const {endpoint,keys}=sub.toJSON();
+    await vipRequest('push',{endpoint,...keys});localStorage.pushOwner=logoAccount;pushLabel();
+  }catch{button.textContent='تعذّر التفعيل، اضغط للمحاولة مجددًا'}finally{button.disabled=false}
 };
 const tokenBox = fit('tokenDialog');
 let pendingAction;
@@ -148,7 +191,7 @@ function promptVip(reason, action){
   fit('tokenReason').textContent=active?'اشتراكك مفعّل. لتغيير جدولك أو نظامك الغذائي تواصل مع المدير.':reason||'افتح جدولك ونظامك الغذائي وأضف تمارينك الخاصة.';
   const until=managed?null:active?Number(localStorage.getItem(expiryKey)):nextMonth();
   if(!managed)fit('expiryDate').textContent=(active?'ينتهي اشتراكك في ':'لو فعّلت كودًا جديدًا الآن، ينتهي اشتراكك في ')+new Date(until).toLocaleString('ar-EG',{dateStyle:'long',timeStyle:'short'});
-  fit('notifyVip').hidden=managed||!window.Notification||!navigator.serviceWorker||Notification.permission==='granted';
+  pushLabel();fit('notifyVip').hidden=!window.Notification||!navigator.serviceWorker||(managed&&!window.PushManager);
   if(!tokenBox.open)tokenBox.showModal();
   tokenBox.scrollTop=0;
 }
@@ -411,3 +454,11 @@ fit('logoFile').onchange=async e=>{
   }catch{msg.textContent='تعذر حفظ الشعار. جرّب صورة أصغر.'}
   finally{URL.revokeObjectURL(url)}
 };
+function openRenewal(){
+  if(location.hash==='#renewVIP'){
+    history.replaceState(null,'',location.pathname+location.search);
+    promptVip('للتجديد تواصل مع كابتن أبو علي على واتساب.');
+  }
+}
+window.addEventListener('hashchange',openRenewal);
+window.addEventListener('load',openRenewal);
