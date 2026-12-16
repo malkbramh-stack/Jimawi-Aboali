@@ -3,7 +3,7 @@
  * يوفر العمل أوفلاين (Offline-First) للتطبيق.
  * يتطلب سياقًا آمنًا (HTTPS أو http://localhost) ليعمل.
  */
-const CACHE_NAME = "jimawi-aboali-offline-v72";
+const CACHE_NAME = "jimawi-aboali-offline-v75";
 const CACHE_PREFIX = "jimawi-aboali-offline-";
 const ASSETS = [
   "./",
@@ -218,4 +218,17 @@ self.addEventListener('fetch',event=>{
       'Content-Length':String(last-start+1),'Content-Type':'video/mp4'
     }});
   })());
+});
+self.addEventListener('notificationclick',event=>{
+  if(!event.notification.data?.renew)return;
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow(new URL('#renewVIP',self.registration.scope).href));
+});
+self.addEventListener('push',event=>{
+  const end=event.data?.json()?.end;
+  if(!Number.isFinite(end)||end<=Date.now())return;
+  event.waitUntil(self.registration.showNotification('تذكير اشتراك جيمّاوي',{
+    body:'اشتراك VIP هينتهي خلال ٢٤ ساعة. اضغط للتجديد مع كابتن أبو علي.',
+    tag:'vip-renew-'+end,icon:'logo-192.png',data:{renew:true}
+  }));
 });

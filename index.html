@@ -965,6 +965,7 @@
     </div>
   </header>
   <div class="container">
+    <button hidden id="renewNotice" class="primaryFit" onclick="promptVip()"></button>
     <button hidden id="ownerBtn">إدارة الاشتراكات</button>
     <dialog class="fitDialog" id="ownerPanel" aria-label="إدارة الاشتراكات">
       <button class="xClose" onclick="this.closest('dialog').close()">إغلاق</button>
@@ -972,6 +973,7 @@
       <p>اختر جدولًا ونظامًا للكود الجديد بعد تأكيد الدفع يدويًا.</p><div id="passChoice"></div>
       <button id="issuePass">إنشاء كود لشهر واحد</button>
       <input readonly id="issuedPass" dir="ltr" placeholder="انسخ الكود قبل إغلاق الصفحة" onclick="this.select()">
+      <p id="vipSoon" role="status"></p>
       <p id="vipExpired" role="status"></p><div id="vipUsers"></div>
     </dialog>
     <section class="sessionHero" id="sec-workout">
@@ -1009,8 +1011,8 @@
       <section id="logoTools" hidden><h3>شعار الموقع الخاص بك</h3><p>التغيير يظهر لك فقط على هذا المتصفح. اختر صورة مربعة حتى ٥ ميجابايت.</p><input hidden id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><button id="chooseLogo">تغيير الشعار</button> <button id="resetLogo">استعادة الأصلي</button><p id="logoMessage" role="status"></p></section>
       <p id="expiryDate"></p>
       <small>كل كود صالح لشهر واحد من أول تفعيل. إعادة إدخاله لا تمدد المدة.</small>
-      <button id="notifyVip" hidden>تفعيل إشعار انتهاء الاشتراك</button>
-      <small>لو التطبيق مقفول، التنبيه هيظهر عند فتحه من جديد.</small>
+      <button id="notifyVip" hidden>تفعيل تذكير قبل انتهاء الاشتراك بيوم</button>
+      <p>فعّل إشعارات الجهاز ليصلك تنبيه خلال آخر ٢٤ ساعة حتى لو الموقع مقفول. على آيفون أضف الموقع للشاشة الرئيسية وافتحه منها أولًا.</p>
       <form id="tokenForm">
         <label>رمز التفعيل<input id="tokenValue" dir="ltr" required autocomplete="off" placeholder="JIMAWI-XXXX" maxlength="40"></label>
         <p>للتجربة: <bdi>ABOALI-VIP-2026</bdi> أو <bdi>JIMAWI-</bdi> متبوعًا بأربعة أحرف إنجليزية أو أرقام.</p>
@@ -1423,7 +1425,7 @@
         };
         window.accountAction=async()=>{
           if(!state?.me)return accountDialog();
-          try{await memberRequest({action:'logout'});location.reload()}catch{alert('تعذر تسجيل الخروج')}
+          try{await disablePush().catch(()=>{});await memberRequest({action:'logout'});location.reload()}catch{alert('تعذر تسجيل الخروج')}
         };
         function paintAccount(){
           const user=state?.users.find(u=>u.name===state.me);
@@ -2501,11 +2503,55 @@
       ]
     };
 
+    // Original gym adaptations; keys stay independent of the legacy m1/m4/m7 IDs.
+    function weekly(key,label,level,sessions){
+      const days=['الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
+      const data=Object.fromEntries(sessions.map(([title,main,extra],i)=>{
+        const section=(names,sets,reps,rest)=>({group:`${title} · ${sets} مجموعات × ${reps} عدة`,items:names.split('|'),rest});
+        const strength=key==='force',easy=level==='مبتدئ';
+        return ['اليوم '+days[i],[section(main,easy?2:3,strength?'٥–٦':'٨–١٢',strength?180:120),section(extra,2,'١٢–١٥',75)]];
+      }));
+      return {key,label,level,tableLabel:label,data};
+    }
+    const extraPlans=[
+      weekly('start','تأسيس · يومان','مبتدئ',[
+        ['السبت · جسم كامل','دفع|تجميع بنج فلات|سحب جالس','خلفية رجل|رفرفة جانبي'],
+        ['الثلاثاء · جسم كامل','اسكوات|سحب عالي|تجميع عالي','سمانة جالس|فراشة خلفي']]),
+      weekly('full','جسم كامل · ٣ أيام','مبتدئ',[
+        ['السبت · أساسيات','اسكوات|بار فلات|سحب جالس','خلفية رجل|شاكوش'],
+        ['الإثنين · كتف وظهر','دفع|أكتاف بار|سحب عالي','سمانة واقف|تراي حبل'],
+        ['الأربعاء · توازن','اسكوات|تجميع عالي|منشار','خلفية رجل|رفرفة جانبي']]),
+      weekly('split','علوي وسفلي · ٤ أيام','متوسط',[
+        ['السبت · علوي','بار فلات|سحب جالس|أكتاف بار','باي تبادل دمبل|تراي حبل'],
+        ['الأحد · سفلي','اسكوات|خلفية رجل','سمانة واقف|قطنية'],
+        ['الثلاثاء · علوي','بار بنج عالي|سحب عالي|منشار','رفرفة جانبي|فراشة خلفي'],
+        ['الأربعاء · سفلي','دفع|خلفية رجل','سمانة جالس|قطنية']]),
+      weekly('ppl','دفع وسحب ورجل · ٣ أيام','متوسط',[
+        ['السبت · دفع','بار فلات|تجميع عالي|أكتاف بار','رفرفة جانبي|تراي كيبل'],
+        ['الإثنين · سحب','سحب عالي|سحب جالس|منشار','فراشة خلفي|باي بار'],
+        ['الأربعاء · رجل','اسكوات|دفع|خلفية رجل','سمانة واقف|قطنية']]),
+      weekly('force','قوة · ٣ أيام','متقدم',[
+        ['السبت · قوة الرجل','اسكوات|سحب جالس','خلفية رجل|سمانة'],
+        ['الإثنين · قوة الصدر','بار فلات|منشار','رفرفة خلفي دمبل|تراي حبل'],
+        ['الأربعاء · قوة الجسم','دفع|أكتاف بار|سحب عالي','خلفية رجل|شاكوش']]),
+      weekly('hybrid','تضخيم · ٥ أيام','متقدم',[
+        ['السبت · علوي','بنج فلات|سحب جالس|سحب عالي','رفرفة جانبي|باي بار'],
+        ['الأحد · سفلي','اسكوات|خلفية رجل','سمانة جالس|قطنية'],
+        ['الثلاثاء · دفع','بار بنج عالي|تجميع فلات|أكتاف بار','رفرفة جانبي|تراي حبل'],
+        ['الأربعاء · سحب','سحب عالي ضيق|منشار','سحب حبل خلفي|شاكوش'],
+        ['الخميس · رجل','دفع|خلفية رجل','سمانة واقف|قطنية']]),
+      weekly('quick','جلسات قصيرة · ٤ أيام','مبتدئ',[
+        ['السبت · علوي سريع','تجميع فلات|سحب عالي','رفرفة جانبي'],
+        ['الأحد · سفلي سريع','دفع|خلفية رجل','سمانة جالس'],
+        ['الثلاثاء · علوي سريع','تجميع عالي|سحب جالس','فراشة خلفي'],
+        ['الخميس · سفلي سريع','اسكوات|خلفية رجل','سمانة واقف']])
+    ];
     const monthConfig = [
       // Preserve the former storage keys for the first month of each table so existing progress stays attached to its matching plan.
       { key: "m1", label: "الشهر الأول", tableLabel: "الجدول الأول", data: tableOneSchedule },
       { key: "m4", label: "الشهر الثاني", tableLabel: "الجدول الثاني", data: tableTwoSchedule },
-      { key: "m7", label: "الشهر الثالث", tableLabel: "الجدول الثالث", data: tableThreeSchedule }
+      { key: "m7", label: "الشهر الثالث", tableLabel: "الجدول الثالث", data: tableThreeSchedule },
+      ...extraPlans
     ];
 
     const dietPlans = {
@@ -2663,6 +2709,11 @@
       let totalCount = 0;
       let doneCount = 0;
 
+      if(activeMonthObj.level){
+        const hint=document.createElement('p');hint.className='planHint';
+        hint.textContent=`${activeMonthObj.level} · كرّر الجدول أسبوعيًا واسترح في الأيام غير المذكورة. سخّن أولًا واختَر وزنًا يسمح بعدّتين إضافيتين بأداء سليم.`;
+        listEl.append(hint);
+      }
       dayGroups().forEach((sec, secIdx) => {
         const title = document.createElement("div");
         title.className = "group-title";
@@ -2700,7 +2751,7 @@
             listen.onclick=()=>openExerciseGuideModal(exName,true);
             controls.appendChild(listen);
           }
-          const seconds=custom?entry.rest:60;
+          const seconds=custom?entry.rest:(sec.rest||60);
           const rest=actionButton(`راحة ${seconds} ث`,()=>runRest(seconds,exName));
           rest.className='liftRest';controls.append(rest);
 

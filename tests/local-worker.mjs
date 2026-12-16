@@ -17,6 +17,7 @@ try{
   const member=async fields=>(await fetch(base+'/api/community',{method:'POST',headers:{Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(fields)})).json();
   await member({action:'read'});
   const vip=async fields=>(await fetch(base+"/api/vip",{method:"POST",headers:{Cookie:cookie,"Content-Type":"application/json"},body:JSON.stringify(fields)})).json();
+  assert.equal((await vip({action:"pushKey"})).publicKey.length,87);
   const {ref}=await vip({action:"card"});assert.equal(ref.length,32);assert.equal((await vip({action:"lookup",code:ref})).name,details.name);
   for(const query of ['',details.name]){
     const result=await member({action:'directory',page:1,query});

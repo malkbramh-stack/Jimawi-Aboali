@@ -190,3 +190,4 @@ body.gymWide .gymBackdrop #gymFilm{object-fit:contain;object-position:center top
 #waCanvas{display:block;width:clamp(96px,26vw,128px);height:auto}
 #tokenDialog .vipSafety{font-size:13px;margin:12px 0}
 @media(max-width:370px){.vipContact{padding:8px}#vipPhone{font-size:16px}#vipWhats{padding:8px 4px;font-size:12px}}
+.planBar{display:block}#monthTabs{margin-top:12px;flex-wrap:wrap;overflow:visible}#monthTabs button{flex:1 1 auto;padding:8px 10px}.planHint{background:var(--surface);padding:12px;border-radius:12px;font-size:14px}
